@@ -119,14 +119,14 @@ export default function LoginPage() {
           <div className="mt-3">
             <InstallAppCard compacto permitirOcultar={false} />
           </div>
-          <p className="mt-6 text-gray-500">
+          <p className="mt-6 text-center text-gray-500">
             ¿Quieres conocer el colegio?{' '}
             <Link to="/galeria" className="font-bold text-(--app-enlace) underline-offset-4 hover:underline">
               Ver la galería de fotos
             </Link>
           </p>
         </div>
-        <FuncionaConAulakipu />
+        <FuncionaConAulakipu className="justify-center" />
       </main>
     </div>
   );
