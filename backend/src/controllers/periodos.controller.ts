@@ -1,13 +1,13 @@
-// Lógica de periodos académicos: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de periodos académicos: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { ensurePeriodsCurrent, withinPeriod } from '../utils/periodoVigencia';
-import { PoolConnection } from 'mysql2/promise';
+import { PoolConnection } from '../config/postgres';
 import { positiveId, validDate } from '../utils/academicValidation';
 import { Request, Response } from 'express';
 import { AuthRequest } from '../types';
 import { profesorOfertaScope } from '../utils/profesorAlcance';
 import pool from '../config/database';
 import { sendSuccess, sendError } from '../utils/response';
-import { RowDataPacket, ResultSetHeader } from 'mysql2';
+import { RowDataPacket, ResultSetHeader } from '../config/postgres';
 
 export async function getAllPeriodos(req: AuthRequest, res: Response) {
   try {
@@ -26,23 +26,19 @@ export async function getAllPeriodos(req: AuthRequest, res: Response) {
 // El bloqueo se comparte entre procesos y se libera antes de devolver la conexión al pool.
 async function writePeriodo(req: Request, res: Response, operation: 'create' | 'update' | 'delete') {
   let connection: PoolConnection | undefined;
-  let locked = false;
   let transaction = false;
   try {
     if (operation !== 'create' && !positiveId(req.params.id)) return sendError(res, 'Periodo inválido', 400);
     connection = await pool.getConnection();
-    const [lock] = await connection.query<RowDataPacket[]>(
-      "SELECT GET_LOCK(CONCAT(LEFT(DATABASE(), 40), ':periodos'), 10) AS acquired"
-    );
-    if (Number(lock[0].acquired) !== 1)
-      return sendError(res, 'Hay otra operación de periodos en curso. Intente nuevamente', 409);
-    locked = true;
     await connection.beginTransaction();
     transaction = true;
+    // El bloqueo dura lo que la transacción; si otro cambio tarda más de 10 s, se responde 409.
+    await connection.query("SELECT set_config('lock_timeout', '10s', true)");
+    await connection.query("SELECT pg_advisory_xact_lock(hashtext('periodos'))");
     let previous: any = {};
     if (operation !== 'create') {
       const [rows] = await connection.query<RowDataPacket[]>(
-        "SELECT *, DATE_FORMAT(fecha_inicio, '%Y-%m-%d') AS inicio, DATE_FORMAT(fecha_fin, '%Y-%m-%d') AS fin FROM periodos_academicos WHERE id = ? FOR UPDATE",
+        "SELECT *, TO_CHAR(fecha_inicio,'YYYY-MM-DD') AS inicio, TO_CHAR(fecha_fin,'YYYY-MM-DD') AS fin FROM periodos_academicos WHERE id = ? FOR UPDATE",
         [req.params.id]
       );
       if (!rows.length) return sendError(res, 'Periodo no encontrado', 404);
@@ -56,12 +52,12 @@ async function writePeriodo(req: Request, res: Response, operation: 'create' | '
     if (operation === 'delete') {
       // Incluye referencias con CASCADE: nunca dejar que eliminar el periodo borre su historia.
       const [references] = await connection.query<RowDataPacket[]>(
-        `SELECT TABLE_NAME AS tabla, COLUMN_NAME AS columna FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND COLUMN_NAME = 'periodo_academico_id'`
+        `SELECT table_name AS tabla, column_name AS columna FROM information_schema.columns WHERE table_schema = current_schema() AND column_name = 'periodo_academico_id'`
       );
       for (const ref of references) {
         if (!/^[a-zA-Z0-9_]+$/.test(ref.tabla)) throw new Error('Nombre de tabla no válido');
         const [rows] = await connection.query<RowDataPacket[]>(
-          'SELECT 1 FROM `' + ref.tabla + '` WHERE periodo_academico_id = ? LIMIT 1',
+          'SELECT 1 FROM ' + ref.tabla + ' WHERE periodo_academico_id = ? LIMIT 1',
           [req.params.id]
         );
         if (rows.length)
@@ -110,22 +106,16 @@ async function writePeriodo(req: Request, res: Response, operation: 'create' | '
       operation === 'create' ? 201 : 200
     );
   } catch (error: any) {
-    if (error?.code === 'ER_ROW_IS_REFERENCED_2')
+    if (error?.code === '23503')
       return sendError(res, 'El periodo tiene registros vinculados y no puede eliminarse', 409);
+    if (error?.code === '55P03')
+      return sendError(res, 'Hay otra operación de periodos en curso. Intente nuevamente', 409);
     return sendError(res, 'No se pudo guardar el cambio del periodo');
   } finally {
     if (connection) {
       if (transaction) {
         try {
           await connection.rollback();
-        } catch {
-          connection.destroy();
-          connection = undefined;
-        }
-      }
-      if (locked && connection) {
-        try {
-          await connection.query("SELECT RELEASE_LOCK(CONCAT(LEFT(DATABASE(), 40), ':periodos'))");
         } catch {
           connection.destroy();
           connection = undefined;

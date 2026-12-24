@@ -1,5 +1,7 @@
 # Plan de trabajo para preparar el sistema y publicarlo en producción
 
+> **Documento anterior al cambio a PostgreSQL (23/12/2026).** Los pasos sobre MySQL ya no aplican: la base es PostgreSQL/Supabase. Ver el [README](../README.md) y la [guía operativa](operacion-produccion.md).
+
 Proyecto: `C:\xampp\htdocs\Tesis`. Fecha: 14 de octubre de 2026.
 
 Estado al 15/10/2026: **preparación local implementada y validada; publicación e instalación institucional pendientes**. Ver [estado y evidencias por fase](estado-produccion.md) y [guía operativa](operacion-produccion.md). No se ha desplegado ni trasladado datos reales.

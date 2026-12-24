@@ -1,8 +1,8 @@
-// Lógica de datos propios del profesor: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de datos propios del profesor: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { periodoVigenteSql } from '../utils/periodoVigencia';
 import { logError } from '../utils/logger';
 import { Response } from 'express';
-import { RowDataPacket } from 'mysql2';
+import { RowDataPacket } from '../config/postgres';
 import pool from '../config/database';
 import { AuthRequest } from '../types';
 import { sendError, sendSuccess } from '../utils/response';
@@ -11,8 +11,8 @@ import { profesorOfertaScope, profesorAlumnoScope } from '../utils/profesorAlcan
 async function perfil(userId: number) {
   const [rows] = await pool.query<RowDataPacket[]>(
     `SELECT p.id,p.especialidad,p.titulo_profesional,
-    DATE_FORMAT(p.fecha_ingreso,'%Y-%m-%d') fecha_ingreso,u.nombre,u.apellido,u.email,u.dni,u.telefono,u.direccion,
-    DATE_FORMAT(u.fecha_nacimiento,'%Y-%m-%d') fecha_nacimiento,u.genero,u.foto_url
+    TO_CHAR(p.fecha_ingreso,'YYYY-MM-DD') fecha_ingreso,u.nombre,u.apellido,u.email,u.dni,u.telefono,u.direccion,
+    TO_CHAR(u.fecha_nacimiento,'YYYY-MM-DD') fecha_nacimiento,u.genero,u.foto_url
     FROM profesores p JOIN usuarios u ON u.id=p.usuario_id JOIN roles r ON r.id=u.rol_id
     WHERE p.usuario_id=? AND u.activo=1 AND r.nombre='profesor'`,
     [userId]
@@ -41,7 +41,7 @@ export async function getMiResumen(req: AuthRequest, res: Response) {
     const scope = profesorOfertaScope('pgc', userId);
     const [periodos] = await pool.query<RowDataPacket[]>(
       `SELECT DISTINCT pa.id,pa.nombre,${periodoVigenteSql('pa')} AS activo,
-      DATE_FORMAT(pa.fecha_inicio,'%Y-%m-%d') fecha_inicio,DATE_FORMAT(pa.fecha_fin,'%Y-%m-%d') fecha_fin
+      TO_CHAR(pa.fecha_inicio,'YYYY-MM-DD') fecha_inicio,TO_CHAR(pa.fecha_fin,'YYYY-MM-DD') fecha_fin
       FROM periodos_academicos pa JOIN periodo_grado_cursos pgc ON pgc.periodo_academico_id=pa.id
       WHERE ${scope.sql} ORDER BY activo DESC,fecha_inicio DESC,pa.id DESC`,
       scope.params
@@ -81,10 +81,10 @@ export async function getMiResumen(req: AuthRequest, res: Response) {
     );
     const [evaluaciones] = await pool.query<RowDataPacket[]>(
       `SELECT e.id,e.nombre,e.tipo,e.nota_maxima,
-      DATE_FORMAT(e.fecha_evaluacion,'%Y-%m-%d') fecha_evaluacion,cu.nombre curso,g.nombre grado,pgc.id oferta_id
+      TO_CHAR(e.fecha_evaluacion,'YYYY-MM-DD') fecha_evaluacion,cu.nombre curso,g.nombre grado,pgc.id oferta_id
       FROM evaluaciones e JOIN periodo_grado_cursos pgc ON pgc.id=e.periodo_grado_curso_id
       JOIN cursos cu ON cu.id=pgc.curso_id JOIN grados g ON g.id=pgc.grado_id
-      WHERE pgc.periodo_academico_id=? AND e.estado='activa' AND e.fecha_evaluacion>=CURDATE() AND ${scope.sql}
+      WHERE pgc.periodo_academico_id=? AND e.estado='activa' AND e.fecha_evaluacion>=fecha_hoy() AND ${scope.sql}
       ORDER BY e.fecha_evaluacion,e.id LIMIT 10`,
       [periodo.id, ...scope.params]
     );

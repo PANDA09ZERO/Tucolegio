@@ -1,8 +1,8 @@
-// Lógica de mensualidades: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de mensualidades: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { logError } from '../utils/logger';
 import { Request, Response } from 'express';
 import pool from '../config/database';
-import { RowDataPacket } from 'mysql2';
+import { RowDataPacket } from '../config/postgres';
 import { sendSuccess, sendError } from '../utils/response';
 import { controladoresPago, filtrosPago } from '../utils/pagos';
 const pagos = controladoresPago('mensualidad');

@@ -1,16 +1,16 @@
 'use strict';
-const {test}=require('node:test'),assert=require('node:assert/strict'),mysql=require('mysql2/promise'),fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os');
+const {test}=require('node:test'),assert=require('node:assert/strict'),postgres=require('../dist/config/postgres'),fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os');
 const {databaseSettings}=require('../dist/config/environment');const {install}=require('../scripts/database.cjs');const {provision:provisionAccount}=require('../scripts/bootstrap-superadmin.cjs');
 async function provision(db,action,body){const connection=await db.getConnection();try{return await provisionAccount(connection,action,body);}finally{connection.release();}}
 test('superadministración: cuenta protegida, suspensión persistente, respaldo y recuperación real aislada',async t=>{
  const initial=databaseSettings(),suffix=Date.now()+'_'+process.pid,source='super_test_'+suffix,target='super_restore_'+suffix;
  assert.match(source,/^super_test_\d+_\d+$/);assert.match(target,/^super_restore_\d+_\d+$/);
- const admin=await mysql.createConnection({...initial,database:undefined}),original=require('../dist/config/database').default;
+ const admin=await postgres.createConnection({...initial,database:undefined}),original=require('../dist/config/database').default;
  const directory=await fs.mkdtemp(path.join(os.tmpdir(),'tesis-super-test-')),uploads=path.join(directory,'uploads'),operations=path.join(directory,'operations'),recovery=path.join(directory,'recovery');
  const previous={...process.env};let db,server,superToken,adminToken,id,backupId;
  try{
-  await fs.mkdir(uploads);await admin.query('CREATE DATABASE `'+source+'` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');await admin.query('CREATE DATABASE `'+target+'` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
-  db=mysql.createPool({...initial,database:source});await install(db);
+  await fs.mkdir(uploads);await admin.query('CREATE DATABASE '+source);await admin.query('CREATE DATABASE '+target);
+  db=postgres.createPool({...initial,database:source});await install(db);
   Object.assign(process.env,{NODE_ENV:'test',DB_NAME:source,JWT_SECRET:'super-test-secret',UPLOAD_DIRECTORY:uploads,OPERATIONS_DIRECTORY:operations,OPERATIONS_SINGLE_INSTANCE:'true',RECOVERY_DB_NAME:target,RECOVERY_UPLOAD_DIRECTORY:recovery});
   require.cache[require.resolve('../dist/config/database')].exports.default=db;
   const hash=await require('../dist/utils/encrypt').encryptPasswordAsync('Ordinary-test-2026!');
@@ -79,7 +79,7 @@ test('superadministración: cuenta protegida, suspensión persistente, respaldo 
    assert.equal((await call('/auth/login','POST',{email:body.email,password:'Changed-super-2026!'},null)).status,200);
   });
  }finally{
-  if(server)await new Promise(resolve=>server.close(resolve));if(db)await db.end();await admin.query('DROP DATABASE IF EXISTS `'+target+'`');await admin.query('DROP DATABASE IF EXISTS `'+source+'`');await admin.end();await original.end();
+  if(server)await new Promise(resolve=>server.close(resolve));if(db)await db.end();await admin.query('DROP DATABASE IF EXISTS '+target+' WITH (FORCE)');await admin.query('DROP DATABASE IF EXISTS '+source+' WITH (FORCE)');await admin.end();await original.end();
   for(const key of Object.keys(process.env))if(!(key in previous))delete process.env[key];Object.assign(process.env,previous);
   assert.ok(path.resolve(directory).startsWith(path.resolve(os.tmpdir())+path.sep));await fs.rm(directory,{recursive:true,force:true});
  }

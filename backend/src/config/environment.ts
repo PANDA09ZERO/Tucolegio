@@ -96,28 +96,24 @@ export function applicationSettings(env: Environment = process.env) {
     maxUploadBytes: integerSetting(env, 'MAX_UPLOAD_BYTES', 10 * 1024 * 1024, 1, 100 * 1024 * 1024)
   };
 }
-// Datos de conexión a MySQL. En producción no se permite el usuario root ni contraseña vacía.
+// Datos de conexión a PostgreSQL. En producción no se permite el superusuario ni contraseña vacía.
 export function databaseSettings(env: Environment = process.env) {
   const production = env.NODE_ENV === 'production';
   if (
     production &&
-    (!env.DB_HOST || !env.DB_NAME || !env.DB_USER || env.DB_USER.toLowerCase() === 'root' || !env.DB_PASSWORD)
+    (!env.DB_HOST || !env.DB_NAME || !env.DB_USER || env.DB_USER.toLowerCase() === 'postgres' || !env.DB_PASSWORD)
   )
-    throw new Error('MySQL de producción requiere host, base, usuario limitado y contraseña');
+    throw new Error('PostgreSQL de producción requiere host, base, usuario limitado y contraseña');
   if (env.DB_SSL !== undefined && !['true', 'false'].includes(env.DB_SSL))
     throw new Error('DB_SSL debe ser true o false');
   return {
     host: env.DB_HOST || 'localhost',
-    port: integerSetting(env, 'DB_PORT', 3306, 1, 65535),
-    user: env.DB_USER || 'root',
+    port: integerSetting(env, 'DB_PORT', 5432, 1, 65535),
+    user: env.DB_USER || 'postgres',
     password: env.DB_PASSWORD || '',
-    database: env.DB_NAME || 'gestion_educativa',
-    waitForConnections: true,
-    connectionLimit: integerSetting(env, 'DB_CONNECTION_LIMIT', 10, 1, 100),
-    queueLimit: integerSetting(env, 'DB_QUEUE_LIMIT', 100, 1, 10000),
-    connectTimeout: integerSetting(env, 'DB_CONNECT_TIMEOUT_MS', 10000),
-    timezone: 'Z',
-    charset: 'utf8mb4',
+    database: env.DB_NAME || 'tucolegio',
+    max: integerSetting(env, 'DB_CONNECTION_LIMIT', 10, 1, 100),
+    connectionTimeoutMillis: integerSetting(env, 'DB_CONNECT_TIMEOUT_MS', 10000),
     ...(env.DB_SSL === 'true'
       ? {
           ssl: {

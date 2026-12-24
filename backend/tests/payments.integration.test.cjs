@@ -1,47 +1,32 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const mysql = require('mysql2/promise');
+const postgres = require('../dist/config/postgres');
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const original = require('../dist/config/database').default;
-const {migratePayments} = require('../scripts/migrate-payments.cjs');
 
-test('pagos HTTP y persistencia en MySQL aislado',async t=>{
+test('pagos HTTP y persistencia en PostgreSQL aislado',async t=>{
  const database = 'payments_test_'+Date.now()+'_'+process.pid;
  assert.match(database,/^payments_test_\d+_\d+$/);
- const settings = {host:process.env.DB_HOST || 'localhost',port:Number(process.env.DB_PORT || 3306),user:process.env.DB_USER || 'root',password:process.env.DB_PASSWORD || '',charset:'utf8mb4',dateStrings:true};
- const admin = await mysql.createConnection(settings);
+ const settings = {host:process.env.DB_HOST || 'localhost',port:Number(process.env.DB_PORT || 5432),user:process.env.DB_USER || 'postgres',password:process.env.DB_PASSWORD || '',dateStrings:true};
+ const admin = await postgres.createConnection(settings);
  let db,server;
  try {
-  await admin.query('CREATE DATABASE `'+database+'` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
-  db=mysql.createPool({...settings,database,connectionLimit:5});
+  await admin.query('CREATE DATABASE '+database);
+  db=postgres.createPool({...settings,database,connectionLimit:5});
+  await require('./base-temporal.cjs').instalar(db,{referencias:false});
   for(const sql of [
-   "CREATE TABLE roles(id INT PRIMARY KEY,nombre VARCHAR(50))",
-   'CREATE TABLE usuarios (id INT AUTO_INCREMENT PRIMARY KEY,nombre VARCHAR(50),apellido VARCHAR(50),telefono VARCHAR(30),email VARCHAR(100),dni VARCHAR(20),direccion VARCHAR(100),fecha_nacimiento DATE,genero VARCHAR(20),foto_url VARCHAR(100),password_hash VARCHAR(255) DEFAULT \'hash\',debe_cambiar_password TINYINT(1) NOT NULL DEFAULT 0,rol_id INT,activo TINYINT DEFAULT 1)',
-   "CREATE TABLE alumnos (id INT AUTO_INCREMENT PRIMARY KEY,usuario_id INT,codigo_alumno VARCHAR(20),grado_id INT,periodo_academico_id INT,estado VARCHAR(20) DEFAULT 'matriculado',es_historico TINYINT(1) NOT NULL DEFAULT 0)",
-   'CREATE TABLE profesores (id INT PRIMARY KEY,usuario_id INT)',
-   'CREATE TABLE periodos_academicos (id INT PRIMARY KEY,nombre VARCHAR(50),fecha_inicio DATE,fecha_fin DATE,activo TINYINT DEFAULT 0)',
-   'CREATE TABLE cursos (id INT PRIMARY KEY,nombre VARCHAR(50),codigo VARCHAR(20),grado_id INT)',
-    'CREATE TABLE grados (id INT PRIMARY KEY,nombre VARCHAR(50),nivel VARCHAR(20))',
-   'CREATE TABLE matriculas (id INT AUTO_INCREMENT PRIMARY KEY,alumno_id INT,curso_id INT NULL,grado_id INT NULL,periodo_academico_id INT,estado VARCHAR(20),fecha_matricula DATE,observaciones TEXT,UNIQUE KEY unique_matricula(alumno_id,curso_id,periodo_academico_id))',
-   'CREATE TABLE periodo_grado_cursos (id INT AUTO_INCREMENT PRIMARY KEY,periodo_academico_id INT,grado_id INT,curso_id INT)',
-   'CREATE TABLE periodo_grado_curso_profesores (periodo_grado_curso_id INT,profesor_id INT)',
-   'CREATE TABLE evaluaciones (id INT PRIMARY KEY,nota_maxima DECIMAL(4,2))',
-   'CREATE TABLE calificaciones (id INT PRIMARY KEY,alumno_id INT,curso_id INT,periodo_academico_id INT,fecha_evaluacion DATE,nota DECIMAL(4,2),evaluacion_id INT)',
-   'CREATE TABLE asistencias (id INT PRIMARY KEY,alumno_id INT,curso_id INT,periodo_grado_curso_id INT,fecha DATE,estado VARCHAR(20))',
-   "CREATE TABLE mensualidades (id INT AUTO_INCREMENT PRIMARY KEY,alumno_id INT NOT NULL,curso_id INT NOT NULL,periodo_academico_id INT NOT NULL,monto DECIMAL(10,2),mes VARCHAR(20),año YEAR,estado ENUM('pendiente','pagado','vencido','descuento') DEFAULT 'pendiente',fecha_pago DATE,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(alumno_id) REFERENCES alumnos(id),FOREIGN KEY(periodo_academico_id) REFERENCES periodos_academicos(id))",
-   "CREATE TABLE sueldos (id INT AUTO_INCREMENT PRIMARY KEY,profesor_id INT NOT NULL,curso_id INT NOT NULL,periodo_academico_id INT NOT NULL,salario_base DECIMAL(10,2),horas_clase DECIMAL(5,2),monto_extra DECIMAL(10,2),monto_total DECIMAL(10,2),mes VARCHAR(20),año YEAR,estado ENUM('pendiente','pagado','rechazado') DEFAULT 'pendiente',fecha_pago DATE,observaciones TEXT,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(profesor_id) REFERENCES profesores(id))",
+   "ALTER TABLE usuarios ALTER COLUMN email DROP NOT NULL, ALTER COLUMN password_hash SET DEFAULT 'hash'",
    "INSERT INTO roles VALUES(1,'administrador'),(2,'profesor'),(3,'alumno')",
    "INSERT INTO usuarios(id,nombre,apellido,telefono,rol_id) VALUES(1,'Alumno','Prueba','',3),(2,'Profesor','Prueba','',2),(3,'Admin','Prueba','',1),(4,'Ajeno','Alumno','',3),(999,'Sin','Asignación','',2)",
    "INSERT INTO alumnos(id,usuario_id,codigo_alumno) VALUES(1,1,'TEST')", 'INSERT INTO profesores VALUES(1,2)',
    "INSERT INTO periodos_academicos(id,nombre,fecha_inicio,fecha_fin,activo) VALUES(1,'Periodo A','2026-03-01','2026-12-31',1),(2,'Periodo B','2027-03-01','2027-12-31',0)",
    "INSERT INTO grados VALUES(1,'Primero','Secundaria'),(2,'Segundo','Secundaria')",
-   "INSERT INTO cursos VALUES(1,'Matemática','MAT',1),(2,'Historia','HIS',1),(3,'Ciencias','CIE',2)",
-   "INSERT INTO matriculas(alumno_id,curso_id,grado_id,periodo_academico_id,estado,fecha_matricula) VALUES(1,1,1,1,'activa','2026-03-01'),(1,2,1,1,'activa','2026-03-01'),(1,3,2,2,'activa','2027-03-01')",
-   "INSERT INTO periodo_grado_cursos(periodo_academico_id,grado_id,curso_id) VALUES(1,1,1),(1,1,2)"
-   ,"INSERT INTO periodo_grado_curso_profesores VALUES(1,1)"
+   "INSERT INTO cursos(id,nombre,codigo,grado_id) VALUES(1,'Matemática','MAT',1),(2,'Historia','HIS',1),(3,'Ciencias','CIE',2)",
+   "INSERT INTO matriculas(id,alumno_id,curso_id,grado_id,periodo_academico_id,estado,fecha_matricula) VALUES(1,1,1,1,1,'activa','2026-03-01'),(2,1,2,1,1,'activa','2026-03-01'),(3,1,3,2,2,'activa','2027-03-01')",
+   "INSERT INTO periodo_grado_cursos(id,periodo_academico_id,grado_id,curso_id) VALUES(1,1,1,1),(2,1,1,2)"
+   ,"INSERT INTO periodo_grado_curso_profesores(periodo_grado_curso_id,profesor_id) VALUES(1,1)"
   ]) await db.query(sql);
-  await migratePayments(db);await migratePayments(db);
   // Controladores y rutas reales, conectados exclusivamente a la base temporal.
   require.cache[require.resolve('../dist/config/database')].exports.default=db;
   process.env.JWT_SECRET='payments-test-only-secret';
@@ -151,14 +136,13 @@ test('pagos HTTP y persistencia en MySQL aislado',async t=>{
    }
   });
   await t.test('índices impiden duplicados por SQL directo',async()=>{
-   await assert.rejects(db.query("INSERT INTO mensualidades(alumno_id,periodo_academico_id,monto,mes,año) VALUES(1,1,1,'Octubre',2026)"),e=>e.code==='ER_DUP_ENTRY');
-   await assert.rejects(db.query('INSERT INTO pagos_matricula(alumno_id,periodo_academico_id,monto) VALUES(1,1,1)'),e=>e.code==='ER_DUP_ENTRY');
+   await assert.rejects(db.query("INSERT INTO mensualidades(alumno_id,periodo_academico_id,monto,mes,año) VALUES(1,1,1,'Octubre',2026)"),e=>e.code==='23505');
+   await assert.rejects(db.query('INSERT INTO pagos_matricula(alumno_id,periodo_academico_id,monto) VALUES(1,1,1)'),e=>e.code==='23505');
   });
-  await t.test('migración conserva sueldos históricos duplicados y bloqueo evita nuevas altas duplicadas',async()=>{
-   await db.query('ALTER TABLE sueldos ADD INDEX idx_profesor_historial(profesor_id), DROP INDEX unique_sueldo_mensual');
+  await t.test('sueldos históricos duplicados se conservan y el bloqueo evita nuevas altas duplicadas',async()=>{
+   await db.query('ALTER TABLE sueldos DROP CONSTRAINT unique_sueldo_mensual');
    await db.query("INSERT INTO sueldos(profesor_id,curso_id,periodo_academico_id,salario_base,horas_clase,monto_extra,monto_total,mes,año) VALUES(1,1,1,100,2,50,250,'Enero',2025),(1,2,1,200,0,0,200,'Enero',2025)");
    const [before]=await db.query("SELECT * FROM sueldos WHERE mes='Enero' AND año=2025 ORDER BY id");
-   await migratePayments(db);
    const [after]=await db.query("SELECT * FROM sueldos WHERE mes='Enero' AND año=2025 ORDER BY id");assert.deepEqual(after,before);
    assert.equal((await call('/sueldos','POST',{profesor_id:1,mes:'Enero',año:2025,monto:300})).status,409);
    const concurrent=await Promise.all([call('/sueldos','POST',{profesor_id:1,mes:'Febrero',año:2025,monto:300}),call('/sueldos','POST',{profesor_id:1,mes:'Febrero',año:2025,monto:300})]);
@@ -168,11 +152,11 @@ test('pagos HTTP y persistencia en MySQL aislado',async t=>{
    assert.equal(Number(saved.monto_total),250);assert.equal(Number(saved.horas_clase),2);assert.equal(Number(saved.monto_extra),50);assert.equal(saved.curso_id,1);
   });
   await t.test('persistencia comprobada en una conexión independiente',async()=>{
-   const second=await mysql.createConnection({...settings,database});try{const [r]=await second.query('SELECT estado,monto FROM mensualidades WHERE id=?',[monthlyId]);assert.equal(r[0].estado,'pagado');assert.equal(Number(r[0].monto),200);}finally{await second.end();}
+   const second=await postgres.createConnection({...settings,database});try{const [r]=await second.query('SELECT estado,monto FROM mensualidades WHERE id=?',[monthlyId]);assert.equal(r[0].estado,'pagado');assert.equal(Number(r[0].monto),200);}finally{await second.end();}
   });
  } finally {
   if(server)await new Promise(resolve=>server.close(resolve));
   if(db)await db.end();
-  await admin.query('DROP DATABASE IF EXISTS `'+database+'`');await admin.end();await original.end();
+  await admin.query('DROP DATABASE IF EXISTS '+database+' WITH (FORCE)');await admin.end();await original.end();
  }
 });

@@ -1,5 +1,7 @@
 # Despliegue actual: backend en esta PC + túnel ngrok + Vercel (plan B)
 
+> **Documento anterior al cambio a PostgreSQL (23/12/2026).** Los pasos sobre MySQL ya no aplican: la base es PostgreSQL/Supabase. Ver el [README](../README.md) y la [guía operativa](operacion-produccion.md).
+
 > **Cambio del 25/11/2026: Tailscale Funnel se reemplazó por ngrok.** En las redes de esta PC (Wi-Fi y datos móviles) se filtra por nombre `controlplane.tailscale.com`: la conexión segura nunca recibe respuesta, aunque `login.tailscale.com`, en los mismos servidores, sí responde. Las versiones actuales de Tailscale siempre usan `controlplane`, así que no hay forma de evitarlo desde la PC.
 
 ## Cómo funciona ahora

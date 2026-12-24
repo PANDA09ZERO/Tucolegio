@@ -1,4 +1,4 @@
-import { RowDataPacket } from 'mysql2';
+import { RowDataPacket } from '../config/postgres';
 import pool from '../config/database';
 
 export class ErrorEstudiante extends Error {
@@ -22,7 +22,7 @@ export async function alumnoDeCuenta(userId: number) {
   const [rows] = await pool.query<RowDataPacket[]>(
     `SELECT a.id, a.codigo_alumno, a.estado,
     u.nombre, u.apellido, u.email, u.dni, u.telefono, u.direccion,
-    DATE_FORMAT(u.fecha_nacimiento, '%Y-%m-%d') fecha_nacimiento, u.genero, u.foto_url
+    TO_CHAR(u.fecha_nacimiento,'YYYY-MM-DD') fecha_nacimiento, u.genero, u.foto_url
     FROM alumnos a JOIN usuarios u ON u.id = a.usuario_id JOIN roles r ON r.id = u.rol_id
     WHERE a.usuario_id = ? AND u.activo = 1 AND r.nombre = 'alumno'`,
     [userId]
@@ -36,8 +36,8 @@ export async function alumnoDeCuenta(userId: number) {
 }
 export async function periodosDelAlumno(alumnoId: number) {
   const [rows] = await pool.query<RowDataPacket[]>(
-    `SELECT DISTINCT pa.id,pa.nombre,pa.activo,
-    DATE_FORMAT(pa.fecha_inicio,'%Y-%m-%d') fecha_inicio, DATE_FORMAT(pa.fecha_fin,'%Y-%m-%d') fecha_fin
+    `SELECT pa.id,pa.nombre,pa.activo,
+    TO_CHAR(pa.fecha_inicio,'YYYY-MM-DD') fecha_inicio, TO_CHAR(pa.fecha_fin,'YYYY-MM-DD') fecha_fin
     FROM periodos_academicos pa WHERE pa.id IN (
       SELECT periodo_academico_id FROM matriculas WHERE alumno_id = ?
       UNION SELECT periodo_academico_id FROM pagos_matricula WHERE alumno_id = ?
@@ -60,7 +60,7 @@ export async function periodoDelAlumno(alumnoId: number, valor: unknown) {
 }
 export async function horariosDelAlumno(alumnoId: number, periodoId?: number) {
   const [rows] = await pool.query<RowDataPacket[]>(
-    `SELECT DISTINCT h.id,h.curso_id,h.dia_semana,h.hora_inicio,h.hora_fin,h.aula,
+    `SELECT h.id,h.curso_id,h.dia_semana,h.hora_inicio,h.hora_fin,h.aula,
     h.periodo_academico_id, h.periodo_grado_curso_id, pa.nombre periodo,cu.nombre curso,
     cu.codigo, g.nombre grado, CONCAT(u.nombre,' ',u.apellido) profesor
     FROM horarios h JOIN cursos cu ON cu.id = h.curso_id JOIN profesores p ON p.id = h.profesor_id
@@ -71,7 +71,7 @@ export async function horariosDelAlumno(alumnoId: number, periodoId?: number) {
       WHERE m.alumno_id = ? AND m.estado = 'activa' AND m.curso_id = h.curso_id
         AND m.periodo_academico_id = h.periodo_academico_id
         AND COALESCE(m.grado_id,cu.grado_id) = COALESCE(pgc.grado_id,cu.grado_id))
-    ORDER BY FIELD(h.dia_semana,'Lunes','Martes','Miercoles','Jueves','Viernes','Sabado'),h.hora_inicio,h.id`,
+    ORDER BY ARRAY_POSITION(ARRAY['Lunes','Martes','Miercoles','Jueves','Viernes','Sabado'], h.dia_semana::text),h.hora_inicio,h.id`,
     [...(periodoId ? [periodoId] : []), alumnoId]
   );
   return rows;

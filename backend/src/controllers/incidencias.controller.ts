@@ -1,6 +1,6 @@
-// Lógica de incidencias de conducta: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de incidencias de conducta: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { Response } from 'express';
-import { RowDataPacket, ResultSetHeader } from 'mysql2';
+import { RowDataPacket, ResultSetHeader } from '../config/postgres';
 import pool from '../config/database';
 import { AuthRequest } from '../types';
 import { sendSuccess, sendError, sendPaginated } from '../utils/response';
@@ -43,8 +43,8 @@ const horaValida = (value: unknown) =>
   value === '' ||
   (typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(value));
 
-const SELECT_INCIDENCIA = `SELECT i.id, i.alumno_id, i.periodo_academico_id, DATE_FORMAT(i.fecha, '%Y-%m-%d') fecha,
-  TIME_FORMAT(i.hora, '%H:%i') hora, i.tipo, i.gravedad, i.lugar, i.descripcion, i.medida_tomada,
+const SELECT_INCIDENCIA = `SELECT i.id, i.alumno_id, i.periodo_academico_id, TO_CHAR(i.fecha,'YYYY-MM-DD') fecha,
+  TO_CHAR(i.hora, 'HH24:MI') hora, i.tipo, i.gravedad, i.lugar, i.descripcion, i.medida_tomada,
   i.apoderado_notificado, i.estado, i.resolucion, i.cerrada_en, i.created_at, i.updated_at, i.reportado_por,
   u.nombre alumno_nombre, u.apellido alumno_apellido, a.codigo_alumno,
   ur.nombre reportado_nombre, ur.apellido reportado_apellido,
@@ -135,7 +135,7 @@ export async function getIncidencias(req: AuthRequest, res: Response) {
       params.push(hasta);
     }
     if (typeof search === 'string' && search.trim()) {
-      where += " AND (CONCAT(u.nombre, ' ', u.apellido) LIKE ? OR a.codigo_alumno LIKE ?)";
+      where += " AND (coincide(CONCAT(u.nombre, ' ', u.apellido), ?) OR coincide(a.codigo_alumno, ?))";
       params.push(`%${search.trim()}%`, `%${search.trim()}%`);
     }
 
@@ -158,10 +158,10 @@ export async function getIncidenciasEstadisticas(req: AuthRequest, res: Response
     const scope = req.user?.rol === 'profesor' ? profesorAlumnoScope('a', req.user.userId) : null;
     const [rows] = await pool.query<RowDataPacket[]>(
       `SELECT COUNT(*) total,
-        COALESCE(SUM(i.estado <> 'cerrada'), 0) abiertas,
-        COALESCE(SUM(i.tipo = 'derivacion_direccion'), 0) derivaciones,
-        COALESCE(SUM(i.gravedad = 'grave' AND i.estado <> 'cerrada'), 0) graves_abiertas,
-        COALESCE(SUM(i.fecha >= DATE_SUB(?, INTERVAL 30 DAY)), 0) ultimos_30_dias
+        COALESCE(SUM((i.estado <> 'cerrada')::int), 0) abiertas,
+        COALESCE(SUM((i.tipo = 'derivacion_direccion')::int), 0) derivaciones,
+        COALESCE(SUM((i.gravedad = 'grave' AND i.estado <> 'cerrada')::int), 0) graves_abiertas,
+        COALESCE(SUM((i.fecha >= (?::date - 30))::int), 0) ultimos_30_dias
        FROM incidencias i JOIN alumnos a ON a.id = i.alumno_id ${scope ? 'WHERE ' + scope.sql : ''}`,
       [academicToday(), ...(scope?.params || [])]
     );

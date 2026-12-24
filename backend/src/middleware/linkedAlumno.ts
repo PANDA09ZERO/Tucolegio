@@ -1,5 +1,5 @@
 import { NextFunction, Response } from 'express';
-import { RowDataPacket } from 'mysql2';
+import { RowDataPacket } from '../config/postgres';
 import pool from '../config/database';
 import { AuthRequest } from '../types';
 import { sendError } from '../utils/response';

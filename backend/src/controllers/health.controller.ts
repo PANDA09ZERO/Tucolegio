@@ -1,4 +1,4 @@
-// Lógica de chequeo de disponibilidad (/api/ready): recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de chequeo de disponibilidad (/api/ready): recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { Request, Response } from 'express';
 import fs from 'fs/promises';
 import { constants } from 'fs';

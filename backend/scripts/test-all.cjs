@@ -1,5 +1,14 @@
 const { spawnSync } = require('node:child_process');
+const { databaseSettings } = require('../dist/config/environment');
+// Las pruebas crean y borran bases: nunca contra Supabase u otro servidor remoto.
+if (!['localhost', '127.0.0.1', '::1'].includes(databaseSettings().host)) {
+  console.error('Las pruebas necesitan un PostgreSQL local. Define DB_HOST, DB_PORT, DB_USER, DB_PASSWORD y DB_SSL=false.');
+  process.exit(1);
+}
 for (const file of [
+  'postgres.integration.test.cjs',
+  'credentials.test.cjs',
+  'libreta-rules.test.cjs',
   'periodo-vigencia.test.cjs',
   'profesores.test.cjs',
   'profesores.integration.test.cjs',

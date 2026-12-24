@@ -9,19 +9,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
-      mysql:
-        image: mysql:8.0
+      postgres:
+        image: postgres:17
         env:
-          MYSQL_ROOT_PASSWORD: synthetic-ci-only
-          MYSQL_DATABASE: ci_fixture
-        ports: ["3306:3306"]
-        options: --health-cmd="mysqladmin ping -h 127.0.0.1 --silent" --health-interval=10s --health-timeout=5s --health-retries=10
+          POSTGRES_PASSWORD: synthetic-ci-only
+          POSTGRES_DB: ci_fixture
+        ports: ["5432:5432"]
+        options: --health-cmd="pg_isready -U postgres" --health-interval=5s --health-timeout=5s --health-retries=10
     env:
       NODE_ENV: test
       DB_HOST: 127.0.0.1
-      DB_PORT: 3306
+      DB_PORT: 5432
       DB_NAME: ci_fixture
-      DB_USER: root
+      DB_USER: postgres
       DB_PASSWORD: synthetic-ci-only
       JWT_SECRET: synthetic-ci-key-only-never-for-production
     steps:
@@ -36,31 +36,19 @@ jobs:
       - name: Install and build backend
         working-directory: backend
         run: npm ci --include=dev && npm run build
-      - name: Install MySQL clients
-        run: command -v mysqldump || (sudo apt-get update && sudo apt-get install -y mysql-client)
+      - name: Install PostgreSQL 17 client
+        run: |
+          sudo apt-get update && sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
       - name: Install synthetic source schema
         working-directory: backend
         run: npm run db:install -- --empty-database-confirmed
       - name: Backend regression and production tests
         working-directory: backend
         run: |
-          node tests/periodo-vigencia.test.cjs
-          node tests/profesores.test.cjs
-          node tests/profesores.integration.test.cjs
-          node tests/estudiantes.test.cjs
-          node tests/estudiantes.integration.test.cjs
-          node tests/payments.test.cjs
-          node tests/payments.integration.test.cjs
-          node tests/operations.test.cjs
-          node tests/asignaciones.integration.test.cjs
-          node tests/familia.test.cjs
-          node tests/integral.test.cjs
-          node tests/integral.integration.test.cjs
-          node tests/ai-removal.test.cjs
-          node tests/production.test.cjs
-          node tests/production.integration.test.cjs
-          node tests/private-prompt.test.cjs
-          node tests/superadmin.integration.test.cjs
+          npm run test:all
           npm audit --audit-level=high
       - name: Install and validate frontend
         working-directory: frontend

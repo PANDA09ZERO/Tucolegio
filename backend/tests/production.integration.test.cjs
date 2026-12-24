@@ -1,15 +1,15 @@
-const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs/promises');const path=require('node:path');const os=require('node:os');const mysql=require('mysql2/promise');
-const {databaseSettings}=require('../dist/config/environment');const {install,checkSchema,preflight}=require('../scripts/database.cjs');const {backup,restore}=require('../scripts/backup.cjs');
+const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs/promises');const path=require('node:path');const os=require('node:os');const postgres=require('../dist/config/postgres');
+const {databaseSettings}=require('../dist/config/environment');const {instalar}=require('./base-temporal.cjs');const {install,checkSchema,preflight}=require('../scripts/database.cjs');const {backup,restore}=require('../scripts/backup.cjs');
 test('producción: instalación limpia, API real, documentos privados y recuperación aislada',async t=>{
  const settings=databaseSettings(),suffix=Date.now()+'_'+process.pid,source='production_test_'+suffix,target='restore_test_'+suffix;
  assert.match(source,/^production_test_\d+_\d+$/);assert.match(target,/^restore_test_\d+_\d+$/);
- const admin=await mysql.createConnection({...settings,database:undefined});const dir=await fs.mkdtemp(path.join(os.tmpdir(),'tesis-production-'));const storage=path.join(dir,'uploads');await fs.mkdir(storage);
+ const admin=await postgres.createConnection({...settings,database:undefined});const dir=await fs.mkdtemp(path.join(os.tmpdir(),'tesis-production-'));const storage=path.join(dir,'uploads');await fs.mkdir(storage);
  const previous={...process.env};let db,server,token,documentId;
  try{
-  await admin.query('CREATE DATABASE `'+source+'` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');await admin.query('CREATE DATABASE `'+target+'` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
-  db=mysql.createPool({...settings,database:source});
+  await admin.query('CREATE DATABASE '+source);await admin.query('CREATE DATABASE '+target);
+  db=postgres.createPool({...settings,database:source});
   await t.test('esquema consolidado instala FKs, roles y versión sin cuentas demo; repetir no sobrescribe',async()=>{
-   await install(db);assert.equal((await checkSchema(db)).compatible,true);await assert.rejects(()=>install(db));const [rows]=await db.query('SELECT COUNT(*) total FROM usuarios');assert.equal(rows[0].total,0);const [versions]=await db.query('SELECT version FROM schema_migrations');assert.equal(versions.length,1);
+   await instalar(db);assert.equal((await checkSchema(db)).compatible,true);await assert.rejects(()=>install(db));const [rows]=await db.query('SELECT COUNT(*) total FROM usuarios');assert.equal(rows[0].total,0);const [versions]=await db.query('SELECT version FROM schema_migrations');assert.equal(versions.length,1);
   });
   await t.test('preflight informa cuentas ausentes y legacy sin exponer credenciales',async()=>{
    assert.equal((await preflight(db)).ready,false);
@@ -17,9 +17,6 @@ test('producción: instalación limpia, API real, documentos privados y recupera
    for(const [id,role]of [[1,1],[2,2],[3,3],[4,4]])await db.query('INSERT INTO usuarios(id,email,password_hash,nombre,apellido,rol_id) VALUES(?,?,?,?,?,?)',[id,'user'+id+'@example.test',hash,'Usuario',String(id),role]);
    assert.equal((await preflight(db)).ready,true);await db.query("INSERT INTO usuarios(email,password_hash,nombre,apellido,rol_id) VALUES('legacy@example.test','synthetic-legacy','Prueba','Legacy',3)");assert.equal((await preflight(db)).ready,false);await db.query("UPDATE usuarios SET activo=0 WHERE email='legacy@example.test'");
    const [versions]=await db.query('SELECT version,checksum FROM schema_migrations');await db.query('DELETE FROM schema_migrations');assert.equal((await preflight(db)).ready,false);await db.query('INSERT INTO schema_migrations(version,checksum) VALUES(?,?)',[versions[0].version,versions[0].checksum]);assert.equal((await preflight(db)).ready,true);
-  });
-  await t.test('migración de producción inspecciona primero y añade unicidad sin borrar datos',async()=>{
-   const {migrate}=require('../scripts/migrate-production.cjs');await db.query('ALTER TABLE sueldos ADD INDEX idx_sueldo_profesor_soporte(profesor_id)');await db.query('ALTER TABLE sueldos DROP INDEX unique_sueldo_mensual');const proposed=await migrate(db);assert.equal(proposed.pending,true);assert.equal(proposed.changed,false);assert.equal((await migrate(db,true)).changed,true);assert.equal((await migrate(db,true)).pending,false);
   });
   for(const sql of ["INSERT INTO profesores(id,usuario_id) VALUES(1,2)","INSERT INTO alumnos(id,usuario_id,codigo_alumno) VALUES(1,3,'TEST')","INSERT INTO grados(id,nombre,nivel) VALUES(1,'Primero','Primaria')","INSERT INTO periodos_academicos(id,nombre,fecha_inicio,fecha_fin,activo) VALUES(1,'Periodo prueba','2026-01-01','2026-12-31',1)","INSERT INTO cursos(id,nombre,codigo,grado_id) VALUES(1,'Matemática','MAT',1)",'INSERT INTO periodo_grado_cursos(id,periodo_academico_id,grado_id,curso_id) VALUES(1,1,1,1)','INSERT INTO periodo_grado_curso_profesores(periodo_grado_curso_id,profesor_id) VALUES(1,1)',"INSERT INTO matriculas(id,alumno_id,curso_id,grado_id,periodo_academico_id) VALUES(1,1,1,1,1)"])await db.query(sql);
   // La aplicación usa SOLO el pool temporal. Se prueban las guardas de producción.
@@ -32,7 +29,7 @@ test('producción: instalación limpia, API real, documentos privados y recupera
    const login=await call('/api/auth/login','POST',{email:'user1@example.test',password:'Synthetic-2026!'});assert.equal(login.status,200);token=login.body.data.token;
    assert.match(login.headers.get('Cache-Control'),/no-store/);assert.equal(login.headers.get('x-powered-by'),null);
   });
-  await t.test('rutas inexistentes, seed deshabilitado y JSON inválido devuelven errores JSON',async()=>{
+  await t.test('rutas inexistentes, seed deshabilitado y JSON inválido devuelven errores JSON',async()=>{assert.equal((await call('/api/alumnos/abc')).status,404);
    assert.equal((await call('/api/no-existe')).status,404);assert.equal((await call('/api/seed/users','POST',{})).status,404);
    const invalid=await fetch(base+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:'{bad'});assert.equal(invalid.status,400);assert.equal((await invalid.json()).success,false);
    const oversized=await fetch(base+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:'x'.repeat(270000)})});assert.equal(oversized.status,413);
@@ -74,13 +71,13 @@ test('producción: instalación limpia, API real, documentos privados y recupera
    const start=Date.now();const snapshot=path.join(dir,'snapshot');
    await backup({...settings,database:source},storage,snapshot);const result=await restore({...settings,database:target},snapshot,path.join(dir,'recovered'));
    assert.equal(result.verified,true);assert.equal(result.files,1);
-   const recovered=await mysql.createConnection({...settings,database:target});try{const [payments]=await recovered.query('SELECT monto,estado FROM pagos_matricula');assert.equal(Number(payments[0].monto),100);assert.equal(payments[0].estado,'pagado');const [monthly]=await recovered.query('SELECT estado FROM mensualidades');assert.equal(monthly[0].estado,'pendiente');assert.equal((await checkSchema(recovered)).compatible,true);}finally{await recovered.end();}
+   const recovered=await postgres.createConnection({...settings,database:target});try{const [payments]=await recovered.query('SELECT monto,estado FROM pagos_matricula');assert.equal(Number(payments[0].monto),100);assert.equal(payments[0].estado,'pagado');const [monthly]=await recovered.query('SELECT estado FROM mensualidades');assert.equal(monthly[0].estado,'pendiente');assert.equal((await checkSchema(recovered)).compatible,true);}finally{await recovered.end();}
    await fs.appendFile(path.join(snapshot,'database.sql'),'\n--tampered');await assert.rejects(()=>restore({...settings,database:target},snapshot,path.join(dir,'invalid')));
    t.diagnostic('Respaldo + restauración sintética: '+(Date.now()-start)+' ms; no equivale a RTO institucional');
   });
  }finally{
   if(server)await new Promise(resolve=>server.close(resolve));if(db)await db.end();
-  await admin.query('DROP DATABASE IF EXISTS `'+source+'`');await admin.query('DROP DATABASE IF EXISTS `'+target+'`');await admin.end();
+  await admin.query('DROP DATABASE IF EXISTS '+source+' WITH (FORCE)');await admin.query('DROP DATABASE IF EXISTS '+target+' WITH (FORCE)');await admin.end();
   await fs.rm(dir,{recursive:true,force:true});for(const key of Object.keys(process.env))if(!(key in previous))delete process.env[key];Object.assign(process.env,previous);
  }
 });

@@ -1,9 +1,9 @@
-// Lógica de reportes: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de reportes: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { rendimientoSourceSql, asistenciaSourceSql } from '../utils/reporteAcademico';
 import { Request, Response } from 'express';
 import pool from '../config/database';
 import { sendSuccess, sendError } from '../utils/response';
-import { RowDataPacket } from 'mysql2';
+import { RowDataPacket } from '../config/postgres';
 import { positiveId, validDate } from '../utils/academicValidation';
 
 export async function reporteRendimientoGeneral(req: Request, res: Response) {
@@ -16,7 +16,7 @@ export async function reporteRendimientoGeneral(req: Request, res: Response) {
         n.escala_maxima, CASE WHEN n.escala_maxima IS NULL THEN NULL ELSE ROUND(AVG(n.nota),2) END AS promedio, MIN(n.nota) AS nota_minima, MAX(n.nota) AS nota_maxima,
         COUNT(*) AS total_notas, COUNT(DISTINCT n.alumno_id) AS total_alumnos,
         COUNT(DISTINCT n.evaluacion_id) AS total_evaluaciones,
-        SUM(n.evaluacion_id IS NULL) AS notas_sin_evaluacion, NULL AS aprobados, NULL AS desaprobados
+        SUM((n.evaluacion_id IS NULL)::int) AS notas_sin_evaluacion, NULL AS aprobados, NULL AS desaprobados
       FROM (
         ${rendimientoSourceSql}
       ) n LEFT JOIN periodos_academicos p ON p.id=n.periodo_id LEFT JOIN grados g ON g.id=n.grado_id LEFT JOIN cursos cu ON cu.id=n.curso_id
@@ -64,9 +64,9 @@ export async function reporteAsistencia(req: Request, res: Response) {
       `
       SELECT n.alumno_id, u.nombre,u.apellido,al.codigo_alumno,n.periodo_id,p.nombre AS periodo,n.grado_id,g.nombre AS grado,
         COUNT(DISTINCT n.fecha) AS total_dias, COUNT(*) AS total_sesiones,
-        SUM(n.estado='presente') AS presentes, SUM(n.estado='ausente') AS ausentes,
-        SUM(n.estado='tardanza') AS tardanzas, SUM(n.estado='justificado') AS justificados,
-        ROUND(SUM(n.estado='presente')*100.0/COUNT(*),2) AS porcentaje
+        SUM((n.estado='presente')::int) AS presentes, SUM((n.estado='ausente')::int) AS ausentes,
+        SUM((n.estado='tardanza')::int) AS tardanzas, SUM((n.estado='justificado')::int) AS justificados,
+        ROUND(SUM((n.estado='presente')::int)*100.0/COUNT(*),2) AS porcentaje
       FROM (
         ${asistenciaSourceSql}
       ) n JOIN alumnos al ON al.id=n.alumno_id JOIN usuarios u ON u.id=al.usuario_id
@@ -84,14 +84,14 @@ export async function reporteAsistencia(req: Request, res: Response) {
 export async function reporteAlumnosEnRiesgo(req: Request, res: Response) {
   try {
     const [alumnos] = await pool.query<RowDataPacket[]>(
-      `SELECT u.nombre, u.apellido, a.codigo_alumno, (SELECT GROUP_CONCAT(DISTINCT CONCAT(p.nombre, ' / ', g.nombre) ORDER BY p.fecha_inicio SEPARATOR '; ') FROM matriculas m JOIN periodos_academicos p ON p.id=m.periodo_academico_id LEFT JOIN cursos cu ON cu.id=m.curso_id LEFT JOIN grados g ON g.id=COALESCE(m.grado_id,cu.grado_id) WHERE m.alumno_id=a.id AND m.estado='activa' AND p.activo=1) as grado,
+      `SELECT u.nombre, u.apellido, a.codigo_alumno, (SELECT STRING_AGG(DISTINCT CONCAT(p.nombre, ' / ', g.nombre), '; ') FROM matriculas m JOIN periodos_academicos p ON p.id=m.periodo_academico_id LEFT JOIN cursos cu ON cu.id=m.curso_id LEFT JOIN grados g ON g.id=COALESCE(m.grado_id,cu.grado_id) WHERE m.alumno_id=a.id AND m.estado='activa' AND p.activo=1) as grado,
               aa.tipo_riesgo, aa.nivel_riesgo, aa.indicadores, aa.descripcion,
               aa.recomendacion, aa.created_at as fecha_alerta
        FROM alertas_academicas aa
        JOIN alumnos a ON aa.alumno_id = a.id
        JOIN usuarios u ON a.usuario_id = u.id
        WHERE aa.estado = 'activa'
-       ORDER BY FIELD(aa.tipo_riesgo, 'alto', 'medio', 'bajo'), u.apellido`
+       ORDER BY ARRAY_POSITION(ARRAY['alto', 'medio', 'bajo'], aa.tipo_riesgo::text), u.apellido`
     );
 
     return sendSuccess(res, alumnos);

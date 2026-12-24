@@ -1,8 +1,8 @@
-// Lógica de exalumnos históricos: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de exalumnos históricos: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { Response } from 'express';
 import bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
-import { PoolConnection, RowDataPacket, ResultSetHeader } from 'mysql2/promise';
+import { PoolConnection, RowDataPacket, ResultSetHeader } from '../config/postgres';
 import pool from '../config/database';
 import { AuthRequest } from '../types';
 import { sendSuccess, sendError } from '../utils/response';
@@ -358,7 +358,7 @@ async function insertarHistoricos(connection: PoolConnection, filas: FilaHistori
       apoderados.set(d.apoderado.dni, apoderadoId);
     }
     await connection.query(
-      'INSERT IGNORE INTO apoderado_alumno (apoderado_id, alumno_id, parentesco) VALUES (?, ?, ?)',
+      'INSERT INTO apoderado_alumno (apoderado_id, alumno_id, parentesco) VALUES (?, ?, ?) ON CONFLICT DO NOTHING',
       [apoderadoId, alumno.insertId, d.apoderado.parentesco]
     );
   }
@@ -464,7 +464,7 @@ export async function importarHistoricos(req: AuthRequest, res: Response) {
     );
   } catch (error: any) {
     logError('Error al importar históricos:', error);
-    if (error?.code === 'ER_DUP_ENTRY')
+    if (error?.code === '23505')
       return sendError(
         res,
         'Un DNI ya fue registrado mientras se importaba; genera de nuevo la vista previa',
@@ -494,7 +494,7 @@ export async function crearHistorico(req: AuthRequest, res: Response) {
     return sendSuccess(res, creados[0], 'Exalumno registrado', 201);
   } catch (error: any) {
     logError('Error al registrar exalumno:', error);
-    if (error?.code === 'ER_DUP_ENTRY') return sendError(res, 'El DNI ya está registrado', 409);
+    if (error?.code === '23505') return sendError(res, 'El DNI ya está registrado', 409);
     return sendError(res, 'No se pudo registrar el exalumno');
   } finally {
     await finishTransaction(connection, committed);

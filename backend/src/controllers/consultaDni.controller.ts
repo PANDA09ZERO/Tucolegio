@@ -1,6 +1,6 @@
-// Lógica de consulta de DNI: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de consulta de DNI: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { Response } from 'express';
-import { RowDataPacket } from 'mysql2';
+import { RowDataPacket } from '../config/postgres';
 import pool from '../config/database';
 import { AuthRequest } from '../types';
 import { sendSuccess, sendError } from '../utils/response';

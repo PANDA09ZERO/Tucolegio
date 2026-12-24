@@ -1,4 +1,4 @@
-// Lógica de inicio de sesión y perfil: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de inicio de sesión y perfil: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { suspension, operationBusy, suspendedResponse } from '../utils/operations';
 import { logError } from '../utils/logger';
 import { accountError } from '../utils/accountValidation';
@@ -10,8 +10,8 @@ import jwt from 'jsonwebtoken';
 import pool from '../config/database';
 import { sendSuccess, sendError } from '../utils/response';
 import { AuthRequest } from '../types';
-import { PoolConnection } from 'mysql2/promise';
-import { RowDataPacket, ResultSetHeader } from 'mysql2';
+import { PoolConnection } from '../config/postgres';
+import { RowDataPacket, ResultSetHeader } from '../config/postgres';
 import { verifyPasswordAsync, encryptPasswordAsync, needsPasswordRehash } from '../utils/encrypt';
 import { createInstitutionalCredentials } from '../utils/credentials';
 import { validDate } from '../utils/academicValidation';

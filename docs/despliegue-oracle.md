@@ -1,5 +1,7 @@
 # Despliegue en Oracle Cloud Always Free + Vercel
 
+> **Documento anterior al cambio a PostgreSQL (23/12/2026).** Los pasos sobre MySQL ya no aplican: la base es PostgreSQL/Supabase. Ver el [README](../README.md) y la [guía operativa](operacion-produccion.md).
+
 Guía paso a paso para publicar el sistema "Ciencias e Ingeniería":
 
 - **Backend** (Node.js 24 + Express) y **MySQL 8** en una VM Always Free de Oracle Cloud.

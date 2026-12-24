@@ -1,7 +1,7 @@
-// Lógica de categorías de documentos: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de categorías de documentos: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { logError } from '../utils/logger';
 import { Request, Response } from 'express';
-import { ResultSetHeader, RowDataPacket } from 'mysql2';
+import { ResultSetHeader, RowDataPacket } from '../config/postgres';
 import pool from '../config/database';
 import { AuthRequest } from '../types';
 import { sendError, sendSuccess } from '../utils/response';
@@ -42,7 +42,7 @@ export async function createDocumentoCategoria(req: AuthRequest, res: Response) 
     );
     return sendSuccess(res, { id: result.insertId, nombre, estado: 'activa' }, 'Categoría creada', 201);
   } catch (error) {
-    if ((error as { code?: string }).code === 'ER_DUP_ENTRY') {
+    if ((error as { code?: string }).code === '23505') {
       return sendError(res, 'Ya existe una categoría con ese nombre', 409);
     }
     logError('Error al crear categoría de documentos:', error);
@@ -80,7 +80,7 @@ export async function updateDocumentoCategoria(req: Request, res: Response) {
     if (result.affectedRows === 0) return sendError(res, 'Categoría no encontrada', 404);
     return sendSuccess(res, null, state === 'archivada' ? 'Categoría archivada' : 'Categoría actualizada');
   } catch (error) {
-    if ((error as { code?: string }).code === 'ER_DUP_ENTRY') {
+    if ((error as { code?: string }).code === '23505') {
       return sendError(res, 'Ya existe una categoría con ese nombre', 409);
     }
     logError('Error al actualizar categoría de documentos:', error);

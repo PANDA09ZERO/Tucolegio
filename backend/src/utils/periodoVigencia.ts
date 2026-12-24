@@ -1,5 +1,5 @@
 import type { RequestHandler } from 'express';
-import type { ResultSetHeader } from 'mysql2';
+import type { ResultSetHeader } from '../config/postgres';
 import pool from '../config/database';
 import { AuthRequest } from '../types';
 import { logError } from './logger';
@@ -7,8 +7,8 @@ import { sendError } from './response';
 
 export const academicToday = (date = new Date()) =>
   new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Lima' }).format(date);
-// Lima tiene un desfase fijo de UTC-05; así no se necesitan las tablas de zonas horarias de MySQL.
-export const academicTodaySql = 'DATE(UTC_TIMESTAMP() - INTERVAL 5 HOUR)';
+// Función definida en database/schema.sql; mismo día que academicToday().
+export const academicTodaySql = 'fecha_hoy()';
 export const periodoVigenteSql = (alias: string) =>
   `(${alias}.activo = 1 AND ${academicTodaySql} BETWEEN ${alias}.fecha_inicio AND ${alias}.fecha_fin)`;
 export function withinPeriod(start: string, end: string, today = academicToday()) {

@@ -1,6 +1,6 @@
-// Lógica de profesores: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de profesores: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { accountFailure } from '../utils/accountErrors';
-import { PoolConnection } from 'mysql2/promise';
+import { PoolConnection } from '../config/postgres';
 import { finishTransaction } from '../utils/transaction';
 import { accountError } from '../utils/accountValidation';
 import { positiveId } from '../utils/academicValidation';
@@ -9,7 +9,7 @@ import bcrypt from 'bcryptjs';
 import pool from '../config/database';
 import { sendSuccess, sendError, sendPaginated } from '../utils/response';
 import { getPagination } from '../utils/pagination';
-import { RowDataPacket, ResultSetHeader } from 'mysql2';
+import { RowDataPacket, ResultSetHeader } from '../config/postgres';
 import { AuthRequest } from '../types';
 import { profesorMatriculaScope } from '../utils/profesorAlcance';
 import { createInstitutionalCredentials } from '../utils/credentials';
@@ -25,7 +25,7 @@ export async function getAllProfesores(req: Request, res: Response) {
     const params: any[] = [];
 
     if (search) {
-      whereClause += ' AND (u.nombre LIKE ? OR u.apellido LIKE ? OR p.especialidad LIKE ?)';
+      whereClause += ' AND (coincide(u.nombre, ?) OR coincide(u.apellido, ?) OR coincide(p.especialidad, ?))';
       params.push(`%${search}%`, `%${search}%`, `%${search}%`);
     }
 
@@ -41,7 +41,7 @@ export async function getAllProfesores(req: Request, res: Response) {
        FROM profesores p
        JOIN usuarios u ON p.usuario_id = u.id
        ${whereClause}
-       ORDER BY u.apellido, u.nombre
+       ORDER BY u.apellido, u.nombre, p.id
        LIMIT ? OFFSET ?`,
       [...params, limit, offset]
     );
@@ -175,7 +175,7 @@ export async function updateProfesor(req: Request, res: Response) {
     await connection.query(
       `UPDATE profesores SET especialidad = COALESCE(?, especialidad),
        titulo_profesional = COALESCE(?, titulo_profesional),
-       fecha_ingreso = COALESCE(NULLIF(?, ''), fecha_ingreso)
+       fecha_ingreso = COALESCE(NULLIF(?, '')::date, fecha_ingreso)
        WHERE id = ?`,
       [especialidad, titulo_profesional, fecha_ingreso, req.params.id]
     );
@@ -183,10 +183,8 @@ export async function updateProfesor(req: Request, res: Response) {
     if (password) {
       const passwordHash = await bcrypt.hash(password, 12);
       await connection.query(
-        `UPDATE usuarios u
-         JOIN profesores p ON p.usuario_id = u.id
-         SET u.password_hash = ?, u.debe_cambiar_password = 1
-         WHERE p.id = ?`,
+        `UPDATE usuarios u SET password_hash = ?, debe_cambiar_password = 1
+         FROM profesores p WHERE p.usuario_id = u.id AND p.id = ?`,
         [passwordHash, req.params.id]
       );
     }
@@ -205,10 +203,8 @@ export async function updateProfesor(req: Request, res: Response) {
 export async function deleteProfesor(req: Request, res: Response) {
   try {
     const [result] = await pool.query<ResultSetHeader>(
-      `UPDATE usuarios u
-       JOIN profesores p ON p.usuario_id = u.id
-       SET u.activo = 0
-       WHERE p.id = ? AND u.activo = 1`,
+      `UPDATE usuarios u SET activo = 0
+       FROM profesores p WHERE p.usuario_id = u.id AND p.id = ? AND u.activo = 1`,
       [req.params.id]
     );
 
@@ -274,7 +270,7 @@ async function asignacionesProfesor(profesorId: number) {
  FROM periodo_grado_curso_profesores assigned JOIN periodo_grado_cursos pgc ON pgc.id=assigned.periodo_grado_curso_id
  JOIN cursos c ON c.id=pgc.curso_id JOIN grados g ON g.id=pgc.grado_id JOIN periodos_academicos pa ON pa.id=pgc.periodo_academico_id
  LEFT JOIN horarios h ON h.periodo_grado_curso_id=pgc.id AND h.profesor_id=assigned.profesor_id
- WHERE assigned.profesor_id=? ORDER BY pa.fecha_inicio DESC,g.orden,c.nombre,h.dia_semana,h.hora_inicio`,
+ WHERE assigned.profesor_id=? ORDER BY pa.fecha_inicio DESC,g.orden,c.nombre,ARRAY_POSITION(ARRAY['Lunes','Martes','Miercoles','Jueves','Viernes','Sabado'], h.dia_semana::text),h.hora_inicio`,
     [profesorId]
   );
   return rows;

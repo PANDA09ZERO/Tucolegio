@@ -1,6 +1,6 @@
-// Lógica de estructura académica por periodo: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de estructura académica por periodo: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { periodoVigenteSql } from '../utils/periodoVigencia';
-import { PoolConnection } from 'mysql2/promise';
+import { PoolConnection } from '../config/postgres';
 import { finishTransaction } from '../utils/transaction';
 import { positiveId } from '../utils/academicValidation';
 import { logError } from '../utils/logger';
@@ -9,7 +9,7 @@ import { AuthRequest } from '../types';
 import { profesorOfertaScope } from '../utils/profesorAlcance';
 import pool from '../config/database';
 import { sendSuccess, sendError } from '../utils/response';
-import { RowDataPacket, ResultSetHeader } from 'mysql2';
+import { RowDataPacket, ResultSetHeader } from '../config/postgres';
 
 // La estructura es la única fuente de asignaciones docentes.
 export async function getEstructuraPeriodo(req: AuthRequest, res: Response) {
@@ -23,7 +23,7 @@ export async function getEstructuraPeriodo(req: AuthRequest, res: Response) {
        FROM periodo_grados pg
        JOIN grados g ON g.id = pg.grado_id
        WHERE pg.periodo_academico_id = ?
-       ORDER BY FIELD(g.nivel, 'Inicial', 'Primaria', 'Secundaria'), g.orden, g.nombre`,
+       ORDER BY ARRAY_POSITION(ARRAY['Inicial', 'Primaria', 'Secundaria'], g.nivel::text), g.orden, g.nombre`,
       [periodoId]
     );
 
@@ -182,14 +182,13 @@ async function mutate(
     committed = false;
   try {
     db = await pool.getConnection();
-    await db.query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
     await db.beginTransaction();
     const result = await work(db);
     await db.commit();
     committed = true;
     return sendSuccess(res, result.data ?? null, result.message, result.status ?? 200);
   } catch (error) {
-    if (['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT'].includes((error as any)?.code))
+    if (['40P01', '55P03'].includes((error as any)?.code))
       return sendError(res, 'Otra operación modificó la estructura. Actualiza y reintenta', 409);
     if (error instanceof StructureError) return sendError(res, error.message, error.status);
     logError('Error al modificar estructura', error);
@@ -239,7 +238,7 @@ export async function addGradosPeriodo(req: Request, res: Response) {
     let agregados = 0;
     for (const grado of selected) {
       const [result] = await db.query<ResultSetHeader>(
-        'INSERT IGNORE INTO periodo_grados(periodo_academico_id,grado_id) VALUES(?,?)',
+        'INSERT INTO periodo_grados(periodo_academico_id,grado_id) VALUES(?,?) ON CONFLICT DO NOTHING',
         [period, grado]
       );
       agregados += result.affectedRows;
@@ -257,14 +256,14 @@ export async function addCursosGrado(req: Request, res: Response) {
     if (!grades.length) throw new StructureError('Grado no encontrado', 404);
     const [available] = await db.query<RowDataPacket[]>('SELECT id FROM cursos WHERE id IN (?)', [selected]);
     if (available.length !== selected.length) throw new StructureError('Hay cursos que no existen');
-    await db.query('INSERT IGNORE INTO periodo_grados(periodo_academico_id,grado_id) VALUES(?,?)', [
+    await db.query('INSERT INTO periodo_grados(periodo_academico_id,grado_id) VALUES(?,?) ON CONFLICT DO NOTHING', [
       period,
       grade
     ]);
     let agregados = 0;
     for (const course of selected) {
       const [result] = await db.query<ResultSetHeader>(
-        'INSERT IGNORE INTO periodo_grado_cursos(periodo_academico_id,grado_id,curso_id) VALUES(?,?,?)',
+        'INSERT INTO periodo_grado_cursos(periodo_academico_id,grado_id,curso_id) VALUES(?,?,?) ON CONFLICT DO NOTHING',
         [period, grade, course]
       );
       agregados += result.affectedRows;
@@ -285,7 +284,7 @@ export async function addProfesoresCurso(req: Request, res: Response) {
     let agregados = 0;
     for (const teacher of selected) {
       const [result] = await db.query<ResultSetHeader>(
-        'INSERT IGNORE INTO periodo_grado_curso_profesores(periodo_grado_curso_id,profesor_id) VALUES(?,?)',
+        'INSERT INTO periodo_grado_curso_profesores(periodo_grado_curso_id,profesor_id) VALUES(?,?) ON CONFLICT DO NOTHING',
         [offer.id, teacher]
       );
       agregados += result.affectedRows;
@@ -407,14 +406,14 @@ export async function clonarConfiguracionPeriodo(req: Request, res: Response) {
     }
 
     const [gradosResult] = await connection.query<ResultSetHeader>(
-      `INSERT IGNORE INTO periodo_grados (periodo_academico_id, grado_id)
-       SELECT ?, grado_id FROM periodo_grados WHERE periodo_academico_id = ?`,
+      `INSERT INTO periodo_grados (periodo_academico_id, grado_id)
+       SELECT ?, grado_id FROM periodo_grados WHERE periodo_academico_id = ? ON CONFLICT DO NOTHING`,
       [destinoId, periodo_origen_id]
     );
 
     const [cursosResult] = await connection.query<ResultSetHeader>(
-      `INSERT IGNORE INTO periodo_grado_cursos (periodo_academico_id, grado_id, curso_id)
-       SELECT ?, grado_id, curso_id FROM periodo_grado_cursos WHERE periodo_academico_id = ?`,
+      `INSERT INTO periodo_grado_cursos (periodo_academico_id, grado_id, curso_id)
+       SELECT ?, grado_id, curso_id FROM periodo_grado_cursos WHERE periodo_academico_id = ? ON CONFLICT DO NOTHING`,
       [destinoId, periodo_origen_id]
     );
 
@@ -448,8 +447,8 @@ export async function clonarConfiguracionPeriodo(req: Request, res: Response) {
 
         if (nuevoPgcp.length > 0) {
           const [result] = await connection.query<ResultSetHeader>(
-            `INSERT IGNORE INTO periodo_grado_curso_profesores (periodo_grado_curso_id, profesor_id)
-             VALUES (?, ?)`,
+            `INSERT INTO periodo_grado_curso_profesores (periodo_grado_curso_id, profesor_id)
+             VALUES (?, ?) ON CONFLICT DO NOTHING`,
             [nuevoPgcp[0].nuevo_pgc_id, original.profesor_id]
           );
           profesoresAsignados += result.affectedRows;
@@ -474,7 +473,7 @@ export async function clonarConfiguracionPeriodo(req: Request, res: Response) {
     );
   } catch (error) {
     if (error instanceof StructureError) return sendError(res, error.message, error.status);
-    if (['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT'].includes((error as any)?.code))
+    if (['40P01', '55P03'].includes((error as any)?.code))
       return sendError(res, 'Otra operación modificó la estructura. Actualiza y reintenta', 409);
     logError('Error al clonar configuración:', error);
     return sendError(res, 'Error al clonar configuración del periodo');
@@ -518,7 +517,7 @@ export async function getOfertas(req: AuthRequest, res: Response) {
       params.push(String(nivel));
     }
     if (search) {
-      conditions.push('(c.nombre LIKE ? OR c.codigo LIKE ?)');
+      conditions.push('(coincide(c.nombre, ?) OR coincide(c.codigo, ?))');
       params.push(`%${String(search)}%`, `%${String(search)}%`);
     }
     if (req.user?.rol === 'profesor') {
@@ -535,8 +534,8 @@ export async function getOfertas(req: AuthRequest, res: Response) {
     const [ofertas] = await pool.query<RowDataPacket[]>(
       `SELECT pgc.id AS periodo_grado_curso_id, pgc.periodo_academico_id,
               pa.nombre AS periodo, ${periodoVigenteSql('pa')} AS periodo_activo,
-              DATE_FORMAT(pa.fecha_inicio, '%Y-%m-%d') AS fecha_inicio,
-              DATE_FORMAT(pa.fecha_fin, '%Y-%m-%d') AS fecha_fin,
+              TO_CHAR(pa.fecha_inicio,'YYYY-MM-DD') AS fecha_inicio,
+              TO_CHAR(pa.fecha_fin,'YYYY-MM-DD') AS fecha_fin,
               pgc.grado_id, g.nombre AS grado, g.nivel,
               pgc.curso_id, c.nombre AS curso, c.codigo, c.descripcion,
               (SELECT COUNT(*)
@@ -551,7 +550,7 @@ export async function getOfertas(req: AuthRequest, res: Response) {
        JOIN grados g ON g.id = pgc.grado_id
        JOIN cursos c ON c.id = pgc.curso_id
        WHERE ${conditions.join(' AND ')}
-       ORDER BY FIELD(g.nivel, 'Inicial', 'Primaria', 'Secundaria'), g.orden, c.nombre`,
+       ORDER BY ARRAY_POSITION(ARRAY['Inicial', 'Primaria', 'Secundaria'], g.nivel::text), g.orden, c.nombre`,
       params
     );
 
@@ -581,8 +580,8 @@ export async function getOfertaById(req: AuthRequest, res: Response) {
     const [ofertas] = await pool.query<RowDataPacket[]>(
       `SELECT pgc.id AS periodo_grado_curso_id, pgc.periodo_academico_id,
               pa.nombre AS periodo, ${periodoVigenteSql('pa')} AS periodo_activo,
-              DATE_FORMAT(pa.fecha_inicio, '%Y-%m-%d') AS fecha_inicio,
-              DATE_FORMAT(pa.fecha_fin, '%Y-%m-%d') AS fecha_fin,
+              TO_CHAR(pa.fecha_inicio,'YYYY-MM-DD') AS fecha_inicio,
+              TO_CHAR(pa.fecha_fin,'YYYY-MM-DD') AS fecha_fin,
               pgc.grado_id, g.nombre AS grado, g.nivel,
               pgc.curso_id, c.nombre AS curso, c.codigo, c.descripcion
        FROM periodo_grado_cursos pgc

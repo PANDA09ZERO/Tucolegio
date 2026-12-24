@@ -45,6 +45,6 @@ Las versiones emitidas guardan una copia de identificación, notas, reglas y res
 
 ### Instalación y pruebas de las reglas
 
-- Migración aditiva: `npm run migrate:libretas` en backend. Crea `libreta_reglas` y `libreta_emisiones`, sin modificar las notas existentes.
+- Tablas `libreta_reglas` y `libreta_emisiones`: incluidas en `database/schema.sql`.
 - Cálculo: `npm run test:libretas` en backend.
 - Flujo completo: `npm run test:e2e -- libretas-reglas.spec.ts` en frontend.

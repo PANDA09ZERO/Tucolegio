@@ -1,9 +1,9 @@
-// Lógica de panel de inicio: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de panel de inicio: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { rendimientoSourceSql } from '../utils/reporteAcademico';
 import { Response } from 'express';
 import pool from '../config/database';
 import { sendSuccess, sendError } from '../utils/response';
-import { RowDataPacket } from 'mysql2';
+import { RowDataPacket } from '../config/postgres';
 import { AuthRequest } from '../types';
 import { profesorAlumnoScope, profesorCursoScope, profesorRegistroScope } from '../utils/profesorAlcance';
 
@@ -54,8 +54,8 @@ export async function getDashboardStats(req: AuthRequest, res: Response) {
       );
       const [asistencia] = await pool.query<RowDataPacket[]>(
         `SELECT
-        ROUND(SUM(x.estado = 'presente') * 100.0 / COUNT(*), 2) promedio
-        FROM asistencias x WHERE MONTH(x.fecha) = MONTH(CURDATE()) AND YEAR(x.fecha) = YEAR(CURDATE())
+        ROUND(SUM((x.estado = 'presente')::int) * 100.0 / COUNT(*), 2) promedio
+        FROM asistencias x WHERE EXTRACT(MONTH FROM x.fecha) = EXTRACT(MONTH FROM fecha_hoy()) AND EXTRACT(YEAR FROM x.fecha) = EXTRACT(YEAR FROM fecha_hoy())
           AND ${attendanceScope.sql}`,
         attendanceScope.params
       );
@@ -93,7 +93,7 @@ export async function getDashboardStats(req: AuthRequest, res: Response) {
         SUM(CASE WHEN estado = 'presente' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2
        ) as promedio
        FROM asistencias
-       WHERE MONTH(fecha) = MONTH(CURDATE()) AND YEAR(fecha) = YEAR(CURDATE())`
+       WHERE EXTRACT(MONTH FROM fecha) = EXTRACT(MONTH FROM fecha_hoy()) AND EXTRACT(YEAR FROM fecha) = EXTRACT(YEAR FROM fecha_hoy())`
     );
 
     return sendSuccess(res, {
@@ -155,7 +155,7 @@ export async function getAsistenciaReciente(req: AuthRequest, res: Response) {
         SUM(CASE WHEN x.estado = 'tardanza' THEN 1 ELSE 0 END) as tardanzas
        FROM asistencias x
        JOIN alumnos a ON a.id = x.alumno_id
-       WHERE x.fecha >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+       WHERE x.fecha >= (fecha_hoy() - 30)
       ${teacherFilter}
        GROUP BY DATE(x.fecha)
        ORDER BY DATE(x.fecha) DESC
@@ -180,7 +180,7 @@ export async function getActividadReciente(req: AuthRequest, res: Response) {
     } else if (req.user?.rol === 'administrador') {
       // Admin normal: no mostrar logs de login, sesión, suspender, reactivar, supercuenta
       whereClause =
-        'WHERE ra.accion NOT LIKE "%login%" AND ra.accion NOT LIKE "%sesión%" AND ra.accion NOT LIKE "%suspender%" AND ra.accion NOT LIKE "%reactivar%" AND ra.accion NOT LIKE "%sistema%" AND ra.accion NOT LIKE "%supercuenta%"';
+        "WHERE NOT coincide(ra.accion, '%login%') AND NOT coincide(ra.accion, '%sesión%') AND NOT coincide(ra.accion, '%suspender%') AND NOT coincide(ra.accion, '%reactivar%') AND NOT coincide(ra.accion, '%sistema%') AND NOT coincide(ra.accion, '%supercuenta%')";
     }
     // Nota: superadministrador no está en DB, pero si existiera mostraría todo (sin filtro)
 

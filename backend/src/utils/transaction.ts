@@ -1,4 +1,4 @@
-import { PoolConnection } from 'mysql2/promise';
+import { PoolConnection } from '../config/postgres';
 // Una conexión cuyo rollback falla nunca vuelve al pool.
 export async function finishTransaction(connection: PoolConnection | undefined, committed: boolean) {
   if (!connection) return;

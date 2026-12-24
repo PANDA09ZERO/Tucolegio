@@ -1,27 +1,20 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const mysql=require('mysql2/promise');
+const postgres=require('../dist/config/postgres');
 const express=require('express');
 const jwt=require('jsonwebtoken');
 const original=require('../dist/config/database').default;
 
-test('perspectiva de profesores: HTTP con esquema MySQL real aislado',async t=>{
+test('perspectiva de profesores: HTTP con esquema PostgreSQL real aislado',async t=>{
  const name='profesor_test_'+Date.now()+'_'+process.pid;
  assert.match(name,/^profesor_test_\d+_\d+$/);
- const settings={host:process.env.DB_HOST || 'localhost',port:Number(process.env.DB_PORT || 3306),user:process.env.DB_USER || 'root',password:process.env.DB_PASSWORD || '',charset:'utf8mb4',dateStrings:true};
- const admin=await mysql.createConnection(settings);
+ const settings={host:process.env.DB_HOST || 'localhost',port:Number(process.env.DB_PORT || 5432),user:process.env.DB_USER || 'postgres',password:process.env.DB_PASSWORD || '',dateStrings:true};
+ const admin=await postgres.createConnection(settings);
  let db,server;
- try {
-  const [source]=await original.query('SELECT DATABASE() name');const sourceName=source[0].name;
-  assert.match(sourceName,/^[a-zA-Z0-9_]+$/);
-  await admin.query('CREATE DATABASE `'+name+'` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
-  db=mysql.createPool({...settings,database:name});
-  // LIKE conserva columnas, índices y CHECK reales; las filas reales nunca se copian.
-  for(const table of ['roles','usuarios','profesores','grados','periodos_academicos','cursos','periodo_grados','periodo_grado_cursos','periodo_grado_curso_profesores','alumnos','matriculas','evaluaciones','horarios','calificaciones','asistencias','apoderados','apoderado_alumno','alertas_academicas','documentos','documentos_historial','documento_categorias','notificaciones','registro_actividades','pagos_matricula','eventos_calendario']) {
-   await db.query('CREATE TABLE `'+table+'` LIKE `'+sourceName+'`.`'+table+'`');
-  }
-  await require('../scripts/migrate-respuestas.cjs').migrateRespuestas(db,{recordVersion:false});
-  for(const sql of [
+ try {  await admin.query('CREATE DATABASE '+name);
+  db=postgres.createPool({...settings,database:name});
+  // Esquema real sin filas.
+  await require('./base-temporal.cjs').instalar(db,{referencias:false});  for(const sql of [
    "INSERT INTO roles(id,nombre) VALUES(1,'administrador'),(2,'profesor'),(3,'alumno'),(4,'apoderado')",
    "INSERT INTO usuarios(id,email,password_hash,nombre,apellido,rol_id) VALUES(1,'admin@test.local','hash','Admin','Prueba',1),(2,'p1@test.local','hash','Profesor','Uno',2),(3,'p2@test.local','hash','Profesor','Dos',2),(4,'p3@test.local','hash','Profesor','Sin asignación',2),(21,'apo1@test.local','hash','Apoderado','Uno',4),(22,'apo2@test.local','hash','Apoderado','Dos',4)",
    "INSERT INTO profesores(id,usuario_id) VALUES(1,2),(2,3),(3,4)",
@@ -76,7 +69,7 @@ test('perspectiva de profesores: HTTP con esquema MySQL real aislado',async t=>{
    const empty=await call('/profesores/me/resumen','GET',undefined,'none');assert.equal(empty.status,200);assert.deepEqual(empty.data.periodos,[]);assert.equal(empty.data.periodo,null);assert.equal(empty.data.totalAlumnos,0);assert.deepEqual(empty.data.evaluaciones,[]);
   });
   await t.test('próximas evaluaciones aisladas por grupo aun compartiendo curso',async()=>{
-   await db.query("INSERT INTO evaluaciones(id,periodo_grado_curso_id,nombre,fecha_evaluacion,nota_maxima,estado) VALUES(5,1,'Próxima propia',DATE_ADD(CURDATE(),INTERVAL 1 DAY),20,'activa'),(6,2,'Próxima ajena',DATE_ADD(CURDATE(),INTERVAL 1 DAY),20,'activa'),(7,1,'Próxima cerrada',DATE_ADD(CURDATE(),INTERVAL 1 DAY),20,'cerrada')");
+   await db.query("INSERT INTO evaluaciones(id,periodo_grado_curso_id,nombre,fecha_evaluacion,nota_maxima,estado) VALUES(5,1,'Próxima propia',(fecha_hoy() + 1),20,'activa'),(6,2,'Próxima ajena',(fecha_hoy() + 1),20,'activa'),(7,1,'Próxima cerrada',(fecha_hoy() + 1),20,'cerrada')");
    assert.deepEqual((await call('/profesores/me/resumen')).data.evaluaciones.map(e=>e.id),[5]);assert.deepEqual((await call('/profesores/me/resumen','GET',undefined,'p2')).data.evaluaciones.map(e=>e.id),[6]);
    await db.query('DELETE FROM evaluaciones WHERE id IN(5,6,7)');
   });
@@ -268,8 +261,8 @@ test('perspectiva de profesores: HTTP con esquema MySQL real aislado',async t=>{
   });
   await t.test('resumen de asistencia usa grado de oferta o matrícula y no el caché del alumno',async()=>{
    // The production endpoint reports the current month; keep the fixture independent of the calendar.
-   const [today]=await db.query("SELECT DATE_FORMAT(CURDATE(), '%Y-%m-%d') fecha");
-   await db.query("INSERT INTO asistencias(alumno_id,curso_id,periodo_grado_curso_id,fecha,estado) VALUES(1,1,1,?,'presente') ON DUPLICATE KEY UPDATE estado='presente'",[today[0].fecha]);
+   const [today]=await db.query("SELECT TO_CHAR(fecha_hoy(),'YYYY-MM-DD') fecha");
+   await db.query("INSERT INTO asistencias(alumno_id,curso_id,periodo_grado_curso_id,fecha,estado) VALUES(1,1,1,?,'presente') ON CONFLICT (alumno_id, fecha, curso_id, periodo_grado_curso_id) DO UPDATE SET estado='presente'",[today[0].fecha]);
    const own=await call('/asistencias/resumen-grado');assert.equal(own.status,200);assert.deepEqual(own.data.map(row=>row.grado),['Primero']);assert.equal(Number(own.data[0].total_alumnos),1);
    const admin=await call('/asistencias/resumen-grado','GET',undefined,'admin');assert.equal(admin.status,200);assert.ok(admin.data.some(row=>row.grado==='Primero'));
   });
@@ -305,6 +298,6 @@ test('perspectiva de profesores: HTTP con esquema MySQL real aislado',async t=>{
   });
  }finally{
   if(server)await new Promise(resolve=>server.close(resolve));if(db)await db.end();
-  await admin.query('DROP DATABASE IF EXISTS `'+name+'`');await admin.end();await original.end();
+  await admin.query('DROP DATABASE IF EXISTS '+name+' WITH (FORCE)');await admin.end();await original.end();
  }
 });

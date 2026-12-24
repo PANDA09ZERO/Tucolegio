@@ -1,5 +1,5 @@
-// Lógica de detalle de un periodo: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
-import { RowDataPacket } from 'mysql2';
+// Lógica de detalle de un periodo: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
+import { RowDataPacket } from '../config/postgres';
 import pool from '../config/database';
 import { AuthRequest } from '../types';
 import { Response } from 'express';
@@ -31,8 +31,8 @@ export async function getDetallePeriodo(req: AuthRequest, res: Response) {
           : ''
       }
     )
-    SELECT pa.id, pa.nombre, DATE_FORMAT(pa.fecha_inicio, '%Y-%m-%d') AS fecha_inicio,
-      DATE_FORMAT(pa.fecha_fin, '%Y-%m-%d') AS fecha_fin, ${periodoVigenteSql('pa')} AS activo,
+    SELECT pa.id, pa.nombre, TO_CHAR(pa.fecha_inicio,'YYYY-MM-DD') AS fecha_inicio,
+      TO_CHAR(pa.fecha_fin,'YYYY-MM-DD') AS fecha_fin, ${periodoVigenteSql('pa')} AS activo,
       ${teacher ? '(SELECT COUNT(DISTINCT grado_id) FROM ofertas)' : '(SELECT COUNT(*) FROM periodo_grados pg WHERE pg.periodo_academico_id = pa.id)'} AS grados,
       (SELECT COUNT(DISTINCT curso_id) FROM ofertas) AS cursos,
       (SELECT COUNT(*) FROM ofertas) AS ofertas,

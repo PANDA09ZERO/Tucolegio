@@ -11,7 +11,6 @@
     "start": "node dist/server.js",
     "dev": "tsx watch src/server.ts",
     "seed": "tsx scripts/seed.ts",
-    "migrate:payments": "npm run build && node scripts/migrate-payments.cjs",
     "test:payments": "npm run build && node --test tests/payments.test.cjs",
     "test:payments:db": "npm run build && node --test tests/payments.integration.test.cjs",
     "test:profesores": "npm run build && node --test tests/profesores.test.cjs tests/profesores.integration.test.cjs",
@@ -27,20 +26,15 @@
     "test:all": "npm run build && node scripts/test-all.cjs",
     "backup:create": "node scripts/backup.cjs create",
     "backup:restore": "node scripts/backup.cjs restore",
-    "migrate:production": "node scripts/migrate-production.cjs",
     "test:familia": "npm run build && node tests/familia.test.cjs && node tests/integral.integration.test.cjs",
     "superadmin:bootstrap": "npm run build && node scripts/bootstrap-superadmin.cjs",
     "test:superadmin": "npm run build && node tests/private-prompt.test.cjs && node tests/superadmin.integration.test.cjs",
     "test:credentials": "npm run build && node --test tests/credentials.test.cjs",
     "test:asignaciones": "npm run build && node tests/asignaciones.integration.test.cjs",
     "academic:diagnose": "npm run build && node scripts/diagnose-academic-assignments.cjs",
-    "migrate:libretas": "npm run build && node scripts/migrate-report-rules.cjs",
     "test:libretas": "npm run build && node --test tests/libreta-rules.test.cjs",
-    "migrate:incidencias": "npm run build && node scripts/migrate-incidencias.cjs",
     "test:incidencias": "npm run build && node --test tests/incidencias.test.cjs",
-    "test:alertas": "npm run build && node --test tests/alertas-reglas.test.cjs",
-    "migrate:historicos": "npm run build && node scripts/migrate-historicos.cjs",
-    "migrate:respuestas": "npm run build && node scripts/migrate-respuestas.cjs"
+    "test:alertas": "npm run build && node --test tests/alertas-reglas.test.cjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -51,7 +45,7 @@
     "jsonwebtoken": "^9.0.2",
     "morgan": "^1.10.0",
     "multer": "^1.4.5-lts.1",
-    "mysql2": "^3.6.0",
+    "pg": "^8.23.1",
     "saxes": "^6.0.0",
     "tar": "^8.1.0",
     "yauzl": "^3.4.0"
@@ -64,6 +58,7 @@
     "@types/morgan": "^1.9.7",
     "@types/multer": "^1.4.9",
     "@types/node": "^24.19.2",
+    "@types/pg": "^8.23.1",
     "@types/yauzl": "^3.4.0",
     "tsx": "^4.23.15",
     "typescript": "^5.2.2"

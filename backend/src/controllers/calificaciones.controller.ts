@@ -1,4 +1,4 @@
-// Lógica de calificaciones: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de calificaciones: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { logError } from '../utils/logger';
 import { rendimientoSourceSql } from '../utils/reporteAcademico';
 import { positiveId, validDate, validGrade } from '../utils/academicValidation';
@@ -13,7 +13,7 @@ import {
   validarRegistroProfesor
 } from '../utils/profesorAlcance';
 import { getOfertaAccessible, lockOfertaForWrite } from '../utils/ofertaAcademica';
-import { RowDataPacket, ResultSetHeader } from 'mysql2';
+import { RowDataPacket, ResultSetHeader } from '../config/postgres';
 
 export async function getCalificacionesByAlumno(req: AuthRequest, res: Response) {
   if (
@@ -62,7 +62,7 @@ export async function getCalificacionesByAlumno(req: AuthRequest, res: Response)
        JOIN cursos cu ON c.curso_id = cu.id
        JOIN periodos_academicos pa ON c.periodo_academico_id = pa.id
        ${whereClause}
-       ORDER BY cu.nombre, c.fecha_evaluacion DESC`,
+       ORDER BY cu.nombre, c.fecha_evaluacion DESC NULLS LAST`,
       params
     );
 
@@ -262,7 +262,7 @@ async function validateGradeEnrollment(req: AuthRequest, item: any) {
       date
     );
   const [rows] = await pool.query<RowDataPacket[]>(
-    `SELECT DATE_FORMAT(pa.fecha_inicio, '%Y-%m-%d') inicio, DATE_FORMAT(pa.fecha_fin, '%Y-%m-%d') fin
+    `SELECT TO_CHAR(pa.fecha_inicio,'YYYY-MM-DD') inicio, TO_CHAR(pa.fecha_fin,'YYYY-MM-DD') fin
     FROM matriculas m JOIN periodos_academicos pa ON pa.id = m.periodo_academico_id
     WHERE m.alumno_id = ? AND m.curso_id = ? AND m.periodo_academico_id = ? AND m.estado = 'activa'`,
     [item.alumno_id, item.curso_id, item.periodo_academico_id]
@@ -496,7 +496,6 @@ export async function bulkRegisterCalificacionesOferta(req: AuthRequest, res: Re
   let connection: Awaited<ReturnType<typeof pool.getConnection>> | undefined;
   try {
     connection = await pool.getConnection();
-    await connection.query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
     await connection.beginTransaction();
     const oferta = await lockOfertaForWrite(
       connection,
@@ -571,8 +570,8 @@ export async function bulkRegisterCalificacionesOferta(req: AuthRequest, res: Re
           (alumno_id, curso_id, periodo_academico_id, periodo_grado_curso_id,
            evaluacion_id, nota, tipo_evaluacion, observaciones, registrado_por, fecha_evaluacion)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE nota = VALUES(nota), observaciones = VALUES(observaciones),
-           registrado_por = VALUES(registrado_por), fecha_evaluacion = VALUES(fecha_evaluacion)`,
+         ON CONFLICT (evaluacion_id, alumno_id) DO UPDATE SET nota = EXCLUDED.nota, observaciones = EXCLUDED.observaciones,
+           registrado_por = EXCLUDED.registrado_por, fecha_evaluacion = EXCLUDED.fecha_evaluacion`,
         [
           item.alumno_id,
           oferta.curso_id,

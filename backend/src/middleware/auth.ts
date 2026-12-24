@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import { AuthRequest, JwtPayload } from '../types';
 import { sendError } from '../utils/response';
 import pool from '../config/database';
-import { RowDataPacket } from 'mysql2';
+import { RowDataPacket } from '../config/postgres';
 import { credentialVersion } from '../utils/session';
 const verified = new WeakSet<object>();
 // Verifica el token JWT de la cabecera Authorization y comprueba en la base que el usuario siga activo

@@ -1,6 +1,6 @@
 import { logError } from './logger';
 import { Request, Response } from 'express';
-import { RowDataPacket, ResultSetHeader } from 'mysql2';
+import { RowDataPacket, ResultSetHeader } from '../config/postgres';
 import pool from '../config/database';
 import { getPagination } from './pagination';
 import { sendSuccess, sendError, sendPaginated } from './response';
@@ -101,9 +101,9 @@ export function validarPago(tipo: TipoPago, body: any) {
 }
 function responderError(res: Response, error: any, operation: string) {
   if (error instanceof ErrorPago) return sendError(res, error.message, error.status);
-  if (error?.code === 'ER_DUP_ENTRY')
+  if (error?.code === '23505')
     return sendError(res, 'Ya existe un pago para esta persona, concepto y periodo', 409);
-  if (error?.code === 'ER_NO_REFERENCED_ROW_2')
+  if (error?.code === '23503')
     return sendError(res, 'La persona o el periodo seleccionado no existe', 400);
   logError(`Error al ${operation} pago:`, error);
   return sendError(res, `No se pudo ${operation} el pago`);
@@ -115,8 +115,8 @@ export function filtrosPago(tipo: TipoPago, query: any) {
   if (query.search) {
     clauses.push(
       tipo === 'sueldo'
-        ? '(u.nombre LIKE ? OR u.apellido LIKE ?)'
-        : '(u.nombre LIKE ? OR u.apellido LIKE ? OR p.codigo_alumno LIKE ?)'
+        ? '(coincide(u.nombre, ?) OR coincide(u.apellido, ?))'
+        : '(coincide(u.nombre, ?) OR coincide(u.apellido, ?) OR coincide(p.codigo_alumno, ?))'
     );
     params.push(`%${query.search}%`, `%${query.search}%`);
     if (tipo !== 'sueldo') params.push(`%${query.search}%`);
@@ -163,7 +163,7 @@ export function controladoresPago(tipo: TipoPago) {
       const order =
         tipo === 'matricula'
           ? 'm.created_at DESC, m.id DESC'
-          : `m.año DESC, FIELD(m.mes, ${mesesPago.map((m) => `'${m}'`).join(',')}) DESC, m.id DESC`;
+          : `m.año DESC, ARRAY_POSITION(ARRAY[${mesesPago.map((m) => `'${m}'`).join(',')}], m.mes::text) DESC, m.id DESC`;
       const [rows] = await pool.query<RowDataPacket[]>(
         `SELECT ${fields} ${from} ${joins} ${where} ORDER BY ${order} LIMIT ? OFFSET ?`,
         [...params, limit, offset]
@@ -294,11 +294,11 @@ export function controladoresPago(tipo: TipoPago) {
       // Los campos históricos de curso y desglose salarial se conservan al editar.
       const [result] = update
         ? await connection.query<ResultSetHeader>(
-            `UPDATE ${config.tabla} SET ${columns.map((c) => `\`${c}\` = ?`).join(', ')} WHERE id = ?`,
+            `UPDATE ${config.tabla} SET ${columns.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`,
             [...values, id]
           )
         : await connection.query<ResultSetHeader>(
-            `INSERT INTO ${config.tabla} (${columns.map((c) => `\`${c}\``).join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`,
+            `INSERT INTO ${config.tabla} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`,
             values
           );
       await connection.commit();
@@ -340,8 +340,8 @@ export function controladoresPago(tipo: TipoPago) {
         COUNT(*) total, COALESCE(SUM(m.${config.monto}), 0) total_mes,
         COALESCE(SUM(CASE WHEN m.estado = 'pagado' THEN m.${config.monto} ELSE 0 END), 0) total_pagado,
         COALESCE(SUM(CASE WHEN m.estado IN ('pendiente','vencido') THEN m.${config.monto} ELSE 0 END), 0) total_pendiente,
-        COALESCE(SUM(m.estado = 'pagado'), 0) pagados,
-        COALESCE(SUM(m.estado IN ('pendiente','vencido')), 0) pendientes
+        COALESCE(SUM((m.estado = 'pagado')::int), 0) pagados,
+        COALESCE(SUM((m.estado IN ('pendiente','vencido'))::int), 0) pendientes
         ${from} ${where} ${tipo === 'matricula' ? '' : 'GROUP BY m.mes'}`,
         params
       );

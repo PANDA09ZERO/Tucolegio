@@ -1,6 +1,6 @@
 'use strict';
 // Solo lectura; no convierte ni elimina asignaciones generales.
-const mysql = require('mysql2/promise');
+const postgres = require('../dist/config/postgres');
 const { databaseSettings } = require('../dist/config/environment');
 async function diagnose(db) {
   const [rows] = await db.query(`SELECT
@@ -13,7 +13,7 @@ async function diagnose(db) {
 module.exports = { diagnose };
 if (require.main === module)
   (async () => {
-    const db = await mysql.createConnection(databaseSettings());
+    const db = await postgres.createConnection(databaseSettings());
     try {
       console.log(JSON.stringify(await diagnose(db), null, 2));
     } finally {

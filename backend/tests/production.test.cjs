@@ -2,11 +2,11 @@ const {test}=require('node:test');const assert=require('node:assert/strict');con
 process.env.NODE_ENV='test';
 const {applicationSettings,databaseSettings,integerSetting}=require('../dist/config/environment');
 const {accountError}=require('../dist/utils/accountValidation');const {finishTransaction}=require('../dist/utils/transaction');const {validDocx,hasExpectedSignature}=require('../dist/utils/documentValidation');
-const production={NODE_ENV:'production',JWT_SECRET:'8f'.repeat(48),CORS_ORIGINS:'https://portal.example.edu',UPLOAD_DIRECTORY:path.resolve(os.tmpdir(),'production-uploads'),DB_HOST:'mysql.internal',DB_NAME:'tesis',DB_USER:'api',DB_PASSWORD:'private'};
+const production={NODE_ENV:'production',JWT_SECRET:'8f'.repeat(48),CORS_ORIGINS:'https://portal.example.edu',UPLOAD_DIRECTORY:path.resolve(os.tmpdir(),'production-uploads'),DB_HOST:'db.internal',DB_NAME:'tesis',DB_USER:'api',DB_PASSWORD:'private'};
 test('producción exige secretos fuertes, CORS exacto, volumen absoluto y usuario limitado',()=>{
  assert.equal(applicationSettings(production).production,true);assert.equal(databaseSettings(production).user,'api');
  for(const change of [{JWT_SECRET:''},{JWT_SECRET:'demo'.repeat(20)},{CORS_ORIGINS:'*'},{CORS_ORIGINS:'http://example.edu'},{CORS_ORIGINS:'https://example.edu/path'},{UPLOAD_DIRECTORY:''},{UPLOAD_DIRECTORY:'uploads'},{TRUST_PROXY:'true'},{TRUST_PROXY:'1'},{TRUST_PROXY:'0.0.0.0/0'},{TRUST_PROXY:'loopback,0.0.0.0/0'},{TRUST_PROXY:'127.0.0.1/99'},{NODE_ENV:'Production'},{ALLOW_LEGACY_PASSWORDS:'true'}])assert.throws(()=>applicationSettings({...production,...change}));
- for(const change of [{DB_USER:'root'},{DB_PASSWORD:''},{DB_NAME:''},{DB_PORT:'bad'},{DB_SSL:'false-but-insecure'}])assert.throws(()=>databaseSettings({...production,...change}));
+ for(const change of [{DB_USER:'postgres'},{DB_PASSWORD:''},{DB_NAME:''},{DB_PORT:'bad'},{DB_SSL:'false-but-insecure'}])assert.throws(()=>databaseSettings({...production,...change}));
 });
 test('pool, puertos y TLS validan tipos y mantienen verificación de certificados',()=>{
  assert.equal(databaseSettings({...production,DB_SSL:'true'}).ssl.rejectUnauthorized,true);
@@ -37,14 +37,9 @@ test('DOCX valida estructura; rechaza ZIP disfrazado, truncamiento, duplicados y
  }finally{await fs.rm(dir,{recursive:true,force:true});}
 });
 test('logs de producción nunca imprimen SQL, hashes ni stack',()=>{
- const old=process.env.NODE_ENV,previous=console.error,lines=[];try{process.env.NODE_ENV='production';console.error=(...a)=>lines.push(a.join(' '));require('../dist/utils/logger').logError('Operación de prueba',Object.assign(Error('SQL password_hash=private'),{code:'ER_DUP_ENTRY',sql:'private'}));assert.equal(lines.length,1);assert.ok(!lines[0].includes('private'));assert.equal(JSON.parse(lines[0]).code,'ER_DUP_ENTRY');}finally{console.error=previous;process.env.NODE_ENV=old;}
+ const old=process.env.NODE_ENV,previous=console.error,lines=[];try{process.env.NODE_ENV='production';console.error=(...a)=>lines.push(a.join(' '));require('../dist/utils/logger').logError('Operación de prueba',Object.assign(Error('SQL password_hash=private'),{code:'23505',sql:'private'}));assert.equal(lines.length,1);assert.ok(!lines[0].includes('private'));assert.equal(JSON.parse(lines[0]).code,'23505');}finally{console.error=previous;process.env.NODE_ENV=old;}
 });
 module.exports={zip,docxEntries};
-test('migración no borra ni fusiona sueldos históricos duplicados',async()=>{
- const {migrate}=require('../scripts/migrate-production.cjs');const statements=[];
- const result=await migrate({query:async sql=>{statements.push(sql);return sql.includes('COUNT(*) total')?[[{total:2}]]:[[]];}},true);
- assert.equal(result.blocked,true);assert.equal(result.duplicateGroups,2);assert.ok(statements.every(sql=>sql.startsWith('SELECT')));
-});
 test('bcrypt asíncrono permite credenciales válidas y producción rechaza legado reversible',async()=>{
  const {encryptPasswordAsync,verifyPasswordAsync,encrypt}=require('../dist/utils/encrypt');const previous=process.env.NODE_ENV;
  try{const hashed=await encryptPasswordAsync('Private-2026');process.env.NODE_ENV='production';assert.equal(await verifyPasswordAsync('Private-2026',hashed),true);assert.equal(await verifyPasswordAsync('Incorrect',hashed),false);assert.equal(await verifyPasswordAsync('Private-2026','Private-2026'),false);assert.equal(await verifyPasswordAsync('Private-2026',encrypt('Private-2026')),false);}finally{process.env.NODE_ENV=previous;}

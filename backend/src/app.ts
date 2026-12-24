@@ -40,6 +40,7 @@ import evaluacionesRoutes from './routes/evaluaciones.routes';
 import { limitarEstudiante } from './middleware/estudiante';
 import { authenticate } from './middleware/auth';
 import { AuthRequest } from './types';
+import { sendError } from './utils/response';
 
 // Aquí se arma la aplicación Express: seguridad, lectura de JSON, control de sesión y todas las rutas de la API.
 const app = express();
@@ -84,6 +85,37 @@ app.use('/api', synchronizePeriodLifecycle);
 app.use('/api', limitarEstudiante);
 
 // Cada módulo tiene su archivo en routes/; la ruta base se define aquí.
+// PostgreSQL rechaza un id que no es entero: /alumnos/abc debe dar 404, no un error del servidor.
+for (const router of [
+  usersRoutes,
+  alumnosRoutes,
+  profesoresRoutes,
+  cursosRoutes,
+  calificacionesRoutes,
+  evaluacionesRoutes,
+  asistenciasRoutes,
+  documentosRoutes,
+  horariosRoutes,
+  periodosRoutes,
+  gradosRoutes,
+  apoderadosRoutes,
+  matriculasRoutes,
+  notificacionesRoutes,
+  alertasRoutes,
+  incidenciasRoutes,
+  tramitesRoutes,
+  mensualidadesRoutes,
+  sueldosRoutes,
+  pagosMatriculaRoutes,
+  reportesRoutes,
+  configuracionRoutes,
+  estudianteRoutes
+])
+  for (const param of ['id', 'alumnoId', 'alumno_id', 'curso_id', 'periodoId', 'gradoId', 'matriculaId', 'evaluacionId'])
+    router.param(param, (_req, res, next, value) =>
+      /^-?\d{1,9}$/.test(value) ? next() : sendError(res, 'Registro no encontrado', 404)
+    );
+
 app.use('/api/superadministracion', superadministracionRoutes);
 app.use('/api/estudiante', estudianteRoutes);
 app.use('/api/auth', authRoutes);

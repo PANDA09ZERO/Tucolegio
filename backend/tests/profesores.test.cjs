@@ -21,7 +21,7 @@ test('fallo durante lote de asistencia revierte todo y responde error',async()=>
  let inserts=0;committed=false;rolledBack=false;released=false;
  handler=async(sql)=>{
   if(sql.startsWith('INSERT') && ++inserts===2)throw Error('Fallo de escritura simulado');
-  if(sql.includes('DATE_FORMAT'))return [[{activo:1,fecha_inicio:'2026-01-01',fecha_fin:'2026-12-31'}]];
+  if(sql.includes('TO_CHAR'))return [[{activo:1,fecha_inicio:'2026-01-01',fecha_fin:'2026-12-31'}]];
   if(sql.includes('SELECT id FROM asistencias'))return [[]];
   return [[{id:1}]];
  };

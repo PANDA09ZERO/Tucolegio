@@ -1,8 +1,8 @@
-// Lógica de evaluaciones: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de evaluaciones: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { validGrade } from '../utils/academicValidation';
 import { logError } from '../utils/logger';
 import { Response } from 'express';
-import { RowDataPacket, ResultSetHeader } from 'mysql2';
+import { RowDataPacket, ResultSetHeader } from '../config/postgres';
 import pool from '../config/database';
 import { AuthRequest } from '../types';
 import { sendError, sendSuccess } from '../utils/response';
@@ -14,9 +14,9 @@ export async function getEvaluacionesOferta(req: AuthRequest, res: Response) {
     if (!oferta) return sendError(res, 'Oferta académica no encontrada', 404);
     const [evaluaciones] = await pool.query<RowDataPacket[]>(
       // Fecha como texto AAAA-MM-DD: sin esto se enviaba como 2026-11-20T00:00:00.000Z
-      `SELECT *, DATE_FORMAT(fecha_evaluacion, '%Y-%m-%d') AS fecha_evaluacion FROM evaluaciones
+      `SELECT *, TO_CHAR(fecha_evaluacion,'YYYY-MM-DD') AS fecha_evaluacion FROM evaluaciones
        WHERE periodo_grado_curso_id = ?
-       ORDER BY fecha_evaluacion DESC, id DESC`,
+       ORDER BY evaluaciones.fecha_evaluacion DESC, id DESC`,
       [oferta.periodo_grado_curso_id]
     );
     return sendSuccess(res, evaluaciones);
@@ -30,7 +30,6 @@ export async function createEvaluacionOferta(req: AuthRequest, res: Response) {
   let connection: Awaited<ReturnType<typeof pool.getConnection>> | undefined;
   try {
     connection = await pool.getConnection();
-    await connection.query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
     await connection.beginTransaction();
     const oferta = await lockOfertaForWrite(
       connection,

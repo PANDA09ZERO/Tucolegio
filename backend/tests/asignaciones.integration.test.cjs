@@ -1,11 +1,11 @@
 'use strict';
-const {test}=require('node:test'),assert=require('node:assert/strict'),mysql=require('mysql2/promise'),fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os'),jwt=require('jsonwebtoken');
+const {test}=require('node:test'),assert=require('node:assert/strict'),postgres=require('../dist/config/postgres'),fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os'),jwt=require('jsonwebtoken');
 const {databaseSettings}=require('../dist/config/environment'),{install}=require('../scripts/database.cjs');
-test('asignación única: API, estructura, permisos, concurrencia e historial en MySQL aislado',async t=>{
+test('asignación única: API, estructura, permisos, concurrencia e historial en PostgreSQL aislado',async t=>{
  const settings=databaseSettings(),name='assignments_test_'+Date.now()+'_'+process.pid;assert.match(name,/^assignments_test_\d+_\d+$/);
- const directory=await fs.mkdtemp(path.join(os.tmpdir(),'tesis-assignments-')),original=require('../dist/config/database').default,admin=await mysql.createConnection({...settings,database:undefined});let db,server;
+ const directory=await fs.mkdtemp(path.join(os.tmpdir(),'tesis-assignments-')),original=require('../dist/config/database').default,admin=await postgres.createConnection({...settings,database:undefined});let db,server;
  try{
-  await admin.query('CREATE DATABASE `'+name+'` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');db=mysql.createPool({...settings,database:name});await install(db);
+  await admin.query('CREATE DATABASE '+name);db=postgres.createPool({...settings,database:name});await require('./base-temporal.cjs').instalar(db);
   for(const sql of [
    "INSERT INTO roles(id,nombre) VALUES(5,'superadministrador')",
    "INSERT INTO usuarios(id,nombre,apellido,email,password_hash,rol_id,activo) VALUES(1,'Admin','Prueba','admin@test.local','synthetic',1,1),(2,'Docente','Uno','p1@test.local','synthetic',2,1),(3,'Docente','Dos','p2@test.local','synthetic',2,1),(4,'Docente','Manual','p3@test.local','synthetic',2,1),(5,'Docente','Inactivo','p4@test.local','synthetic',2,0),(6,'Alumno','Uno','s1@test.local','synthetic',3,1),(7,'Apoderado','Uno','g1@test.local','synthetic',4,1),(8,'Propietario','Prueba','owner@test.local','synthetic',5,1),(10,'Alumno','Dos','s2@test.local','synthetic',3,1)",
@@ -106,5 +106,5 @@ test('asignación única: API, estructura, permisos, concurrencia e historial en
    assert.equal((await call(root+'/periodos/999/clonar','POST',{periodo_origen_id:1})).status,404);
    assert.equal((await call(root+'/ofertas?periodo_id=bad')).status,400);
   });
- }finally{if(server)await new Promise(resolve=>server.close(resolve));if(db)await db.end();await admin.query('DROP DATABASE IF EXISTS `'+name+'`');await admin.end();await original.end();assert.ok(path.resolve(directory).startsWith(path.resolve(os.tmpdir())+path.sep));await fs.rm(directory,{recursive:true,force:true});}
+ }finally{if(server)await new Promise(resolve=>server.close(resolve));if(db)await db.end();await admin.query('DROP DATABASE IF EXISTS '+name+' WITH (FORCE)');await admin.end();await original.end();assert.ok(path.resolve(directory).startsWith(path.resolve(os.tmpdir())+path.sep));await fs.rm(directory,{recursive:true,force:true});}
 });

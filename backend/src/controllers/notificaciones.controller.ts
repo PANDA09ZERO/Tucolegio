@@ -1,10 +1,10 @@
-// Lógica de notificaciones: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de notificaciones: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { logError } from '../utils/logger';
 import { Request, Response } from 'express';
 import pool from '../config/database';
 import { sendSuccess, sendError, sendPaginated } from '../utils/response';
 import { getPagination } from '../utils/pagination';
-import { RowDataPacket, ResultSetHeader } from 'mysql2';
+import { RowDataPacket, ResultSetHeader } from '../config/postgres';
 import { AuthRequest } from '../types';
 import { positiveId } from '../utils/academicValidation';
 import { seccionesPendientes } from '../utils/avisos';
@@ -66,7 +66,7 @@ export async function getAllNotificaciones(req: Request, res: Response) {
     // Validación: los filtros deben ser cadenas simples (evita arrays/objetos vía query string).
     const search = typeof req.query.search === 'string' ? req.query.search.trim().slice(0, 100) : '';
     if (search) {
-      whereClause += ' AND (n.titulo LIKE ? OR n.mensaje LIKE ?)';
+      whereClause += ' AND (coincide(n.titulo, ?) OR coincide(n.mensaje, ?))';
       params.push(`%${search}%`, `%${search}%`);
     }
     if (tipo) {
@@ -91,7 +91,7 @@ export async function getAllNotificaciones(req: Request, res: Response) {
        FROM notificaciones n
        LEFT JOIN usuarios u ON n.usuario_id = u.id
        ${whereClause}
-       ORDER BY n.created_at DESC
+       ORDER BY n.created_at DESC, n.id DESC
        LIMIT ? OFFSET ?`,
       [...params, limit, offset]
     );

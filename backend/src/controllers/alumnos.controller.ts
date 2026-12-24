@@ -1,7 +1,7 @@
-// Lógica de alumnos: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de alumnos: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { accountFailure } from '../utils/accountErrors';
 import { logError } from '../utils/logger';
-import { PoolConnection } from 'mysql2/promise';
+import { PoolConnection } from '../config/postgres';
 import { finishTransaction } from '../utils/transaction';
 import { accountError } from '../utils/accountValidation';
 import { positiveId } from '../utils/academicValidation';
@@ -27,7 +27,7 @@ import {
 } from '../utils/estudianteAlcance';
 import { obtenerMatriculasAlumno } from '../utils/matriculasAlumno';
 import { createInstitutionalCredentials, generateStudentCode } from '../utils/credentials';
-import { RowDataPacket, ResultSetHeader } from 'mysql2';
+import { RowDataPacket, ResultSetHeader } from '../config/postgres';
 
 // GET /api/alumnos: lista paginada con búsqueda y filtros. El profesor solo ve a los alumnos de sus cursos.
 export async function getAllAlumnos(req: AuthRequest, res: Response) {
@@ -56,7 +56,7 @@ export async function getAllAlumnos(req: AuthRequest, res: Response) {
     whereClause += verHistoricos ? ' AND a.es_historico = 1' : ' AND a.es_historico = 0';
 
     if (search) {
-      whereClause += ' AND (u.nombre LIKE ? OR u.apellido LIKE ? OR a.codigo_alumno LIKE ? OR u.dni LIKE ?)';
+      whereClause += ' AND (coincide(u.nombre, ?) OR coincide(u.apellido, ?) OR coincide(a.codigo_alumno, ?) OR coincide(u.dni, ?))';
       params.push(`%${search}%`, `%${search}%`, `%${search}%`, `%${search}%`);
     }
     if (gradoId) {
@@ -105,7 +105,7 @@ export async function getAllAlumnos(req: AuthRequest, res: Response) {
     let activaPeriodoExpression = 'NULL';
     if (req.user?.rol === 'profesor') {
       const scope = profesorMatriculaScope('grade_m', req.user.userId);
-      gradoExpression = `(SELECT GROUP_CONCAT(DISTINCT grade_g.nombre ORDER BY grade_g.nombre SEPARATOR ', ')
+      gradoExpression = `(SELECT STRING_AGG(DISTINCT grade_g.nombre, ', ' ORDER BY grade_g.nombre)
         FROM matriculas grade_m JOIN periodos_academicos grade_pa ON grade_pa.id = grade_m.periodo_academico_id
         JOIN cursos grade_cu ON grade_cu.id = grade_m.curso_id JOIN grados grade_g ON grade_g.id = COALESCE(grade_m.grado_id,grade_cu.grado_id)
         WHERE grade_m.alumno_id = a.id AND grade_m.estado = 'activa'
@@ -114,7 +114,7 @@ export async function getAllAlumnos(req: AuthRequest, res: Response) {
     } else if (filtrarPorPeriodo) {
       if (!candidatosRematricula) {
         // Con filtro 'con': el grado proviene de la matrícula del periodo consultado
-        gradoExpression = `(SELECT GROUP_CONCAT(DISTINCT per_g.nombre ORDER BY per_g.nombre SEPARATOR ', ')
+        gradoExpression = `(SELECT STRING_AGG(DISTINCT per_g.nombre, ', ' ORDER BY per_g.nombre)
           FROM matriculas per_m LEFT JOIN cursos per_cu ON per_cu.id = per_m.curso_id
           JOIN grados per_g ON per_g.id = COALESCE(per_m.grado_id, per_cu.grado_id)
           WHERE per_m.alumno_id = a.id AND per_m.periodo_academico_id = ?)`;
@@ -124,9 +124,9 @@ export async function getAllAlumnos(req: AuthRequest, res: Response) {
       // que es el grado sugerido para la rematrícula.
       estadoMatriculaExpression = `(SELECT CASE
           WHEN COUNT(*) = 0 THEN NULL
-          WHEN SUM(per_m.estado = 'activa') > 0 THEN 'activa'
-          WHEN SUM(per_m.estado = 'pendiente') > 0 THEN 'pendiente'
-          WHEN SUM(per_m.estado = 'completada') > 0 THEN 'completada'
+          WHEN SUM((per_m.estado = 'activa')::int) > 0 THEN 'activa'
+          WHEN SUM((per_m.estado = 'pendiente')::int) > 0 THEN 'pendiente'
+          WHEN SUM((per_m.estado = 'completada')::int) > 0 THEN 'completada'
           ELSE 'cancelada' END
         FROM matriculas per_m
         WHERE per_m.alumno_id = a.id AND per_m.periodo_academico_id = ?)`;
@@ -149,7 +149,7 @@ export async function getAllAlumnos(req: AuthRequest, res: Response) {
        LEFT JOIN grados g ON a.grado_id = g.id
        LEFT JOIN periodos_academicos pa ON a.periodo_academico_id = pa.id
        ${whereClause}
-       ORDER BY u.apellido, u.nombre
+       ORDER BY u.apellido, u.nombre, a.id
        LIMIT ? OFFSET ?`,
       [...selectParams, ...params, limit, offset]
     );
@@ -212,7 +212,7 @@ export async function getAlumnoById(req: AuthRequest, res: Response) {
        JOIN cursos cu ON c.curso_id = cu.id
        JOIN periodos_academicos pa ON c.periodo_academico_id = pa.id
        WHERE c.alumno_id = ?${req.query.periodo_id ? ' AND c.periodo_academico_id = ?' : ''}${teacherCourseFilter}
-       ORDER BY c.fecha_evaluacion DESC`,
+       ORDER BY c.fecha_evaluacion DESC NULLS LAST`,
       [req.params.id, ...(req.query.periodo_id ? [req.query.periodo_id] : []), ...teacherParams]
     );
 
@@ -233,7 +233,7 @@ export async function getAlumnoById(req: AuthRequest, res: Response) {
         SUM(CASE WHEN estado = 'ausente' THEN 1 ELSE 0 END) as ausentes,
         SUM(CASE WHEN estado = 'tardanza' THEN 1 ELSE 0 END) as tardanzas,
         SUM(CASE WHEN estado = 'justificado' THEN 1 ELSE 0 END) as justificados
-      FROM (${asistenciaSourceSql}) attendance WHERE alumno_id = ? ${req.query.periodo_id ? 'AND attendance.periodo_id = ?' : 'AND YEAR(fecha) = YEAR(CURDATE())'}${attendanceCourseFilter}`,
+      FROM (${asistenciaSourceSql}) attendance WHERE alumno_id = ? ${req.query.periodo_id ? 'AND attendance.periodo_id = ?' : 'AND EXTRACT(YEAR FROM fecha) = EXTRACT(YEAR FROM fecha_hoy())'}${attendanceCourseFilter}`,
       [
         req.params.id,
         ...(req.query.periodo_id ? [req.query.periodo_id] : []),
@@ -379,7 +379,7 @@ export async function updateAlumno(req: Request, res: Response) {
       await connection.query(
         `UPDATE usuarios SET
          telefono = COALESCE(NULLIF(?, ''), telefono),
-         fecha_nacimiento = COALESCE(NULLIF(?, ''), fecha_nacimiento),
+         fecha_nacimiento = COALESCE(NULLIF(?, '')::date, fecha_nacimiento),
          genero = COALESCE(NULLIF(?, ''), genero)
          WHERE id = (SELECT usuario_id FROM alumnos WHERE id = ?)`,
         [telefono, fecha_nacimiento, genero, req.params.id]
@@ -415,7 +415,7 @@ export async function getAlumnoHorario(req: AuthRequest, res: Response) {
         WHERE ${scope.sql} AND EXISTS (SELECT 1 FROM matriculas m
           WHERE m.alumno_id = ? AND m.curso_id = h.curso_id AND m.periodo_academico_id = h.periodo_academico_id
             AND m.estado = 'activa' AND (pgc.id IS NULL OR COALESCE(m.grado_id,cu.grado_id) = pgc.grado_id))
-        ORDER BY h.dia_semana,h.hora_inicio`,
+        ORDER BY ARRAY_POSITION(ARRAY['Lunes','Martes','Miercoles','Jueves','Viernes','Sabado'], h.dia_semana::text),h.hora_inicio`,
         [...scope.params, req.params.id]
       );
       return sendSuccess(res, rows);
@@ -436,7 +436,7 @@ export async function getAlumnoHorario(req: AuthRequest, res: Response) {
        JOIN usuarios u ON p.usuario_id = u.id
       LEFT JOIN grados g ON cu.grado_id = g.id
       WHERE cu.grado_id = (SELECT grado_id FROM alumnos WHERE id = ?)${teacherFilter}
-       ORDER BY FIELD(h.dia_semana, 'Lunes','Martes','Miercoles','Jueves','Viernes','Sabado'), h.hora_inicio`,
+       ORDER BY ARRAY_POSITION(ARRAY['Lunes','Martes','Miercoles','Jueves','Viernes','Sabado'], h.dia_semana::text), h.hora_inicio`,
       params
     );
 

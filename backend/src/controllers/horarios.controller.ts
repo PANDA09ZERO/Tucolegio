@@ -1,10 +1,10 @@
-// Lógica de horarios y calendario: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de horarios y calendario: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { positiveId } from '../utils/academicValidation';
 import { finishTransaction } from '../utils/transaction';
 import { logError } from '../utils/logger';
 import { Request, Response } from 'express';
-import { ResultSetHeader, RowDataPacket } from 'mysql2';
-import { PoolConnection } from 'mysql2/promise';
+import { ResultSetHeader, RowDataPacket } from '../config/postgres';
+import { PoolConnection } from '../config/postgres';
 import pool from '../config/database';
 import { AuthRequest } from '../types';
 import { profesorHorarioScope } from '../utils/profesorAlcance';
@@ -135,7 +135,7 @@ async function validateSchedule(
        AND (
          profesor_id = ?
          OR periodo_grado_curso_id = ?
-         OR (? IS NOT NULL AND aula = ?)
+         OR aula = ?
        )
      ORDER BY CASE
        WHEN profesor_id = ? THEN 1
@@ -153,7 +153,6 @@ async function validateSchedule(
       timeValue(input.hora_inicio),
       input.profesor_id,
       input.periodo_grado_curso_id,
-      input.aula,
       input.aula,
       input.profesor_id,
       input.periodo_grado_curso_id
@@ -246,7 +245,7 @@ export async function getAllHorarios(req: AuthRequest, res: Response) {
          ON pgc.id = h.periodo_grado_curso_id
        LEFT JOIN grados g ON g.id = COALESCE(pgc.grado_id,cu.grado_id)
        ${conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''}
-       ORDER BY FIELD(h.dia_semana, 'Lunes','Martes','Miercoles','Jueves','Viernes','Sabado'),
+       ORDER BY ARRAY_POSITION(ARRAY['Lunes','Martes','Miercoles','Jueves','Viernes','Sabado'], h.dia_semana::text),
          h.hora_inicio`,
       params
     );
@@ -322,11 +321,11 @@ export async function getCalendarEvents(req: AuthRequest, res: Response) {
     }
 
     const [schedules] = await pool.query<RowDataPacket[]>(
-      `SELECT h.id, h.dia_semana, TIME_FORMAT(h.hora_inicio, '%H:%i') AS hora_inicio,
-              TIME_FORMAT(h.hora_fin, '%H:%i') AS hora_fin, h.aula,
+      `SELECT h.id, h.dia_semana, TO_CHAR(h.hora_inicio, 'HH24:MI') AS hora_inicio,
+              TO_CHAR(h.hora_fin, 'HH24:MI') AS hora_fin, h.aula,
               pa.id AS periodo_academico_id, pa.nombre AS periodo,
-              DATE_FORMAT(pa.fecha_inicio, '%Y-%m-%d') AS fecha_inicio,
-              DATE_FORMAT(pa.fecha_fin, '%Y-%m-%d') AS fecha_fin,
+              TO_CHAR(pa.fecha_inicio,'YYYY-MM-DD') AS fecha_inicio,
+              TO_CHAR(pa.fecha_fin,'YYYY-MM-DD') AS fecha_fin,
               pgc.id AS periodo_grado_curso_id, g.nombre AS grado,
               c.nombre AS curso, c.codigo AS curso_codigo
        FROM horarios h
@@ -338,7 +337,7 @@ export async function getCalendarEvents(req: AuthRequest, res: Response) {
       scheduleParams
     );
     const [evaluations] = await pool.query<RowDataPacket[]>(
-      `SELECT e.id, e.nombre, e.tipo, DATE_FORMAT(e.fecha_evaluacion, '%Y-%m-%d') AS fecha,
+      `SELECT e.id, e.nombre, e.tipo, TO_CHAR(e.fecha_evaluacion,'YYYY-MM-DD') AS fecha,
               pa.id AS periodo_academico_id, pa.nombre AS periodo,
               pgc.id AS periodo_grado_curso_id, g.nombre AS grado,
               c.nombre AS curso, c.codigo AS curso_codigo
@@ -358,9 +357,9 @@ export async function getCalendarEvents(req: AuthRequest, res: Response) {
       eventParamsSql.push(range.periodId);
     }
     const [customEvents] = await pool.query<RowDataPacket[]>(
-      `SELECT ec.id, ec.titulo, ec.descripcion, DATE_FORMAT(ec.fecha, '%Y-%m-%d') AS fecha,
-              TIME_FORMAT(ec.hora_inicio, '%H:%i') AS hora_inicio,
-              TIME_FORMAT(ec.hora_fin, '%H:%i') AS hora_fin, ec.tipo,
+      `SELECT ec.id, ec.titulo, ec.descripcion, TO_CHAR(ec.fecha,'YYYY-MM-DD') AS fecha,
+              TO_CHAR(ec.hora_inicio, 'HH24:MI') AS hora_inicio,
+              TO_CHAR(ec.hora_fin, 'HH24:MI') AS hora_fin, ec.tipo,
               pa.id AS periodo_academico_id, pa.nombre AS periodonombre
        FROM eventos_calendario ec
        LEFT JOIN periodos_academicos pa ON pa.id = ec.periodo_academico_id
@@ -477,7 +476,7 @@ export async function createHorario(req: AuthRequest, res: Response) {
     committed = true;
     return sendSuccess(res, { id: result.insertId }, 'Horario creado exitosamente', 201);
   } catch (error) {
-    if (['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT'].includes((error as any)?.code))
+    if (['40P01', '55P03'].includes((error as any)?.code))
       return sendError(
         res,
         'Otra operación modificó la programación. Reintenta la consulta antes de guardar',
@@ -545,7 +544,7 @@ export async function updateHorario(req: AuthRequest, res: Response) {
     committed = true;
     return sendSuccess(res, null, 'Horario actualizado');
   } catch (error) {
-    if (['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT'].includes((error as any)?.code))
+    if (['40P01', '55P03'].includes((error as any)?.code))
       return sendError(
         res,
         'Otra operación modificó la programación. Reintenta la consulta antes de guardar',
@@ -632,7 +631,7 @@ export async function createEventoCalendario(req: AuthRequest, res: Response) {
     );
     return sendSuccess(res, { id: result.insertId }, 'Evento creado con éxito', 201);
   } catch (error) {
-    if ((error as any)?.code === 'ER_NO_REFERENCED_ROW_2')
+    if ((error as any)?.code === '23503')
       return sendError(res, 'El periodo académico no existe', 400);
     logError('Error al crear evento de calendario:', error);
     return sendError(res, 'No se pudo crear el evento');

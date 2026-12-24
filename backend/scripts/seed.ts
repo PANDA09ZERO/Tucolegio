@@ -1,33 +1,16 @@
-import mysql from 'mysql2/promise';
-import dotenv from 'dotenv';
-import fs from 'fs';
-import path from 'path';
+import * as postgres from '../src/config/postgres';
+import { databaseSettings } from '../src/config/environment';
 import { encryptPassword } from '../src/utils/encrypt';
-
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
-dotenv.config();
-
-const dbConfig = {
-  host: process.env.DB_HOST || 'localhost',
-  port: parseInt(process.env.DB_PORT || '3306'),
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  multipleStatements: true
-};
 
 async function main() {
   if (process.env.NODE_ENV === 'production' || process.env.ENABLE_DEMO_SEED !== 'true')
     throw new Error('Seed demo bloqueado. Solo entornos de desarrollo con ENABLE_DEMO_SEED=true');
   console.log('=== Seed del Sistema de Gestión Educativa ===');
 
-  const connection = await mysql.createConnection(dbConfig);
+  const connection = await postgres.createConnection(databaseSettings());
 
   // 1. Crear base de datos y schema (omitido: tablas ya existen)
-  console.log('1. Tablas ya existentes, omitiendo schema...');
-  const database = process.env.DB_NAME || 'gestion_educativa';
-  await connection.query(`USE ${database}`);
-
-  // 2. Datos de catálogo (omitido: ya existentes)
+  console.log('1. Tablas ya existentes, omitiendo schema...');  // 2. Datos de catálogo (omitido: ya existentes)
   console.log('2. Datos de catálogo ya existentes, omitiendo...');
 
   // 3. Crear usuarios con hashes bcrypt válidos
@@ -93,22 +76,22 @@ async function main() {
   console.log('4. Creando relaciones (profesor, alumno, apoderado)...');
 
   const [profId]: any = await connection.query(
-    `INSERT IGNORE INTO profesores (usuario_id, especialidad, titulo_profesional, fecha_ingreso)
+    `INSERT INTO profesores (usuario_id, especialidad, titulo_profesional, fecha_ingreso)
      SELECT id, 'Matemáticas y Ciencias', 'Licenciada en Educación', '2020-03-01'
-     FROM usuarios WHERE email = 'profesor@escuela.edu'`
+     FROM usuarios WHERE email = 'profesor@escuela.edu' ON CONFLICT DO NOTHING`
   );
 
   const [alumnoId]: any = await connection.query(
-    `INSERT IGNORE INTO alumnos (usuario_id, codigo_alumno, grado_id, periodo_academico_id)
+    `INSERT INTO alumnos (usuario_id, codigo_alumno, grado_id, periodo_academico_id)
      SELECT u.id, 'ALU-2026-001',
             (SELECT id FROM grados WHERE nombre = '1er Grado' AND nivel = 'Primaria' ORDER BY id DESC LIMIT 1),
             (SELECT id FROM periodos_academicos WHERE activo = 1 LIMIT 1)
-     FROM usuarios u WHERE u.email = 'alumno@escuela.edu'`
+     FROM usuarios u WHERE u.email = 'alumno@escuela.edu' ON CONFLICT DO NOTHING`
   );
 
   await connection.query(
-    `INSERT IGNORE INTO apoderados (usuario_id, ocupacion)
-     SELECT id, 'Comerciante' FROM usuarios WHERE email = 'apoderado@escuela.edu'`
+    `INSERT INTO apoderados (usuario_id, ocupacion)
+     SELECT id, 'Comerciante' FROM usuarios WHERE email = 'apoderado@escuela.edu' ON CONFLICT DO NOTHING`
   );
 
   // Obtener ids para las siguientes inserciones
@@ -124,8 +107,8 @@ async function main() {
   const alumnoIdNum = alumnoRows[0].id;
 
   await connection.query(
-    `INSERT IGNORE INTO apoderado_alumno (apoderado_id, alumno_id, parentesco)
-     SELECT ap.id, ?, 'Apoderado' FROM apoderados ap WHERE ap.usuario_id = ?`,
+    `INSERT INTO apoderado_alumno (apoderado_id, alumno_id, parentesco)
+     SELECT ap.id, ?, 'Apoderado' FROM apoderados ap WHERE ap.usuario_id = ? ON CONFLICT DO NOTHING`,
     [alumnoIdNum, userIds['apoderado@escuela.edu']]
   );
 
@@ -146,12 +129,12 @@ async function main() {
   if (!periodRows.length) throw new Error('La demostración requiere un periodo configurado');
   const periodoDemo = periodRows[0].id;
   for (const curso of cursosList) {
-    await connection.query('INSERT IGNORE INTO periodo_grados(periodo_academico_id,grado_id) VALUES(?,?)', [
+    await connection.query('INSERT INTO periodo_grados(periodo_academico_id,grado_id) VALUES(?,?) ON CONFLICT DO NOTHING', [
       periodoDemo,
       curso.grado_id
     ]);
     await connection.query(
-      'INSERT IGNORE INTO periodo_grado_cursos(periodo_academico_id,grado_id,curso_id) VALUES(?,?,?)',
+      'INSERT INTO periodo_grado_cursos(periodo_academico_id,grado_id,curso_id) VALUES(?,?,?) ON CONFLICT DO NOTHING',
       [periodoDemo, curso.grado_id, curso.id]
     );
     const [offers]: any = await connection.query(
@@ -160,7 +143,7 @@ async function main() {
     );
     curso.oferta_id = offers[0].id;
     await connection.query(
-      'INSERT IGNORE INTO periodo_grado_curso_profesores(periodo_grado_curso_id,profesor_id) VALUES(?,?)',
+      'INSERT INTO periodo_grado_curso_profesores(periodo_grado_curso_id,profesor_id) VALUES(?,?) ON CONFLICT DO NOTHING',
       [curso.oferta_id, profesorId]
     );
   }
@@ -180,8 +163,8 @@ async function main() {
     const curso = cursosList[i];
     const horario = horariosDatos[i] || horariosDatos[0];
     await connection.query(
-      `INSERT IGNORE INTO horarios (curso_id, profesor_id, periodo_academico_id, periodo_grado_curso_id, dia_semana, hora_inicio, hora_fin, aula)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO horarios (curso_id, profesor_id, periodo_academico_id, periodo_grado_curso_id, dia_semana, hora_inicio, hora_fin, aula)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
       [curso.id, profesorId, periodoDemo, curso.oferta_id, horario[0], horario[1], horario[2], horario[3]]
     );
   }
@@ -189,7 +172,7 @@ async function main() {
   // Matrículas
   for (const curso of cursosList) {
     await connection.query(
-      'INSERT IGNORE INTO matriculas (alumno_id, curso_id, grado_id, periodo_academico_id) VALUES (?, ?, ?, ?)',
+      'INSERT INTO matriculas (alumno_id, curso_id, grado_id, periodo_academico_id) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING',
       [alumnoIdNum, curso.id, curso.grado_id, periodoDemo]
     );
   }
@@ -248,8 +231,8 @@ async function main() {
       const minutos = estado === 'tardanza' ? 10 + w * 5 : 0;
 
       await connection.query(
-        `INSERT IGNORE INTO asistencias (alumno_id, fecha, estado, minutos_tardanza)
-         VALUES (?, ?, ?, ?)`,
+        `INSERT INTO asistencias (alumno_id, fecha, estado, minutos_tardanza)
+         VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING`,
         [alumnoIdNum, fechaStr, estado, minutos]
       );
     }
@@ -258,9 +241,9 @@ async function main() {
   // 7. Documentos de ejemplo
   console.log('7. Creando documentos de ejemplo...');
   await connection.query(
-    `INSERT IGNORE INTO documentos (titulo, descripcion, archivo_url, tipo_archivo, categoria, alumno_id, usuario_subio, obligatorio, estado)
+    `INSERT INTO documentos (titulo, descripcion, archivo_url, tipo_archivo, categoria, alumno_id, usuario_subio, obligatorio, estado)
      VALUES ('DNI del Alumno', 'Copia del documento de identidad', '/uploads/dni_ejemplo.pdf', 'pdf', 'Personal', ?, ?, 1, 'pendiente'),
-            ('Certificado de Estudios', 'Certificado del año anterior', '/uploads/certificado.pdf', 'pdf', 'Académico', ?, ?, 0, 'activo')`,
+            ('Certificado de Estudios', 'Certificado del año anterior', '/uploads/certificado.pdf', 'pdf', 'Académico', ?, ?, 0, 'activo') ON CONFLICT DO NOTHING`,
     [alumnoIdNum, userIds['admin@escuela.edu'], alumnoIdNum, userIds['admin@escuela.edu']]
   );
 

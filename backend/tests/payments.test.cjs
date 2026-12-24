@@ -26,7 +26,7 @@ test('rechaza datos inválidos antes de escribir',async()=>{
 test('no informa éxito si falla INSERT y revierte la transacción',async()=>{
  released=false;rolledBack=false;
  handler=async(sql)=>{
-  if(sql.startsWith('INSERT')) throw Object.assign(Error('fallo simulado'),{code:'ER_NO_REFERENCED_ROW_2'});
+  if(sql.startsWith('INSERT')) throw Object.assign(Error('fallo simulado'),{code:'23503'});
   return [sql.includes('SELECT id FROM mensualidades') ? [] : [{id:1}]];
  };
  const r=await invoke(controladoresPago('mensualidad').create,valid);

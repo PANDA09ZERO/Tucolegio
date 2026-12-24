@@ -1,5 +1,5 @@
-// Lógica de cursos: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
-import { PoolConnection } from 'mysql2/promise';
+// Lógica de cursos: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
+import { PoolConnection } from '../config/postgres';
 import { finishTransaction } from '../utils/transaction';
 import { positiveId } from '../utils/academicValidation';
 import { logError } from '../utils/logger';
@@ -13,7 +13,7 @@ import {
   profesorMatriculaScope,
   profesorOfertaScope
 } from '../utils/profesorAlcance';
-import { RowDataPacket, ResultSetHeader } from 'mysql2';
+import { RowDataPacket, ResultSetHeader } from '../config/postgres';
 
 export async function getAllCursos(req: AuthRequest, res: Response) {
   try {
@@ -26,7 +26,7 @@ export async function getAllCursos(req: AuthRequest, res: Response) {
     const params: any[] = [];
 
     if (search) {
-      whereClause += ' AND (cu.nombre LIKE ? OR cu.codigo LIKE ?)';
+      whereClause += ' AND (coincide(cu.nombre, ?) OR coincide(cu.codigo, ?))';
       params.push(`%${search}%`, `%${search}%`);
     }
     if (gradoId) {
@@ -61,7 +61,7 @@ export async function getAllCursos(req: AuthRequest, res: Response) {
        FROM cursos cu
        LEFT JOIN grados g ON cu.grado_id = g.id
        ${whereClause}
-       ORDER BY cu.nombre
+       ORDER BY cu.nombre, cu.id
        LIMIT ? OFFSET ?`,
       [...params, limit, offset]
     );

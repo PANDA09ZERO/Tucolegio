@@ -14,14 +14,14 @@ sis-gestion-educativa/
 ## Requisitos Previos
 
 - [Node.js](https://nodejs.org/) 24 LTS (con npm; misma versión mayor en CI y alojamiento)
-- [MySQL](https://dev.mysql.com/downloads/) 8.0 (servidor y herramientas `mysql`/`mysqldump` para respaldos; el cliente MariaDB de XAMPP no es compatible)
+- PostgreSQL 17: un proyecto de [Supabase](https://supabase.com/) o un servidor local. Los respaldos necesitan `pg_dump` y `psql` 17 ([descarga](https://www.postgresql.org/download/))
 - Git
 
 ## Instalación
 
 ### 1. Base de datos y configuración
 
-Crear una base MySQL vacía y configurar las variables de `backend/.env.example` en una copia local `.env` ignorada. Generar un JWT aleatorio local; no reutilizarlo en producción. Node lee la configuración raíz y luego backend solo en desarrollo; las variables de proceso tienen prioridad.
+Crear una base PostgreSQL vacía (o un proyecto de Supabase) y configurar las variables de `backend/.env.example` en una copia local `.env` ignorada. Generar un JWT aleatorio local; no reutilizarlo en producción. Node lee la configuración raíz y luego backend solo en desarrollo; las variables de proceso tienen prioridad.
 
 ### 2. Backend
 
@@ -36,7 +36,9 @@ npm run admin:bootstrap
 npm run dev
 ```
 
-El instalador rechaza tablas existentes. Para una base ya instalada, seguir [la guía de migraciones](database/migrations/README.md); no importar todos los scripts ni reinstalar sobre datos. El backend de producción arranca con `npm start` después de compilar, utilizando `dist/server.js`.
+El instalador rechaza tablas existentes. No reinstalar sobre datos.
+
+Con Supabase usar los datos de **Connect → Session pooler** (puerto 5432), `DB_SSL=true` y `DB_SSL_CA_FILE` con el certificado de **Database → Settings**. Todas las tablas tienen RLS activo sin políticas: solo el backend puede leerlas, nunca la clave pública de Supabase. El backend de producción arranca con `npm start` después de compilar, utilizando `dist/server.js`.
 
 Los seeds son opcionales y exclusivos de una base de desarrollo desechable. Requieren `ENABLE_DEMO_SEED=true` explícito; se bloquean en producción. No importar `database/seed.sql` ni ejecutar seeds en una base institucional.
 
@@ -52,16 +54,16 @@ La aplicación se iniciará en http://localhost:5200. Vite también mostrará en
 
 ### Orden de inicio recomendado
 
-MySQL → backend (`npm run dev`) → frontend (`npm run dev`). El frontend utiliza el proxy local solo en desarrollo. En Vercel requiere `VITE_API_BASE_URL` HTTPS con sufijo `/api` y el CORS exacto correspondiente en el backend.
+PostgreSQL → backend (`npm run dev`) → frontend (`npm run dev`). El frontend utiliza el proxy local solo en desarrollo. En Vercel requiere `VITE_API_BASE_URL` HTTPS con sufijo `/api` y el CORS exacto correspondiente en el backend.
 
 ## Preparación para producción
 
-Consultar [la guía operativa](docs/operacion-produccion.md), [el estado y evidencias](docs/estado-produccion.md) y [el plan por fases](docs/plan-produccion-vercel.md). La configuración está preparada para frontend Vercel y backend/MySQL/volumen privado en Railway. Todavía no se ha publicado ni se certifica aptitud para datos reales: faltan cuentas/infraestructura, revisión de credenciales heredadas, política institucional y aceptación en preproducción.
+Consultar [la guía operativa](docs/operacion-produccion.md), [el estado y evidencias](docs/estado-produccion.md) y [el plan por fases](docs/plan-produccion-vercel.md). La configuración está preparada para frontend Vercel y backend/PostgreSQL/volumen privado en Railway. Todavía no se ha publicado ni se certifica aptitud para datos reales: faltan cuentas/infraestructura, revisión de credenciales heredadas, política institucional y aceptación en preproducción.
 
 Las altas requieren contraseña explícita, sin `123456` de respaldo. El login no muestra credenciales demo. Archivar documentos conserva archivo e historial; no hay purga programada. En producción el borrado definitivo de matrícula está suspendido mientras se define la política; se puede cancelar la inscripción.
 
 ```bash
-# Backend (MySQL y clientes mysql/mysqldump compatibles disponibles)
+# Backend (PostgreSQL 17 local con permiso para crear bases, y pg_dump/psql disponibles)
 npm run test:all
 npm run production:check
 # Frontend
@@ -143,7 +145,7 @@ Los esquemas nuevos no crean tablas ni campos de secciones. Las bases existentes
 **Backend:**
 - Node.js + Express
 - TypeScript
-- MySQL2 (driver)
+- pg (driver de PostgreSQL)
 - JWT (autenticación)
 - Bcrypt (hashing de contraseñas)
 - Multer (subida de archivos)

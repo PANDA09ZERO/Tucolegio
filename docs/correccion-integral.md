@@ -1,5 +1,7 @@
 # Corrección integral: implementación e informe por capítulos
 
+> **Documento anterior al cambio a PostgreSQL (23/12/2026).** Los pasos sobre MySQL ya no aplican: la base es PostgreSQL/Supabase. Ver el [README](../README.md) y la [guía operativa](operacion-produccion.md).
+
 Fecha: 14 de octubre de 2026. Proyecto: `C:\xampp\htdocs\Tesis`.
 
 Se aplicaron las correcciones autorizadas del [prompt integral](prompt-correccion-integral.md). Se preservaron los cambios anteriores de profesores, estudiantes, matrículas y pagos. Las decisiones institucionales pendientes se documentan como propuestas; no se incorporaron transiciones de evaluación ni fórmulas de conversión nuevas.

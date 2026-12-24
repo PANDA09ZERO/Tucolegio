@@ -1,6 +1,6 @@
-// Lógica de trámites y certificados: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de trámites y certificados: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { Response } from 'express';
-import { RowDataPacket, ResultSetHeader } from 'mysql2/promise';
+import { RowDataPacket, ResultSetHeader } from '../config/postgres';
 import pool from '../config/database';
 import { AuthRequest } from '../types';
 import { sendSuccess, sendError } from '../utils/response';
@@ -51,7 +51,7 @@ export async function listarTramites(req: AuthRequest, res: Response) {
   try {
     const [rows] = await pool.query<RowDataPacket[]>(
       `${SELECT_TRAMITE} ${condiciones.length ? 'WHERE ' + condiciones.join(' AND ') : ''}
-      ORDER BY FIELD(t.estado,'solicitado','en_proceso','listo','entregado','anulado'), t.created_at DESC LIMIT 500`,
+      ORDER BY ARRAY_POSITION(ARRAY['solicitado','en_proceso','listo','entregado','anulado'], t.estado::text), t.created_at DESC LIMIT 500`,
       params
     );
     return sendSuccess(res, rows);

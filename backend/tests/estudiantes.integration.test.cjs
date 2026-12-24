@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const mysql=require('mysql2/promise');
+const postgres=require('../dist/config/postgres');
 const express=require('express');
 const jwt=require('jsonwebtoken');
 const fs=require('node:fs/promises');
@@ -10,17 +10,13 @@ const original=require('../dist/config/database').default;
 test('perspectiva estudiante: HTTP, identidad y persistencia con esquema real aislado',async t=>{
  const name='estudiante_test_'+Date.now()+'_'+process.pid;
  assert.match(name,/^estudiante_test_\d+_\d+$/);
- const settings={host:process.env.DB_HOST||'localhost',port:Number(process.env.DB_PORT||3306),user:process.env.DB_USER||'root',password:process.env.DB_PASSWORD||'',charset:'utf8mb4',dateStrings:true};
- const admin=await mysql.createConnection(settings);let db,server;
+ const settings={host:process.env.DB_HOST||'localhost',port:Number(process.env.DB_PORT||5432),user:process.env.DB_USER||'postgres',password:process.env.DB_PASSWORD||'',dateStrings:true};
+ const admin=await postgres.createConnection(settings);let db,server;
  const filename=name+'.pdf';const upload=path.resolve(__dirname,'../uploads',filename);
  assert.equal(path.dirname(upload),path.resolve(__dirname,'../uploads'));
- try {
-  const [source]=await original.query('SELECT DATABASE() name');assert.match(source[0].name,/^[a-zA-Z0-9_]+$/);
-  await admin.query('CREATE DATABASE `'+name+'` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
-  db=mysql.createPool({...settings,database:name});
-  for(const table of ['roles','usuarios','profesores','grados','periodos_academicos','cursos','periodo_grados','periodo_grado_cursos','periodo_grado_curso_profesores','alumnos','matriculas','evaluaciones','calificaciones','asistencias','horarios','pagos_matricula','mensualidades','alertas_academicas','notificaciones','documentos','documentos_historial','documento_categorias','formularios_documentales','formularios_documentales_envios','registro_actividades','eventos_calendario']) await db.query('CREATE TABLE `'+table+'` LIKE `'+source[0].name+'`.`'+table+'`');
-  await require('../scripts/migrate-respuestas.cjs').migrateRespuestas(db,{recordVersion:false});
-  for(const sql of [
+ try {  await admin.query('CREATE DATABASE '+name);
+  db=postgres.createPool({...settings,database:name});
+  await require('./base-temporal.cjs').instalar(db,{referencias:false});  for(const sql of [
    "INSERT INTO roles(id,nombre) VALUES(1,'administrador'),(2,'profesor'),(3,'alumno')",
    "INSERT INTO usuarios(id,email,password_hash,nombre,apellido,rol_id) VALUES(1,'admin@test.local','hash','Admin','Prueba',1),(2,'p@test.local','hash','Profesor','Prueba',2),(11,'a1@test.local','hash','Alumno','Uno',3),(12,'a2@test.local','hash','Alumno','Dos',3),(13,'a3@test.local','hash','Alumno','Sin matrícula',3),(14,'a4@test.local','hash','Cuenta','Sin perfil',3)",
    "INSERT INTO profesores(id,usuario_id) VALUES(1,2)",
@@ -119,6 +115,6 @@ test('perspectiva estudiante: HTTP, identidad y persistencia con esquema real ai
    assert.equal((await call('/alumnos/2')).status,404);assert.equal((await call('/calificaciones/alumno/2')).status,404);assert.equal((await call('/asistencias/alumno/2')).status,404);
   });
  }finally{
-  if(server)await new Promise(resolve=>server.close(resolve));if(db)await db.end();await fs.unlink(upload).catch(e=>{if(e.code!=='ENOENT')throw e;});await admin.query('DROP DATABASE IF EXISTS `'+name+'`');await admin.end();await original.end();
+  if(server)await new Promise(resolve=>server.close(resolve));if(db)await db.end();await fs.unlink(upload).catch(e=>{if(e.code!=='ENOENT')throw e;});await admin.query('DROP DATABASE IF EXISTS '+name+' WITH (FORCE)');await admin.end();await original.end();
  }
 });

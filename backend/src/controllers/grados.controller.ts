@@ -1,10 +1,10 @@
-// Lógica de grados: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de grados: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { Response } from 'express';
 import { AuthRequest } from '../types';
 import { profesorOfertaScope } from '../utils/profesorAlcance';
 import pool from '../config/database';
 import { sendSuccess, sendError } from '../utils/response';
-import { RowDataPacket } from 'mysql2';
+import { RowDataPacket } from '../config/postgres';
 
 export async function getAllGrados(req: AuthRequest, res: Response) {
   try {

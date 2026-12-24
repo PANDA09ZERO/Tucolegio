@@ -1,12 +1,12 @@
-// Lógica de matrículas: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de matrículas: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { logError } from '../utils/logger';
-import { PoolConnection } from 'mysql2/promise';
+import { PoolConnection } from '../config/postgres';
 import { positiveId } from '../utils/academicValidation';
 import { Request, Response } from 'express';
 import pool from '../config/database';
 import { sendSuccess, sendError, sendPaginated } from '../utils/response';
 import { getPagination } from '../utils/pagination';
-import { RowDataPacket, ResultSetHeader } from 'mysql2';
+import { RowDataPacket, ResultSetHeader } from '../config/postgres';
 
 export async function getAllMatriculas(req: Request, res: Response) {
   try {
@@ -50,7 +50,7 @@ export async function getAllMatriculas(req: Request, res: Response) {
       LEFT JOIN grados g ON COALESCE(m.grado_id, cu.grado_id) = g.id
        LEFT JOIN periodos_academicos pa ON m.periodo_academico_id = pa.id
        ${whereClause}
-       ORDER BY m.fecha_matricula DESC
+       ORDER BY m.fecha_matricula DESC, m.id DESC
        LIMIT ? OFFSET ?`,
       [...params, limit, offset]
     );
@@ -196,7 +196,7 @@ export async function createMatricula(req: Request, res: Response) {
     for (const cursoActual of cursosAInscribir) {
       const [existente] = await connection.query<RowDataPacket[]>(
         `SELECT id, estado, grado_id FROM matriculas
-         WHERE alumno_id = ? AND periodo_academico_id = ? AND curso_id <=> ? LIMIT 1`,
+         WHERE alumno_id = ? AND periodo_academico_id = ? AND curso_id IS NOT DISTINCT FROM ? LIMIT 1`,
         [alumno_id, periodo_academico_id, cursoActual]
       );
 
@@ -216,7 +216,7 @@ export async function createMatricula(req: Request, res: Response) {
         // Reactivar la matrícula cancelada/completada en lugar de duplicarla
         await connection.query(
           `UPDATE matriculas SET estado = 'activa', grado_id = COALESCE(?, grado_id),
-             fecha_matricula = CURDATE(), observaciones = COALESCE(?, observaciones)
+             fecha_matricula = fecha_hoy(), observaciones = COALESCE(?, observaciones)
            WHERE id = ?`,
           [gradoFinal || null, observaciones || null, existente[0].id]
         );
@@ -227,7 +227,7 @@ export async function createMatricula(req: Request, res: Response) {
       const [result] = await connection.query<ResultSetHeader>(
         `INSERT INTO matriculas (alumno_id, curso_id, periodo_academico_id, grado_id,
          fecha_matricula, estado, observaciones)
-         VALUES (?, ?, ?, ?, CURDATE(), 'activa', ?)`,
+         VALUES (?, ?, ?, ?, fecha_hoy(), 'activa', ?)`,
         [alumno_id, cursoActual, periodo_academico_id, gradoFinal || null, observaciones || null]
       );
       matriculas.push(result.insertId);
@@ -270,7 +270,7 @@ export async function createMatricula(req: Request, res: Response) {
     );
   } catch (error: any) {
     logError('Error al crear matrícula:', error?.code || 'Error de operación');
-    if (error?.code === 'ER_DUP_ENTRY') {
+    if (error?.code === '23505') {
       return sendError(res, 'El alumno ya está asignado a este curso en el periodo seleccionado', 409);
     }
     return sendError(res, 'Error al registrar matrícula');
@@ -335,11 +335,11 @@ export async function updateMatricula(req: Request, res: Response) {
           return sendError(res, 'El curso no está configurado para ese grado y periodo', 400);
       }
       const [history] = await connection.query<RowDataPacket[]>(
-        `SELECT id FROM calificaciones WHERE alumno_id = ? AND periodo_academico_id = ? AND curso_id <=> ? LIMIT 1`,
+        `SELECT id FROM calificaciones WHERE alumno_id = ? AND periodo_academico_id = ? AND curso_id IS NOT DISTINCT FROM ? LIMIT 1`,
         [current.alumno_id, current.periodo_academico_id, current.curso_id]
       );
       const [attendance] = await connection.query<RowDataPacket[]>(
-        `SELECT id FROM asistencias WHERE alumno_id = ? AND curso_id <=> ? LIMIT 1`,
+        `SELECT id FROM asistencias WHERE alumno_id = ? AND curso_id IS NOT DISTINCT FROM ? LIMIT 1`,
         [current.alumno_id, current.curso_id]
       );
       if (history.length || attendance.length)
@@ -374,8 +374,8 @@ export async function updateMatricula(req: Request, res: Response) {
   } catch (error: any) {
     return sendError(
       res,
-      error?.code === 'ER_DUP_ENTRY' ? 'Ya existe esa matrícula' : 'Error al actualizar matrícula',
-      error?.code === 'ER_DUP_ENTRY' ? 409 : 500
+      error?.code === '23505' ? 'Ya existe esa matrícula' : 'Error al actualizar matrícula',
+      error?.code === '23505' ? 409 : 500
     );
   } finally {
     if (transaction && connection) {

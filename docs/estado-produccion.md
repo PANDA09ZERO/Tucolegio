@@ -1,5 +1,7 @@
 # Estado de preparación para producción
 
+> **Documento anterior al cambio a PostgreSQL (23/12/2026).** Los pasos sobre MySQL ya no aplican: la base es PostgreSQL/Supabase. Ver el [README](../README.md) y la [guía operativa](operacion-produccion.md).
+
 Adenda del 21/10/2026: se implementó superadministración con aprovisionamiento privado, exclusión en Usuarios, suspensión persistente, respaldo/descarga autenticada y recuperación aislada. Véase [superadministracion.md](superadministracion.md). Esta mejora no cierra los bloqueos institucionales/cloud indicados abajo; sus cifras históricas requieren nueva comprobación antes de publicar. Las pruebas operativas solo utilizaron datos sintéticos; el alta nominal autorizada se informa en la entrega de esta función.
 
 Fecha: 15/10/2026. Proyecto: `C:\xampp\htdocs\Tesis`.

@@ -1,10 +1,10 @@
-// Lógica de control del sistema: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de control del sistema: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { Response } from 'express';
 import fs from 'fs/promises';
 import path from 'path';
 import { randomUUID } from 'crypto';
 import { create as createTar } from 'tar';
-import { RowDataPacket } from 'mysql2';
+import { RowDataPacket } from '../config/postgres';
 import pool from '../config/database';
 import { databaseSettings, uploadDirectory } from '../config/environment';
 import { verifyPasswordAsync } from '../utils/encrypt';

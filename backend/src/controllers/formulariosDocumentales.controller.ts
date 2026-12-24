@@ -1,7 +1,7 @@
-// Lógica de formularios documentales: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de formularios documentales: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { logError } from '../utils/logger';
 import { Response } from 'express';
-import { ResultSetHeader, RowDataPacket } from 'mysql2';
+import { ResultSetHeader, RowDataPacket } from '../config/postgres';
 import pool from '../config/database';
 import { AuthRequest } from '../types';
 import { getPagination } from '../utils/pagination';
@@ -189,7 +189,7 @@ export async function getFormularios(req: AuthRequest, res: Response) {
     }
     const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
     if (search) {
-      conditions.push('(f.titulo LIKE ? OR f.descripcion LIKE ?)');
+      conditions.push('(coincide(f.titulo, ?) OR coincide(f.descripcion, ?))');
       params.push(`%${search}%`, `%${search}%`);
     }
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
@@ -200,7 +200,7 @@ export async function getFormularios(req: AuthRequest, res: Response) {
     const [forms] = await pool.query<RowDataPacket[]>(
       `SELECT f.id, f.titulo, f.descripcion, f.categoria_id, c.nombre AS categoria,
               f.estado, f.creado_por, f.created_at, f.updated_at,
-              JSON_LENGTH(f.campos) AS cantidad_campos,
+              jsonb_array_length(f.campos) AS cantidad_campos,
               ${
                 req.user?.rol === 'administrador'
                   ? '(SELECT COUNT(*) FROM formularios_documentales_envios e WHERE e.formulario_id = f.id)'

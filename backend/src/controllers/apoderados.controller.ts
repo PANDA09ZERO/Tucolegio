@@ -1,7 +1,7 @@
-// Lógica de apoderados: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de apoderados: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { accountFailure } from '../utils/accountErrors';
 import { logError } from '../utils/logger';
-import { PoolConnection } from 'mysql2/promise';
+import { PoolConnection } from '../config/postgres';
 import { finishTransaction } from '../utils/transaction';
 import { accountError } from '../utils/accountValidation';
 import { positiveId } from '../utils/academicValidation';
@@ -9,7 +9,7 @@ import { Request, Response } from 'express';
 import pool from '../config/database';
 import { sendSuccess, sendError, sendPaginated } from '../utils/response';
 import { getPagination } from '../utils/pagination';
-import { RowDataPacket, ResultSetHeader } from 'mysql2';
+import { RowDataPacket, ResultSetHeader } from '../config/postgres';
 import { AuthRequest } from '../types';
 import { createInstitutionalCredentials } from '../utils/credentials';
 import { encryptPasswordAsync } from '../utils/encrypt';
@@ -18,7 +18,7 @@ export async function getMisAlumnos(req: AuthRequest, res: Response) {
   try {
     const [alumnos] = await pool.query<RowDataPacket[]>(
       `SELECT al.id, al.codigo_alumno, u.nombre, u.apellido,
-              (SELECT GROUP_CONCAT(DISTINCT g.nombre ORDER BY g.nombre SEPARATOR ', ') FROM matriculas m JOIN periodos_academicos pa ON pa.id=m.periodo_academico_id AND pa.activo=1 LEFT JOIN cursos cu ON cu.id=m.curso_id LEFT JOIN grados g ON g.id=COALESCE(m.grado_id,cu.grado_id) WHERE m.alumno_id=al.id AND m.estado='activa') as grado, al.estado, aa.parentesco
+              (SELECT STRING_AGG(DISTINCT g.nombre, ', ' ORDER BY g.nombre) FROM matriculas m JOIN periodos_academicos pa ON pa.id=m.periodo_academico_id AND pa.activo=1 LEFT JOIN cursos cu ON cu.id=m.curso_id LEFT JOIN grados g ON g.id=COALESCE(m.grado_id,cu.grado_id) WHERE m.alumno_id=al.id AND m.estado='activa') as grado, al.estado, aa.parentesco
        FROM apoderado_alumno aa
        JOIN apoderados ap ON ap.id = aa.apoderado_id
        JOIN alumnos al ON al.id = aa.alumno_id
@@ -44,10 +44,10 @@ export async function getAllApoderados(req: Request, res: Response) {
 
     if (search) {
       // También permite encontrar al apoderado escribiendo el nombre de uno de sus alumnos.
-      whereClause = `WHERE u.nombre LIKE ? OR u.apellido LIKE ? OR u.email LIKE ?
+      whereClause = `WHERE coincide(u.nombre, ?) OR coincide(u.apellido, ?) OR coincide(u.email, ?)
         OR EXISTS (SELECT 1 FROM apoderado_alumno sa JOIN alumnos sal ON sal.id = sa.alumno_id
           JOIN usuarios su ON su.id = sal.usuario_id
-          WHERE sa.apoderado_id = a.id AND CONCAT(su.nombre, ' ', su.apellido) LIKE ?)`;
+          WHERE sa.apoderado_id = a.id AND coincide(CONCAT(su.nombre, ' ', su.apellido), ?))`;
       params.push(`%${search}%`, `%${search}%`, `%${search}%`, `%${search}%`);
     }
 
@@ -60,7 +60,7 @@ export async function getAllApoderados(req: Request, res: Response) {
       `SELECT a.id, a.usuario_id, a.ocupacion, u.nombre, u.apellido, u.email, 
               u.dni, u.telefono, u.direccion, u.foto_url, u.activo,
               -- Corrección: el listado no incluía los alumnos vinculados; solo se veían al abrir el modal.
-              (SELECT GROUP_CONCAT(CONCAT(ua.nombre, ' ', ua.apellido) ORDER BY ua.apellido, ua.nombre SEPARATOR ', ')
+              (SELECT STRING_AGG(CONCAT(ua.nombre, ' ', ua.apellido), ', ' ORDER BY ua.apellido, ua.nombre)
                  FROM apoderado_alumno aa
                  JOIN alumnos al ON al.id = aa.alumno_id
                  JOIN usuarios ua ON ua.id = al.usuario_id
@@ -69,7 +69,7 @@ export async function getAllApoderados(req: Request, res: Response) {
        FROM apoderados a
        JOIN usuarios u ON a.usuario_id = u.id
        ${whereClause}
-       ORDER BY u.apellido, u.nombre
+       ORDER BY u.apellido, u.nombre, a.id
        LIMIT ? OFFSET ?`,
       [...params, limit, offset]
     );
@@ -211,7 +211,7 @@ export async function updateApoderado(req: Request, res: Response) {
         `UPDATE usuarios SET
          telefono = COALESCE(NULLIF(?, ''), telefono),
          direccion = COALESCE(NULLIF(?, ''), direccion),
-         fecha_nacimiento = COALESCE(NULLIF(?, ''), fecha_nacimiento),
+         fecha_nacimiento = COALESCE(NULLIF(?, '')::date, fecha_nacimiento),
          genero = COALESCE(NULLIF(?, ''), genero)
          WHERE id = (SELECT usuario_id FROM apoderados WHERE id = ?)`,
         [telefono, direccion, fecha_nacimiento, genero, req.params.id]
@@ -296,7 +296,7 @@ export async function asignarAlumno(req: Request, res: Response) {
     return sendSuccess(res, null, 'Alumno asignado exitosamente', 201);
   } catch (error) {
     // Dos solicitudes simultáneas: la clave única evita el duplicado; se informa como conflicto.
-    if ((error as any)?.code === 'ER_DUP_ENTRY')
+    if ((error as any)?.code === '23505')
       return sendError(res, 'El alumno ya está asignado a este apoderado', 409);
     logError('Error al asignar alumno:', error);
     return sendError(res, 'Error al asignar alumno');

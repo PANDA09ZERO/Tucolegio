@@ -1,10 +1,10 @@
-// Lógica de documentos: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de documentos: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { finishTransaction } from '../utils/transaction';
 import { logError } from '../utils/logger';
 import { hasExpectedSignature } from '../utils/documentValidation';
 import { uploadDirectory } from '../config/environment';
 import { Response } from 'express';
-import { ResultSetHeader, RowDataPacket } from 'mysql2';
+import { ResultSetHeader, RowDataPacket } from '../config/postgres';
 import fs from 'fs/promises';
 import path from 'path';
 import pool from '../config/database';
@@ -113,7 +113,7 @@ export async function getAllDocumentos(req: AuthRequest, res: Response) {
     const params: (string | number)[] = [...scope.params];
     const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
     if (search) {
-      conditions.push('(d.titulo LIKE ? OR d.descripcion LIKE ?)');
+      conditions.push('(coincide(d.titulo, ?) OR coincide(d.descripcion, ?))');
       params.push(`%${search}%`, `%${search}%`);
     }
     if (req.query.categoria_id) {
@@ -429,10 +429,10 @@ export async function updateDocumento(req: AuthRequest, res: Response) {
     if (categoryId && !category) return sendError(res, 'Seleccione una categoría activa', 400);
     const [result] = await pool.query<ResultSetHeader>(
       `UPDATE documentos d
-       SET d.titulo = COALESCE(?, d.titulo),
-           d.descripcion = COALESCE(?, d.descripcion),
-           d.categoria_id = COALESCE(?, d.categoria_id),
-           d.categoria = COALESCE(?, d.categoria)
+       SET titulo = COALESCE(?, d.titulo),
+           descripcion = COALESCE(?, d.descripcion),
+           categoria_id = COALESCE(?, d.categoria_id),
+           categoria = COALESCE(?, d.categoria)
        WHERE d.id = ? AND (${scope!.sql})`,
       [
         title,
@@ -456,7 +456,7 @@ export async function deleteDocumento(req: AuthRequest, res: Response) {
   if (!id) return sendError(res, 'Identificador de documento no válido', 400);
   if (req.user?.rol !== 'administrador')
     return sendError(res, 'No tiene permisos para eliminar documentos', 403);
-  let connection: import('mysql2/promise').PoolConnection | undefined;
+  let connection: import('../config/postgres').PoolConnection | undefined;
   let committed = false;
   try {
     connection = await pool.getConnection();

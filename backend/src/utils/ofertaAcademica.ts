@@ -1,6 +1,6 @@
 import { periodoVigenteSql } from './periodoVigencia';
-import type { PoolConnection } from 'mysql2/promise';
-import { RowDataPacket } from 'mysql2';
+import type { PoolConnection } from '../config/postgres';
+import { RowDataPacket } from '../config/postgres';
 import pool from '../config/database';
 
 export interface OfertaRow extends RowDataPacket {
@@ -39,8 +39,8 @@ export async function getOfertaAccessible(
   const [rows] = await executor.query<OfertaRow[]>(
     `SELECT pgc.id AS periodo_grado_curso_id, pgc.periodo_academico_id,
           pgc.grado_id, pgc.curso_id, ${periodoVigenteSql('pa')} AS periodo_activo,
-          DATE_FORMAT(pa.fecha_inicio, '%Y-%m-%d') AS fecha_inicio,
-          DATE_FORMAT(pa.fecha_fin, '%Y-%m-%d') AS fecha_fin
+          TO_CHAR(pa.fecha_inicio,'YYYY-MM-DD') AS fecha_inicio,
+          TO_CHAR(pa.fecha_fin,'YYYY-MM-DD') AS fecha_fin
      FROM periodo_grado_cursos pgc
      JOIN periodos_academicos pa ON pa.id = pgc.periodo_academico_id
      WHERE pgc.id = ? ${teacherFilter} ${lock ? 'FOR UPDATE' : ''}`,

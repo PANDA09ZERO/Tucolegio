@@ -32,17 +32,9 @@ Ejemplo de mensualidad: `{"alumno_id":1,"periodo_academico_id":1,"mes":"Octubre"
 Ejemplo de sueldo: `{"profesor_id":1,"mes":"Octubre","año":2026,"monto":700}`.
 Para confirmar un pago pendiente: PUT `/:id` con `{"estado":"pagado","fecha_pago":"2026-10-07"}`. No hace falta reenviar el monto.
 
-## Migración y datos existentes
+## Datos existentes
 
-Para una base nueva, usar `database/schema.sql`. Para una existente, desde backend:
-
-```sh
-npm run migrate:payments
-```
-
-El script `scripts/migrate-payments.cjs` aplica `database/migrations/separate_payments.sql` y agrega índices únicos cuando corresponde. Puede repetirse. Conserva las filas e importes anteriores, hace opcional curso en mensualidades/sueldos y periodo académico en sueldos, y crea la tabla de pagos de matrícula. No crea cargos automáticamente ni convierte inscripciones en pagos.
-
-Antes de cambiar la estructura revisa duplicados de mensualidades; si existen, se detiene sin borrar ni sumar datos. Los sueldos históricos duplicados por profesor y mes/año se conservan y generan un aviso: el índice único de sueldos queda pendiente de revisión. En ese caso, las altas y modificaciones de la API siguen protegidas por transacción y bloqueo del profesor. Se permite actualizar importe/estado/fecha de un sueldo histórico sin cambiar su profesor o mes/año, aunque haya otro registro histórico con esa clave; esto no crea un nuevo duplicado. No hacer inserciones directas de sueldos fuera de la API en una base con ese historial pendiente. Las bases nuevas y las existentes sin duplicados tienen el índice único adicional.
+La estructura está en `database/schema.sql`. Los sueldos históricos duplicados por profesor y mes/año se conservan y generan un aviso: el índice único de sueldos queda pendiente de revisión. En ese caso, las altas y modificaciones de la API siguen protegidas por transacción y bloqueo del profesor. Se permite actualizar importe/estado/fecha de un sueldo histórico sin cambiar su profesor o mes/año, aunque haya otro registro histórico con esa clave; esto no crea un nuevo duplicado. No hacer inserciones directas de sueldos fuera de la API en una base con ese historial pendiente. Las bases nuevas y las existentes sin duplicados tienen el índice único adicional.
 
 La aplicación no identifica si un cobro histórico se guardó erróneamente como mensualidad de matrícula. No se convierte ningún cobro sin revisión explícita.
 

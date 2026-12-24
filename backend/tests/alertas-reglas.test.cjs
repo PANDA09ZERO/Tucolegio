@@ -18,7 +18,7 @@ test('una incidencia grave sube a riesgo alto; se combinan factores',()=>{
 });
 
 function fakePool(data){const writes=[];return {writes,getConnection:async()=>({release(){},query:async(sql,args)=>{
- if(sql.includes('GET_LOCK'))return [[{ok:1}]];if(sql.includes('RELEASE_LOCK'))return [[{}]];
+ if(sql.includes('pg_try_advisory_lock'))return [[{ok:1}]];if(sql.includes('pg_advisory_unlock'))return [[{}]];
  if(sql.includes('FROM periodos_academicos'))return [data.periodo?[{id:4,nombre:'2026',inicio:'2026-03-01'}]:[]];
  if(sql.includes('FROM matriculas'))return [data.alumnos.map(alumno_id=>({alumno_id}))];
  if(sql.includes('FROM asistencias'))return [data.asis||[]];
@@ -43,6 +43,6 @@ test('no recrea una alerta resuelta hace poco si no empeoró',async()=>{
 });
 test('sin periodo vigente no escribe nada',async()=>{const pool=fakePool({periodo:false,alumnos:[1]});const r=await evaluarAlertas(pool);assert.equal(r.periodo,null);assert.equal(pool.writes.length,0);});
 test('dos ejecuciones simultáneas: la segunda se rechaza',async()=>{
- const pool={getConnection:async()=>({release(){},query:async sql=>sql.includes('GET_LOCK')?[[{ok:0}]]:assert.fail('no debe seguir')})};
+ const pool={getConnection:async()=>({release(){},query:async sql=>sql.includes('pg_try_advisory_lock')?[[{ok:0}]]:assert.fail('no debe seguir')})};
  await assert.rejects(()=>evaluarAlertas(pool),e=>e.status===409);
 });

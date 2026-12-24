@@ -31,7 +31,7 @@ async function main() {
     alertTimers.push(setTimeout(revisarAlertas, 60_000), setInterval(revisarAlertas, 6 * 60 * 60_000));
     alertTimers.forEach((t) => t.unref());
   }
-  // Cierre ordenado: deja terminar las peticiones en curso y libera las conexiones a MySQL.
+  // Cierre ordenado: deja terminar las peticiones en curso y libera las conexiones a la base.
   let closing = false;
   const close = () => {
     if (closing) return;

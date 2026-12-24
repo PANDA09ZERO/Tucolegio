@@ -1,7 +1,7 @@
 if (process.env.NODE_ENV === 'production') throw new Error('Fixture bloqueado en producción');
 // Prueba manual: solo estructura real y datos sintéticos en integral_test_*. Nunca usa filas de la base real.
 const assert = require('node:assert/strict');
-const mysql = require('mysql2/promise');
+const postgres = require('../dist/config/postgres');
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const original = require('../dist/config/database').default;
@@ -13,59 +13,19 @@ const fs = require('node:fs/promises'),
   assert.match(name, /^integral_test_\d+_\d+$/);
   const settings = {
     host: process.env.DB_HOST || 'localhost',
-    port: Number(process.env.DB_PORT || 3306),
-    user: process.env.DB_USER || 'root',
+    port: Number(process.env.DB_PORT || 5432),
+    user: process.env.DB_USER || 'postgres',
     password: process.env.DB_PASSWORD || '',
-    charset: 'utf8mb4',
     dateStrings: true
   };
-  const admin = await mysql.createConnection(settings);
+  if (!['localhost', '127.0.0.1', '::1'].includes(settings.host))
+    throw new Error('El fixture crea bases temporales: requiere un PostgreSQL local');
+  const admin = await postgres.createConnection(settings);
   let db, server;
   const uploads = await fs.mkdtemp(path.join(os.tmpdir(), 'tesis-e2e-uploads-'));
-  try {
-    const [source] = await original.query('SELECT DATABASE() name');
-    assert.match(source[0].name, /^[a-zA-Z0-9_]+$/);
-    await admin.query('CREATE DATABASE `' + name + '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
-    db = mysql.createPool({ ...settings, database: name, connectionLimit: 6 });
-    for (const table of [
-      'roles',
-      'usuarios',
-      'profesores',
-      'grados',
-      'periodos_academicos',
-      'cursos',
-      'periodo_grados',
-      'periodo_grado_cursos',
-      'periodo_grado_curso_profesores',
-      'alumnos',
-      'matriculas',
-      'evaluaciones',
-      'calificaciones',
-      'asistencias',
-      'horarios',
-      'pagos_matricula',
-      'mensualidades',
-      'sueldos',
-      'alertas_academicas',
-      'notificaciones',
-      'documentos',
-      'documentos_historial',
-      'documento_categorias',
-      'formularios_documentales',
-      'formularios_documentales_envios',
-      'registro_actividades',
-      'apoderados',
-      'apoderado_alumno',
-      'eventos_calendario',
-      'incidencias',
-      'tramites_documentales'
-    ])
-      await db.query('CREATE TABLE `' + table + '` LIKE `' + source[0].name + '`.`' + table + '`');
-    await require('./migrate-report-rules.cjs').migrateReportRules(db);
-    await require('./migrate-respuestas.cjs').migrateRespuestas(db, { recordVersion: false });
-    const [passwordChangeColumn] = await db.query("SHOW COLUMNS FROM usuarios LIKE 'debe_cambiar_password'");
-    if (!passwordChangeColumn.length)
-      await db.query('ALTER TABLE usuarios ADD COLUMN debe_cambiar_password TINYINT(1) NOT NULL DEFAULT 0');
+  try {    await admin.query('CREATE DATABASE '+name);
+    db = postgres.createPool({ ...settings, database: name, connectionLimit: 6 });
+    await require('../tests/base-temporal.cjs').instalar(db,{referencias:false});
     const { encryptPassword } = require('../dist/utils/encrypt');
     const passwordHash = encryptPassword('originalTest');
     await db.query(
@@ -175,7 +135,7 @@ const fs = require('node:fs/promises'),
   } finally {
     if (server) await new Promise((resolve) => server.close(resolve));
     if (db) await db.end();
-    await admin.query('DROP DATABASE IF EXISTS `' + name + '`');
+    await admin.query('DROP DATABASE IF EXISTS '+name+' WITH (FORCE)');
     await admin.end();
     await original.end();
     await fs.rm(uploads, { recursive: true, force: true });

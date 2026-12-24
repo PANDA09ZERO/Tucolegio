@@ -5,7 +5,7 @@ import { sendError } from '../utils/response';
 import { authenticate, authorize } from '../middleware/auth';
 import bcrypt from 'bcryptjs';
 import pool from '../config/database';
-import { ResultSetHeader, RowDataPacket } from 'mysql2';
+import { ResultSetHeader, RowDataPacket } from '../config/postgres';
 
 const router = Router();
 
@@ -85,41 +85,41 @@ router.post('/seed-users', async (_req, res) => {
 router.post('/seed-relaciones', async (_req, res) => {
   try {
     await pool.query(
-      `INSERT IGNORE INTO profesores (usuario_id, especialidad, titulo_profesional, fecha_ingreso)
+      `INSERT INTO profesores (usuario_id, especialidad, titulo_profesional, fecha_ingreso)
        SELECT id, 'Matemáticas y Ciencias', 'Licenciada en Educación', '2020-03-01'
-       FROM usuarios WHERE email = 'profesor@escuela.edu'`
+       FROM usuarios WHERE email = 'profesor@escuela.edu' ON CONFLICT DO NOTHING`
     );
 
     await pool.query(
-      `INSERT IGNORE INTO alumnos (usuario_id, codigo_alumno, grado_id, periodo_academico_id)
+      `INSERT INTO alumnos (usuario_id, codigo_alumno, grado_id, periodo_academico_id)
       SELECT u.id, 'ALU-2026-001',
         (SELECT id FROM grados WHERE nombre = '1er Grado' AND nivel = 'Primaria' ORDER BY id DESC LIMIT 1),
         (SELECT id FROM periodos_academicos WHERE activo = 1 LIMIT 1)
-       FROM usuarios u WHERE u.email = 'alumno@escuela.edu'`
+       FROM usuarios u WHERE u.email = 'alumno@escuela.edu' ON CONFLICT DO NOTHING`
     );
 
     await pool.query(
-      `INSERT IGNORE INTO apoderados (usuario_id, ocupacion)
-       SELECT id, 'Comerciante' FROM usuarios WHERE email = 'apoderado@escuela.edu'`
+      `INSERT INTO apoderados (usuario_id, ocupacion)
+       SELECT id, 'Comerciante' FROM usuarios WHERE email = 'apoderado@escuela.edu' ON CONFLICT DO NOTHING`
     );
 
     await pool.query(
-      `INSERT IGNORE INTO apoderado_alumno (apoderado_id, alumno_id, parentesco)
+      `INSERT INTO apoderado_alumno (apoderado_id, alumno_id, parentesco)
        SELECT ap.id, al.id, 'Apoderado'
        FROM apoderados ap
        JOIN usuarios ua ON ua.id = ap.usuario_id
        JOIN alumnos al ON al.codigo_alumno = 'ALU-2026-001'
-       WHERE ua.email = 'apoderado@escuela.edu'`
+       WHERE ua.email = 'apoderado@escuela.edu' ON CONFLICT DO NOTHING`
     );
 
     await pool.query(
-      `INSERT IGNORE INTO periodo_grado_curso_profesores (profesor_id, periodo_grado_curso_id)
+      `INSERT INTO periodo_grado_curso_profesores (profesor_id, periodo_grado_curso_id)
        SELECT DISTINCT p.id, pgc.id
        FROM profesores p
        JOIN usuarios u ON u.id = p.usuario_id
        JOIN matriculas m ON m.estado = 'activa'
        JOIN periodo_grado_cursos pgc ON pgc.periodo_academico_id=m.periodo_academico_id AND pgc.curso_id=m.curso_id AND pgc.grado_id=COALESCE(m.grado_id,(SELECT grado_id FROM cursos WHERE id=m.curso_id))
-       WHERE u.email = 'profesor@escuela.edu'`
+       WHERE u.email = 'profesor@escuela.edu' ON CONFLICT DO NOTHING`
     );
 
     return res.status(200).json({

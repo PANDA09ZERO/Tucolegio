@@ -1,5 +1,5 @@
 'use strict';
-const mysql = require('mysql2/promise');
+const postgres = require('../dist/config/postgres');
 const { databaseSettings } = require('../dist/config/environment');
 const { accountError } = require('../dist/utils/accountValidation');
 const { encryptPasswordAsync } = require('../dist/utils/encrypt');
@@ -13,7 +13,7 @@ async function main() {
   };
   const validation = accountError(body, true);
   if (validation) throw new Error(validation);
-  const db = await mysql.createConnection(databaseSettings());
+  const db = await postgres.createConnection(databaseSettings());
   try {
     await db.beginTransaction();
     const [roles] = await db.query("SELECT id FROM roles WHERE nombre='administrador' FOR UPDATE");

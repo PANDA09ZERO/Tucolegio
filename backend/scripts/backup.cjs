@@ -2,13 +2,13 @@
 const fs = require('node:fs/promises');
 const nativeFs = require('node:fs');
 const path = require('node:path');
-const os = require('node:os');
 const { spawn } = require('node:child_process');
 const { pipeline } = require('node:stream/promises');
 const { createHash } = require('node:crypto');
-const mysql = require('mysql2/promise');
+const postgres = require('../dist/config/postgres');
 const { databaseSettings, uploadDirectory } = require('../dist/config/environment');
 const { identifier } = require('./database.cjs');
+const tablesSql = 'SELECT table_name FROM information_schema.tables WHERE table_schema=current_schema()';
 const hash = async (filename) => {
   const h = createHash('sha256');
   for await (const chunk of nativeFs.createReadStream(filename)) h.update(chunk);
@@ -26,88 +26,59 @@ async function inventory(directory) {
   return files;
 }
 async function client(settings, kind, filename) {
+  const executable =
+    kind === 'dump' ? process.env.PG_DUMP_BIN || 'pg_dump' : process.env.PSQL_BIN || 'psql';
+  // DROP SCHEMA sin CASCADE falla si el destino no está vacío; el respaldo vuelve a crear el esquema.
+  const args =
+    kind === 'dump'
+      ? ['--schema=public', '--no-owner', '--no-privileges']
+      : ['--no-psqlrc', '--quiet', '--single-transaction', '--set=ON_ERROR_STOP=1', '--command=DROP SCHEMA public', '--file=-'];
   // Contraseña fuera de argv, stdout y archivos de respaldo.
-  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'tesis-db-client-'));
-  await fs.chmod(temp, 0o700);
-  const config = path.join(temp, 'client.cnf');
-  const quote = (v) =>
-    '"' +
-    String(v ?? '')
-      .replace(/\\/g, '\\\\')
-      .replace(/"/g, '\\"')
-      .replace(/\n/g, '\\n')
-      .replace(/\r/g, '\\r') +
-    '"';
-  try {
-    let content =
-      '[client]\nhost=' +
-      quote(settings.host) +
-      '\nport=' +
-      settings.port +
-      '\nuser=' +
-      quote(settings.user) +
-      '\npassword=' +
-      quote(settings.password) +
-      '\ndefault-character-set=utf8mb4\n';
-    if (settings.ssl) {
-      content +=
-        process.env.MYSQL_CLIENT_FLAVOR === 'mariadb'
-          ? 'ssl=1\nssl-verify-server-cert=1\n'
-          : 'ssl-mode=VERIFY_IDENTITY\n';
-      if (process.env.DB_SSL_CA_FILE) content += 'ssl-ca=' + quote(process.env.DB_SSL_CA_FILE) + '\n';
+  const child = spawn(executable, args, {
+    stdio: ['pipe', 'pipe', 'pipe'],
+    windowsHide: true,
+    env: {
+      ...process.env,
+      PGHOST: settings.host,
+      PGPORT: String(settings.port),
+      PGUSER: settings.user,
+      PGPASSWORD: settings.password,
+      PGDATABASE: settings.database,
+      PGCLIENTENCODING: 'UTF8',
+      ...(settings.ssl
+        ? { PGSSLMODE: 'verify-full', PGSSLROOTCERT: process.env.DB_SSL_CA_FILE || 'system' }
+        : {})
     }
-    await fs.writeFile(config, content, { mode: 0o600 });
-    const executable =
-      kind === 'dump' ? process.env.MYSQLDUMP_BIN || 'mysqldump' : process.env.MYSQL_BIN || 'mysql';
-    const args = [
-      '--defaults-file=' + config,
-      ...(kind === 'dump'
-        ? [
-            '--single-transaction',
-            '--quick',
-            '--hex-blob',
-            '--no-tablespaces',
-            '--skip-add-locks',
-            '--skip-comments',
-            ...(process.env.MYSQL_CLIENT_FLAVOR === 'mariadb' ? [] : ['--set-gtid-purged=OFF']),
-            settings.database
-          ]
-        : ['--database=' + settings.database])
-    ];
-    const child = spawn(executable, args, { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
-    let diagnostic = '';
-    child.stderr.on('data', (chunk) => {
-      if (diagnostic.length < 4096) diagnostic += chunk.toString();
-    });
-    const completed = new Promise((resolve, reject) => {
-      child.once('error', reject);
-      child.once('close', (code) =>
-        code === 0
-          ? resolve()
-          : reject(
-              new Error(
-                'Cliente MySQL falló: ' +
-                  (diagnostic.match(
-                    /(?:ERROR\s+|Got error:\s*)\d+|unknown (?:option|variable)|defaults handling|Access is denied|Permission denied/i
-                  )?.[0] || 'exit ' + code)
-              )
+  });
+  let diagnostic = '';
+  child.stderr.on('data', (chunk) => {
+    if (diagnostic.length < 4096) diagnostic += chunk.toString();
+  });
+  const completed = new Promise((resolve, reject) => {
+    child.once('error', reject);
+    child.once('close', (code) =>
+      code === 0
+        ? resolve()
+        : reject(
+            new Error(
+              'Cliente PostgreSQL falló: ' +
+                (diagnostic.match(
+                  /server version mismatch|password authentication failed|permission denied|already exists|cannot drop schema/i
+                )?.[0] || 'exit ' + code)
             )
-      );
-    });
-    // Registrar handlers antes de comenzar el flujo para evitar rechazos no atendidos.
-    const transfer =
-      kind === 'dump'
-        ? pipeline(child.stdout, nativeFs.createWriteStream(filename, { flags: 'wx', mode: 0o600 }))
-        : pipeline(nativeFs.createReadStream(filename), child.stdin);
-    if (kind === 'dump') child.stdin.end();
-    else child.stdout.resume();
-    const results = await Promise.allSettled([completed, transfer]);
-    const failed = results.find((r) => r.status === 'rejected');
-    if (failed) throw failed.reason;
-  } finally {
-    await fs.rm(config, { force: true });
-    await fs.rmdir(temp);
-  }
+          )
+    );
+  });
+  // Registrar handlers antes de comenzar el flujo para evitar rechazos no atendidos.
+  const transfer =
+    kind === 'dump'
+      ? pipeline(child.stdout, nativeFs.createWriteStream(filename, { flags: 'wx', mode: 0o600 }))
+      : pipeline(nativeFs.createReadStream(filename), child.stdin);
+  if (kind === 'dump') child.stdin.end();
+  else child.stdout.resume();
+  const results = await Promise.allSettled([completed, transfer]);
+  const failed = results.find((r) => r.status === 'rejected');
+  if (failed) throw failed.reason;
 }
 async function backup(settings, storage, destination) {
   if (!path.isAbsolute(destination) || !path.isAbsolute(storage))
@@ -117,7 +88,7 @@ async function backup(settings, storage, destination) {
   await fs.mkdir(destination, { mode: 0o700 });
   await fs.mkdir(path.join(destination, 'uploads'), { mode: 0o700 });
   const before = await inventory(storage);
-  const db = await mysql.createConnection(settings);
+  const db = await postgres.createConnection(settings);
   try {
     const [documents] = await db.query('SELECT archivo_url FROM documentos WHERE archivo_url IS NOT NULL');
     const names = new Set(before.map((f) => f.name));
@@ -134,9 +105,9 @@ async function backup(settings, storage, destination) {
       copied = await inventory(path.join(destination, 'uploads'));
     if (JSON.stringify(before) !== JSON.stringify(after) || JSON.stringify(before) !== JSON.stringify(copied))
       throw new Error('El almacén cambió durante el respaldo');
-    const [tables] = await db.query('SHOW TABLES');
+    const [tables] = await db.query(tablesSql);
     const counts = {};
-    for (const table of tables.map((t) => Object.values(t)[0])) {
+    for (const table of tables.map((t) => t.table_name)) {
       const [rows] = await db.query('SELECT COUNT(*) total FROM ' + identifier(table));
       counts[table] = Number(rows[0].total);
     }
@@ -170,9 +141,9 @@ async function restore(settings, source, storage) {
     throw new Error('Integridad de respaldo inválida');
   await fs.mkdir(storage, { recursive: true, mode: 0o700 });
   if ((await fs.readdir(storage)).length) throw new Error('El almacén destino debe estar vacío');
-  const db = await mysql.createConnection(settings);
+  const db = await postgres.createConnection(settings);
   try {
-    const [tables] = await db.query('SHOW TABLES');
+    const [tables] = await db.query(tablesSql);
     if (tables.length) throw new Error('La base destino debe estar vacía');
   } finally {
     await db.end();
@@ -186,7 +157,7 @@ async function restore(settings, source, storage) {
       nativeFs.constants.COPYFILE_EXCL
     );
   }
-  const verified = await mysql.createConnection(settings);
+  const verified = await postgres.createConnection(settings);
   try {
     for (const [table, count] of Object.entries(manifest.counts)) {
       const [rows] = await verified.query('SELECT COUNT(*) total FROM ' + identifier(table));

@@ -1,5 +1,5 @@
-import { RowDataPacket, ResultSetHeader } from 'mysql2';
-import { Pool } from 'mysql2/promise';
+import { RowDataPacket, ResultSetHeader } from '../config/postgres';
+import { Pool } from '../config/postgres';
 import { academicToday, periodoVigenteSql } from './periodoVigencia';
 import { avisarFamilia } from './avisos';
 
@@ -114,17 +114,17 @@ export interface ResultadoEvaluacion {
   omitidas: number;
 }
 
-/** Recorre el periodo vigente. Usa GET_LOCK para que dos ejecuciones no se crucen. */
+/** Recorre el periodo vigente. Usa un bloqueo de PostgreSQL para que dos ejecuciones no se crucen. */
 export async function evaluarAlertas(pool: Pool, hoy = academicToday()): Promise<ResultadoEvaluacion> {
   const vacio = { periodo: null, evaluados: 0, creadas: 0, actualizadas: 0, superadas: 0, omitidas: 0 };
   const db = await pool.getConnection();
   try {
-    const [lock] = await db.query<RowDataPacket[]>("SELECT GET_LOCK('evaluacion_alertas', 0) ok");
+    const [lock] = await db.query<RowDataPacket[]>("SELECT pg_try_advisory_lock(hashtext('evaluacion_alertas')) ok");
     if (!lock[0]?.ok)
       throw Object.assign(new Error('Ya hay una evaluación de alertas en curso'), { status: 409 });
     try {
       const [periodos] = await db.query<RowDataPacket[]>(
-        `SELECT id, nombre, DATE_FORMAT(fecha_inicio,'%Y-%m-%d') inicio FROM periodos_academicos pa WHERE ${periodoVigenteSql('pa')} ORDER BY id DESC LIMIT 1`
+        `SELECT id, nombre, TO_CHAR(fecha_inicio,'YYYY-MM-DD') inicio FROM periodos_academicos pa WHERE ${periodoVigenteSql('pa')} ORDER BY id DESC LIMIT 1`
       );
       if (!periodos.length) return vacio;
       const periodo = periodos[0];
@@ -143,17 +143,17 @@ export async function evaluarAlertas(pool: Pool, hoy = academicToday()): Promise
       const [notas] = await db.query<RowDataPacket[]>(
         `SELECT c.alumno_id, cu.nombre curso, AVG(c.nota * 20 / e.nota_maxima) promedio
         FROM calificaciones c JOIN evaluaciones e ON e.id = c.evaluacion_id JOIN cursos cu ON cu.id = c.curso_id
-        WHERE c.periodo_academico_id = ? GROUP BY c.alumno_id, c.curso_id, cu.nombre HAVING promedio < ?`,
+        WHERE c.periodo_academico_id = ? GROUP BY c.alumno_id, c.curso_id, cu.nombre HAVING AVG(c.nota * 20 / e.nota_maxima) < ?`,
         [periodo.id, CRITERIOS.notaAprobatoria]
       );
       let inc: RowDataPacket[] = [];
       try {
         [inc] = await db.query<RowDataPacket[]>(
-          `SELECT alumno_id, COUNT(*) total, SUM(gravedad='grave') graves FROM incidencias WHERE fecha BETWEEN ? AND ? GROUP BY alumno_id`,
+          `SELECT alumno_id, COUNT(*) total, SUM((gravedad='grave')::int) graves FROM incidencias WHERE fecha BETWEEN ? AND ? GROUP BY alumno_id`,
           [desde, hoy]
         );
       } catch (e: any) {
-        if (e?.code !== 'ER_NO_SUCH_TABLE') throw e;
+        if (e?.code !== '42P01') throw e;
       } // la tabla puede no existir aún
       const [abiertas] = await db.query<RowDataPacket[]>(
         "SELECT id, alumno_id, tipo_riesgo, nivel_riesgo, estado FROM alertas_academicas WHERE generada_por_ia = 0 AND estado IN ('activa','atendida')"
@@ -243,7 +243,7 @@ export async function evaluarAlertas(pool: Pool, hoy = academicToday()): Promise
         }
       return r;
     } finally {
-      await db.query("SELECT RELEASE_LOCK('evaluacion_alertas')");
+      await db.query("SELECT pg_advisory_unlock(hashtext('evaluacion_alertas'))");
     }
   } finally {
     db.release();

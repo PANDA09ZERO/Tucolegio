@@ -1,4 +1,4 @@
-import { Pool, PoolConnection, RowDataPacket } from 'mysql2/promise';
+import { Pool, PoolConnection, RowDataPacket } from '../config/postgres';
 import { logError } from './logger';
 import { profesorAlumnoScope } from './profesorAlcance';
 
@@ -91,7 +91,7 @@ export async function seccionesPendientes(
       const [rows] = await db.query<RowDataPacket[]>(sql, params);
       return Number(rows[0]?.total) || 0;
     } catch (error: any) {
-      if (error?.code === 'ER_NO_SUCH_TABLE') return 0;
+      if (error?.code === '42P01') return 0;
       throw error;
     }
   };

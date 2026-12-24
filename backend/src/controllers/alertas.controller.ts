@@ -1,11 +1,11 @@
-// Lógica de alertas académicas: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de alertas académicas: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { Request, Response } from 'express';
 import pool from '../config/database';
 import { sendSuccess, sendError, sendPaginated } from '../utils/response';
 import { getPagination } from '../utils/pagination';
 import { AuthRequest } from '../types';
 import { profesorTieneAccesoAlumno, profesorAlumnoScope } from '../utils/profesorAlcance';
-import { RowDataPacket, ResultSetHeader } from 'mysql2';
+import { RowDataPacket, ResultSetHeader } from '../config/postgres';
 import { positiveId } from '../utils/academicValidation';
 import { CRITERIOS, evaluarAlertas } from '../utils/alertasReglas';
 
@@ -71,7 +71,7 @@ export async function getAllAlertas(req: AuthRequest, res: Response) {
        LEFT JOIN grados g ON a.grado_id = g.id
        LEFT JOIN usuarios ua ON aa.asignada_a = ua.id
        ${whereClause}
-       ORDER BY FIELD(aa.tipo_riesgo, 'alto', 'medio', 'bajo'), aa.created_at DESC
+       ORDER BY ARRAY_POSITION(ARRAY['alto', 'medio', 'bajo'], aa.tipo_riesgo::text), aa.created_at DESC, aa.id DESC
        LIMIT ? OFFSET ?`,
       [...params, limit, offset]
     );

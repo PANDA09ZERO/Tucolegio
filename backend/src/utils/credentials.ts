@@ -1,6 +1,6 @@
 import { randomBytes } from 'crypto';
 import { institutionalEmailDomain } from '../config/environment';
-import { PoolConnection, RowDataPacket } from 'mysql2/promise';
+import { PoolConnection, RowDataPacket } from '../config/postgres';
 
 export type AccountRole = 'administrador' | 'profesor' | 'alumno' | 'apoderado';
 

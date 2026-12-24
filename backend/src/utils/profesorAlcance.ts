@@ -1,6 +1,6 @@
 import { academicTodaySql, withinPeriod } from './periodoVigencia';
-import { RowDataPacket } from 'mysql2';
-import { Pool } from 'mysql2/promise';
+import { RowDataPacket } from '../config/postgres';
+import { Pool } from '../config/postgres';
 // La autorización procede exclusivamente de periodo + grado + curso + docente.
 export function profesorCursoScope(options: {
   cursoAlias: string;
@@ -142,7 +142,7 @@ export async function validarRegistroProfesor(
   const scope = profesorMatriculaScope('m', userId);
   const [rows] = await db.query<RowDataPacket[]>(
     `SELECT pa.activo,
-    DATE_FORMAT(pa.fecha_inicio, '%Y-%m-%d') fecha_inicio, DATE_FORMAT(pa.fecha_fin, '%Y-%m-%d') fecha_fin
+    TO_CHAR(pa.fecha_inicio,'YYYY-MM-DD') fecha_inicio, TO_CHAR(pa.fecha_fin,'YYYY-MM-DD') fecha_fin
     FROM matriculas m JOIN periodos_academicos pa ON pa.id = m.periodo_academico_id
     WHERE m.alumno_id = ? AND m.curso_id = ? AND m.periodo_academico_id = ? AND m.estado = 'activa'
       AND ${scope.sql} LIMIT 1`,

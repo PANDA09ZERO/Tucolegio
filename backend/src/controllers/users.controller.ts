@@ -1,4 +1,4 @@
-// Lógica de usuarios: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de usuarios: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { accountFailure } from '../utils/accountErrors';
 import { logError } from '../utils/logger';
 import { accountError } from '../utils/accountValidation';
@@ -8,10 +8,10 @@ import pool from '../config/database';
 import { sendSuccess, sendError, sendPaginated } from '../utils/response';
 import { getPagination } from '../utils/pagination';
 import { AuthRequest } from '../types';
-import { RowDataPacket, ResultSetHeader } from 'mysql2';
+import { RowDataPacket, ResultSetHeader } from '../config/postgres';
 import { encryptPasswordAsync } from '../utils/encrypt';
 import { createInstitutionalCredentials, generateStudentCode, type AccountRole } from '../utils/credentials';
-import { PoolConnection } from 'mysql2/promise';
+import { PoolConnection } from '../config/postgres';
 import { finishTransaction } from '../utils/transaction';
 
 export async function getAllUsers(req: Request, res: Response) {
@@ -25,7 +25,7 @@ export async function getAllUsers(req: Request, res: Response) {
     const params: any[] = [];
 
     if (search) {
-      whereClause += ' AND (u.nombre LIKE ? OR u.apellido LIKE ? OR u.email LIKE ?)';
+      whereClause += ' AND (coincide(u.nombre, ?) OR coincide(u.apellido, ?) OR coincide(u.email, ?))';
       params.push(`%${search}%`, `%${search}%`, `%${search}%`);
     }
 
@@ -48,7 +48,7 @@ export async function getAllUsers(req: Request, res: Response) {
         FROM usuarios u
         JOIN roles r ON u.rol_id = r.id
         ${whereClause}
-        ORDER BY u.created_at DESC
+        ORDER BY u.created_at DESC, u.id DESC
         LIMIT ? OFFSET ?`,
       [...params, limit, offset]
     );
@@ -181,7 +181,7 @@ export async function updateUser(req: AuthRequest, res: Response) {
       updateValues.push(apellido);
     }
     // El formulario envía todos los campos: los opcionales vacíos se guardan como NULL (igual que al
-    // crear). Antes se guardaba "" y MySQL rechazaba una fecha vacía (ER_TRUNCATED_WRONG_VALUE), lo
+    // crear). Antes se guardaba "" y la base rechazaba una fecha vacía, lo
     // que impedía también restablecer la contraseña de cualquier usuario sin fecha de nacimiento.
     const vacioANull = (value: unknown) => (value === '' ? null : value);
     if (dni !== undefined) {

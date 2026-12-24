@@ -1,4 +1,4 @@
-// Lógica de pagos de matrícula: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de pagos de matrícula: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { controladoresPago } from '../utils/pagos';
 const pagos = controladoresPago('matricula');
 export const getAllPagosMatricula = pagos.list;

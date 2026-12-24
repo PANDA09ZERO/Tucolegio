@@ -1,7 +1,7 @@
-// Lógica de libretas de notas: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de libretas de notas: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { createHash } from 'node:crypto';
 import { Response } from 'express';
-import { RowDataPacket, ResultSetHeader } from 'mysql2';
+import { RowDataPacket, ResultSetHeader } from '../config/postgres';
 import pool from '../config/database';
 import { AuthRequest } from '../types';
 import { positiveId } from '../utils/academicValidation';
@@ -82,10 +82,10 @@ function handleError(res: Response, error: any) {
   logError('Error de libreta:', error);
   return sendError(
     res,
-    error?.code === 'ER_NO_SUCH_TABLE'
+    error?.code === '42P01'
       ? 'Falta aplicar la migración de reglas de libretas'
       : 'No se pudo completar la operación de libreta',
-    error?.code === 'ER_NO_SUCH_TABLE' ? 503 : 500
+    error?.code === '42P01' ? 503 : 500
   );
 }
 export async function getLibretaRules(req: AuthRequest, res: Response) {
@@ -138,7 +138,7 @@ export async function saveLibretaRules(req: AuthRequest, res: Response) {
       return sendError(res, 'Reabre sin alterar la configuración; luego guarda los cambios', 409);
     await db.query(
       `INSERT INTO libreta_reglas(periodo_academico_id,grado_id,configuracion,revision,cerrado,actualizado_por)
-   VALUES(?,?,?,1,?,?) ON DUPLICATE KEY UPDATE configuracion=VALUES(configuracion),revision=revision+1,cerrado=VALUES(cerrado),actualizado_por=VALUES(actualizado_por)`,
+   VALUES(?,?,?,1,?,?) ON CONFLICT (periodo_academico_id, grado_id) DO UPDATE SET configuracion=EXCLUDED.configuracion,revision=libreta_reglas.revision+1,cerrado=EXCLUDED.cerrado,actualizado_por=EXCLUDED.actualizado_por`,
       [p, g, JSON.stringify(config), Number(req.body.cerrado), req.user!.userId]
     );
     await db.commit();
@@ -169,7 +169,7 @@ export async function getCalculatedLibreta(req: AuthRequest, res: Response) {
     const policy = await rules(pool, p, g);
     const calculo = calculateReport(data, p, g, policy.configuracion);
     const [emisiones] = await pool.query<RowDataPacket[]>(
-      "SELECT id, version, JSON_UNQUOTE(JSON_EXTRACT(contenido, '$.emitida_en')) created_at FROM libreta_emisiones WHERE alumno_id=? AND periodo_academico_id=? AND grado_id=? ORDER BY version DESC",
+      "SELECT id, version, contenido->>'emitida_en' created_at FROM libreta_emisiones WHERE alumno_id=? AND periodo_academico_id=? AND grado_id=? ORDER BY version DESC",
       [id, p, g]
     );
     return sendSuccess(res, {
@@ -198,7 +198,6 @@ export async function emitLibreta(req: AuthRequest, res: Response) {
   let db: Awaited<ReturnType<typeof pool.getConnection>> | undefined;
   try {
     db = await pool.getConnection();
-    await db.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
     await db.beginTransaction();
     const p = Number(req.params.periodoId),
       g = Number(req.params.gradoId),

@@ -1,5 +1,3 @@
-USE gestion_educativa;
-
 -- Datos de catálogo (grados, periodos, cursos)
 -- Los usuarios y datos académicos se crean ejecutando el script backend/scripts/seed.ts
 -- Ver instrucciones en README.md
@@ -24,7 +22,7 @@ INSERT INTO periodos_academicos (nombre, fecha_inicio, fecha_fin, activo) VALUES
 ('2026-I', '2026-03-01', '2026-07-15', 1),
 ('2025-II', '2025-09-01', '2025-12-20', 0);
 
-INSERT IGNORE INTO cursos (nombre, codigo, descripcion, grado_id)
+INSERT INTO cursos (nombre, codigo, descripcion, grado_id)
 SELECT ejemplo.nombre, ejemplo.codigo, ejemplo.descripcion, g.id
 FROM (
 	SELECT 'Matemáticas' AS nombre, 'MAT-4' AS codigo, 'Matemáticas 1er Grado' AS descripcion
@@ -38,4 +36,5 @@ FROM (
 JOIN grados g ON g.id = (
 	SELECT id FROM grados WHERE nombre = '1er Grado' AND nivel = 'Primaria'
 	ORDER BY id DESC LIMIT 1
-);
+)
+ON CONFLICT DO NOTHING;

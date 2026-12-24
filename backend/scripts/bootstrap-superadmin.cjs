@@ -1,5 +1,5 @@
 'use strict';
-const mysql = require('mysql2/promise');
+const postgres = require('../dist/config/postgres');
 const { createPrivatePrompt } = require('./private-prompt.cjs');
 const { databaseSettings } = require('../dist/config/environment');
 const { accountError } = require('../dist/utils/accountValidation');
@@ -22,7 +22,7 @@ async function provision(db, action, body) {
   await db.beginTransaction();
   try {
     await db.query(
-      "INSERT INTO roles(nombre,descripcion) VALUES('superadministrador','Control operativo institucional') ON DUPLICATE KEY UPDATE nombre=VALUES(nombre)"
+      "INSERT INTO roles(nombre,descripcion) VALUES('superadministrador','Control operativo institucional') ON CONFLICT (nombre) DO UPDATE SET nombre=EXCLUDED.nombre"
     );
     const [roles] = await db.query("SELECT id FROM roles WHERE nombre='superadministrador' FOR UPDATE");
     const [accounts] = await db.query('SELECT id,email FROM usuarios WHERE rol_id=? FOR UPDATE', [
@@ -94,7 +94,7 @@ async function main() {
       const repeat = await ask('Repite la contraseña: ', true);
       if (body.password !== repeat) throw Error('Las contraseñas no coinciden');
     }
-    db = await mysql.createConnection(databaseSettings());
+    db = await postgres.createConnection(databaseSettings());
     await provision(db, action, body);
     delete body.password;
     console.log(
@@ -123,9 +123,9 @@ function publicError(error) {
     return 'Se cerró o canceló la entrada del terminal. Ejecuta nuevamente el comando y espera cada pregunta.';
   if (['ECONNREFUSED', 'ETIMEDOUT', 'EACCES', 'ENOTFOUND'].includes(error?.code))
     return 'No se pudo conectar al servidor o acceder al almacén. Revisa la configuración local y sus permisos.';
-  if (error?.code === 'ER_ACCESS_DENIED_ERROR')
-    return 'MySQL rechazó el acceso. Revisa las credenciales configuradas del backend.';
-  if (error?.code === 'ER_DUP_ENTRY')
+  if (error?.code === '28P01')
+    return 'PostgreSQL rechazó el acceso. Revisa las credenciales configuradas del backend.';
+  if (error?.code === '23505')
     return 'El correo ya está registrado. No se modificó la cuenta existente.';
   return 'No se completó la operación. Revisa configuración, permisos y conexión. No se muestran detalles internos ni credenciales.';
 }

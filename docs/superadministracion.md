@@ -22,7 +22,7 @@ La cuenta queda excluida de listado, búsqueda, total y consulta individual de U
 ## Funciones
 
 - Suspender y reactivar el acceso habitual sin eliminar datos.
-- Crear una copia de MySQL y los archivos privados del módulo general de documentos.
+- Crear una copia de la base y los archivos privados del módulo general de documentos.
 - Descargar el conjunto como `.tar.gz` autenticado.
 - Recuperarlo y verificarlo en una base y directorio aislados y vacíos, configurados por el operador.
 - Consultar los últimos 100 eventos operativos y cambiar la contraseña propia.
@@ -47,7 +47,7 @@ Valores de ejemplo, no rutas ni credenciales del destino real:
 OPERATIONS_DIRECTORY=/data/operations
 # Activar solo tras verificar UNA instancia de API y detener escritores externos/jobs.
 OPERATIONS_SINGLE_INSTANCE=false
-# Otra base vacía, ya creada en el mismo servidor MySQL.
+# Otra base vacía, ya creada en el mismo servidor PostgreSQL.
 RECOVERY_DB_NAME=gestion_recuperacion
 # Otro directorio vacío, separado de uploads y de operations.
 RECOVERY_UPLOAD_DIRECTORY=/data/recovery-uploads
@@ -59,7 +59,7 @@ La API permite crear/recuperar copias solo con el sistema suspendido y `OPERATIO
 
 Se esperan las solicitudes en curso antes de respaldar. Si una escritura HTTP se desconectó antes de completarse, se rechaza la copia hasta revisar y reiniciar la API suspendida. No se continúa suponiendo que dejó de escribir. Con el panel configurado, readiness verifica acceso al almacén sin crear archivos temporales dentro de uploads durante el respaldo.
 
-Se necesitan `mysql` y `mysqldump` compatibles. En Windows, los ensayos utilizaron MySQL Server 8.0 y las variables `MYSQL_BIN`/`MYSQLDUMP_BIN`. La imagen Docker incorpora `default-mysql-client` y `MYSQL_CLIENT_FLAVOR=mariadb`; su construcción y compatibilidad en el alojamiento todavía deben verificarse allí. La aplicación sigue usando MySQL como base de datos; el cliente de consola no cambia el motor del servidor.
+Se necesitan `pg_dump` y `psql` 17 (`PG_DUMP_BIN`/`PSQL_BIN` si no están en PATH). La imagen Docker ya los incorpora.
 
 ## Respaldos y recuperación
 

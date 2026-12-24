@@ -1,6 +1,6 @@
-// Lógica de la vista del apoderado: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de la vista del apoderado: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { Response } from 'express';
-import { RowDataPacket } from 'mysql2';
+import { RowDataPacket } from '../config/postgres';
 import pool from '../config/database';
 import { AuthRequest } from '../types';
 import { positiveId } from '../utils/academicValidation';
@@ -25,7 +25,7 @@ async function resumen(alumno: RowDataPacket, selected?: number, detalle = false
   // Solo periodos académicos: los pagos no conceden visibilidad al apoderado.
   const [periodos] = await pool.query<RowDataPacket[]>(
     `SELECT p.id,p.nombre,p.activo,
-    DATE_FORMAT(p.fecha_inicio,'%Y-%m-%d') fecha_inicio,DATE_FORMAT(p.fecha_fin,'%Y-%m-%d') fecha_fin
+    TO_CHAR(p.fecha_inicio,'YYYY-MM-DD') fecha_inicio,TO_CHAR(p.fecha_fin,'YYYY-MM-DD') fecha_fin
     FROM periodos_academicos p WHERE p.id IN (
       SELECT periodo_academico_id FROM matriculas WHERE alumno_id=?
       UNION SELECT periodo_id FROM (${rendimientoSourceSql}) grade WHERE alumno_id=?
@@ -42,16 +42,16 @@ async function resumen(alumno: RowDataPacket, selected?: number, detalle = false
   const [notas] = periodo
     ? await pool.query<RowDataPacket[]>(
         `SELECT r.id,cu.nombre curso,r.nota,r.escala_maxima,
-    DATE_FORMAT(r.fecha_evaluacion,'%Y-%m-%d') fecha,r.tipo_evaluacion
+    TO_CHAR(r.fecha_evaluacion,'YYYY-MM-DD') fecha,r.tipo_evaluacion
     FROM (${rendimientoSourceSql}) r JOIN cursos cu ON cu.id=r.curso_id
-    WHERE r.alumno_id=? AND r.periodo_id=? ORDER BY r.fecha_evaluacion DESC,r.id DESC`,
+    WHERE r.alumno_id=? AND r.periodo_id=? ORDER BY r.fecha_evaluacion DESC NULLS LAST,r.id DESC`,
         [alumno.id, periodo.id]
       )
     : [[]];
   const [asistencia] = periodo
     ? await pool.query<RowDataPacket[]>(
         `SELECT attendance.id,cu.nombre curso,
-    DATE_FORMAT(attendance.fecha,'%Y-%m-%d') fecha,attendance.estado,attendance.minutos_tardanza
+    TO_CHAR(attendance.fecha,'YYYY-MM-DD') fecha,attendance.estado,attendance.minutos_tardanza
     FROM (${asistenciaSourceSql}) attendance LEFT JOIN cursos cu ON cu.id=attendance.curso_id
     WHERE attendance.alumno_id=? AND attendance.periodo_id=? ORDER BY attendance.fecha DESC,attendance.id DESC`,
         [alumno.id, periodo.id]

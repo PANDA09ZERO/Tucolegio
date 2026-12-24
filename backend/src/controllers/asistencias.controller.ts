@@ -1,4 +1,4 @@
-// Lógica de asistencia: recibe la petición ya autorizada, consulta MySQL y responde con sendSuccess o sendError.
+// Lógica de asistencia: recibe la petición ya autorizada, consulta la base y responde con sendSuccess o sendError.
 import { positiveId } from '../utils/academicValidation';
 import { asistenciaSourceSql } from '../utils/reporteAcademico';
 import { logError } from '../utils/logger';
@@ -13,7 +13,7 @@ import {
   validarRegistroProfesor
 } from '../utils/profesorAlcance';
 import { getOfertaAccessible, lockOfertaForWrite } from '../utils/ofertaAcademica';
-import { RowDataPacket } from 'mysql2';
+import { RowDataPacket } from '../config/postgres';
 
 export async function getAsistenciasByAlumno(req: AuthRequest, res: Response) {
   if (
@@ -244,7 +244,7 @@ async function saveLegacyAttendance(req: AuthRequest, items: any[]) {
       }
       const [existing] = await connection.query<RowDataPacket[]>(
         `SELECT id FROM asistencias
-        WHERE alumno_id = ? AND fecha = ? AND curso_id <=> ? AND periodo_grado_curso_id <=> ? FOR UPDATE`,
+        WHERE alumno_id = ? AND fecha = ? AND curso_id IS NOT DISTINCT FROM ? AND periodo_grado_curso_id IS NOT DISTINCT FROM ? FOR UPDATE`,
         [item.alumno_id, item.fecha, item.curso_id ?? null, offerId]
       );
       if (existing.length > 1)
@@ -263,8 +263,8 @@ async function saveLegacyAttendance(req: AuthRequest, items: any[]) {
       } else {
         await connection.query(
           `INSERT INTO asistencias (alumno_id, curso_id, periodo_grado_curso_id, fecha, estado, minutos_tardanza, observaciones, registrado_por)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE estado = VALUES(estado), minutos_tardanza = VALUES(minutos_tardanza),
-          observaciones = VALUES(observaciones), registrado_por = VALUES(registrado_por)`,
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (alumno_id, fecha, curso_id, periodo_grado_curso_id) DO UPDATE SET estado = EXCLUDED.estado, minutos_tardanza = EXCLUDED.minutos_tardanza,
+          observaciones = EXCLUDED.observaciones, registrado_por = EXCLUDED.registrado_por`,
           [
             item.alumno_id,
             item.curso_id ?? null,
@@ -326,12 +326,12 @@ export async function getResumenAsistenciaGrado(req: AuthRequest, res: Response)
     const [rows] = await pool.query<RowDataPacket[]>(
       `SELECT g.nombre AS grado,
       COUNT(DISTINCT attendance.alumno_id) AS total_alumnos,
-      ROUND(AVG(attendance.estado = 'presente') * 100, 2) AS asistencia_promedio,
-      SUM(attendance.estado = 'ausente') AS total_ausencias
+      ROUND(AVG((attendance.estado = 'presente')::int) * 100, 2) AS asistencia_promedio,
+      SUM((attendance.estado = 'ausente')::int) AS total_ausencias
       FROM (${asistenciaSourceSql}) attendance
       JOIN periodos_academicos pa ON pa.id = attendance.periodo_id AND pa.activo = 1
       JOIN grados g ON g.id = attendance.grado_id
-      WHERE MONTH(attendance.fecha) = MONTH(CURDATE()) AND YEAR(attendance.fecha) = YEAR(CURDATE())
+      WHERE EXTRACT(MONTH FROM attendance.fecha) = EXTRACT(MONTH FROM fecha_hoy()) AND EXTRACT(YEAR FROM attendance.fecha) = EXTRACT(YEAR FROM fecha_hoy())
         ${scope ? 'AND ' + scope.sql : ''}
       GROUP BY g.id, g.nombre ORDER BY g.nombre`,
       scope?.params || []
@@ -367,7 +367,7 @@ export async function getAsistenciasOferta(req: AuthRequest, res: Response) {
 
     const [asistencias] = await pool.query<RowDataPacket[]>(
       `SELECT a.id, a.alumno_id, a.estado, a.minutos_tardanza, a.observaciones,
-              DATE_FORMAT(a.fecha, '%Y-%m-%d') AS fecha,
+              TO_CHAR(a.fecha,'YYYY-MM-DD') AS fecha,
               a.registrado_por, u.nombre, u.apellido, al.codigo_alumno
        FROM asistencias a
        JOIN alumnos al ON al.id = a.alumno_id
@@ -401,7 +401,7 @@ export async function getHistorialAsistenciasOferta(req: AuthRequest, res: Respo
 
     const [asistencias] = await pool.query<RowDataPacket[]>(
       `SELECT a.id, a.alumno_id, a.estado, a.minutos_tardanza, a.observaciones,
-              DATE_FORMAT(a.fecha, '%Y-%m-%d') AS fecha,
+              TO_CHAR(a.fecha,'YYYY-MM-DD') AS fecha,
               u.nombre, u.apellido, al.codigo_alumno
        FROM asistencias a
        JOIN alumnos al ON al.id = a.alumno_id
@@ -433,7 +433,6 @@ export async function bulkRegisterAsistenciasOferta(req: AuthRequest, res: Respo
   let connection: Awaited<ReturnType<typeof pool.getConnection>> | undefined;
   try {
     connection = await pool.getConnection();
-    await connection.query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
     await connection.beginTransaction();
     const oferta = await lockOfertaForWrite(
       connection,
@@ -512,9 +511,9 @@ export async function bulkRegisterAsistenciasOferta(req: AuthRequest, res: Respo
         `INSERT INTO asistencias
           (alumno_id, curso_id, periodo_grado_curso_id, fecha, estado, minutos_tardanza, observaciones, registrado_por)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE estado = VALUES(estado),
-           minutos_tardanza = VALUES(minutos_tardanza), observaciones = VALUES(observaciones),
-           registrado_por = VALUES(registrado_por)`,
+         ON CONFLICT (alumno_id, fecha, curso_id, periodo_grado_curso_id) DO UPDATE SET estado = EXCLUDED.estado,
+           minutos_tardanza = EXCLUDED.minutos_tardanza, observaciones = EXCLUDED.observaciones,
+           registrado_por = EXCLUDED.registrado_por`,
         [
           item.alumno_id,
           oferta.curso_id,
