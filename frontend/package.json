@@ -1,0 +1,40 @@
+{
+  "name": "gestion-educativa-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test:session": "node tests/session.test.cjs",
+    "test:e2e": "node scripts/test-e2e.cjs",
+    "test:dev-proxy": "node tests/dev-proxy.test.cjs && node tests/dev-proxy.integration.test.cjs"
+  },
+  "dependencies": {
+    "axios": "^1.6.2",
+    "lucide-react": "^0.294.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-hot-toast": "^2.4.1",
+    "react-router-dom": "^7.18.4",
+    "recharts": "^2.10.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/react": "^18.2.37",
+    "@types/react-dom": "^18.2.15",
+    "@vitejs/plugin-react": "^5.2.0",
+    "postcss": "^8.4.31",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.2.2",
+    "vite": "^7.3.7"
+  },
+  "allowScripts": {
+    "esbuild": true
+  },
+  "engines": {
+    "node": ">=24 <25"
+  }
+}

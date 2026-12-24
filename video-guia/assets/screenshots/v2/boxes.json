@@ -1,0 +1,1718 @@
+{
+ "login-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "email": {
+    "x": 960,
+    "y": 397,
+    "w": 384,
+    "h": 44
+   },
+   "password": {
+    "x": 960,
+    "y": 487,
+    "w": 384,
+    "h": 44
+   },
+   "eye": {
+    "x": 1298,
+    "y": 487,
+    "w": 44,
+    "h": 44
+   },
+   "submit": {
+    "x": 960,
+    "y": 559,
+    "w": 384,
+    "h": 44
+   },
+   "form": {
+    "x": 960,
+    "y": 371,
+    "w": 384,
+    "h": 232
+   }
+  }
+ },
+ "login-lleno-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "email": {
+    "x": 960,
+    "y": 397,
+    "w": 384,
+    "h": 44
+   },
+   "password": {
+    "x": 960,
+    "y": 487,
+    "w": 384,
+    "h": 44
+   },
+   "eye": {
+    "x": 1298,
+    "y": 487,
+    "w": 44,
+    "h": 44
+   },
+   "submit": {
+    "x": 960,
+    "y": 559,
+    "w": 384,
+    "h": 44
+   }
+  }
+ },
+ "login-mostrar-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "password": {
+    "x": 960,
+    "y": 487,
+    "w": 384,
+    "h": 44
+   },
+   "eye": {
+    "x": 1298,
+    "y": 487,
+    "w": 44,
+    "h": 44
+   }
+  }
+ },
+ "login-error-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "toast": {
+    "x": 1247,
+    "y": 28,
+    "w": 157,
+    "h": 21
+   },
+   "email": {
+    "x": 960,
+    "y": 397,
+    "w": 384,
+    "h": 44
+   }
+  }
+ },
+ "cambio-clave-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "hint": {
+    "x": 485,
+    "y": 556,
+    "w": 470,
+    "h": 16
+   },
+   "form": {
+    "x": 485,
+    "y": 304,
+    "w": 470,
+    "h": 328
+   }
+  }
+ },
+ "suspendido-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "card": {
+    "x": 0,
+    "y": 0,
+    "w": 1440,
+    "h": 900
+   }
+  }
+ },
+ "admin-dashboard-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "sidebar": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 900
+   },
+   "active": {
+    "x": 12,
+    "y": 156,
+    "w": 263,
+    "h": 44
+   },
+   "theme": {
+    "x": 1028,
+    "y": 10,
+    "w": 44,
+    "h": 44
+   },
+   "perfil": {
+    "x": 1080,
+    "y": 10,
+    "w": 44,
+    "h": 44
+   },
+   "calendario": {
+    "x": 1132,
+    "y": 10,
+    "w": 44,
+    "h": 44
+   },
+   "periodo": {
+    "x": 1192,
+    "y": 10,
+    "w": 217,
+    "h": 44
+   },
+   "logout": {
+    "x": 12,
+    "y": 844,
+    "w": 263,
+    "h": 44
+   },
+   "alertasCard": {
+    "x": 897,
+    "y": 822,
+    "w": 490,
+    "h": 29
+   },
+   "rendimiento": {
+    "x": 341,
+    "y": 822,
+    "w": 490,
+    "h": 29
+   },
+   "actividad": {
+    "x": 341,
+    "y": 577,
+    "w": 1046,
+    "h": 29
+   }
+  }
+ },
+ "admin-usuarios-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "nuevo": {
+    "x": 1251,
+    "y": 190,
+    "w": 157,
+    "h": 44
+   },
+   "menu": {
+    "x": 12,
+    "y": 708,
+    "w": 263,
+    "h": 44
+   }
+  }
+ },
+ "admin-usuario-nuevo-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "aviso": {
+    "x": 409,
+    "y": 290,
+    "w": 622,
+    "h": 64
+   },
+   "crear": {
+    "x": 962,
+    "y": 727,
+    "w": 69,
+    "h": 44
+   },
+   "rol": {
+    "x": 409,
+    "y": 646,
+    "w": 303,
+    "h": 44
+   }
+  }
+ },
+ "admin-credenciales-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "usuario": {
+    "x": 489,
+    "y": 409,
+    "w": 462,
+    "h": 44
+   },
+   "clave": {
+    "x": 489,
+    "y": 493,
+    "w": 462,
+    "h": 44
+   },
+   "dialog": {
+    "x": 464,
+    "y": 205,
+    "w": 512,
+    "h": 490
+   }
+  }
+ },
+ "admin-apoderados-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "card": {
+    "x": 341,
+    "y": 417,
+    "w": 341,
+    "h": 153
+   },
+   "grupo": {
+    "x": 56,
+    "y": 259,
+    "w": 191,
+    "h": 23
+   }
+  }
+ },
+ "admin-apoderado-detalle-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "acargo": {
+    "x": 358,
+    "y": 483,
+    "w": 116,
+    "h": 18
+   },
+   "btnAlumnos": {
+    "x": 455,
+    "y": 767,
+    "w": 94,
+    "h": 44
+   },
+   "grupo": {
+    "x": 56,
+    "y": 259,
+    "w": 191,
+    "h": 23
+   },
+   "apoderados": {
+    "x": 41,
+    "y": 386,
+    "w": 234,
+    "h": 44
+   }
+  }
+ },
+ "admin-estructura-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "grado": {
+    "x": 369,
+    "y": 343,
+    "w": 70,
+    "h": 25
+   },
+   "docente": {
+    "x": 794,
+    "y": 581,
+    "w": 148,
+    "h": 24
+   },
+   "grupo": {
+    "x": 56,
+    "y": 305,
+    "w": 191,
+    "h": 23
+   },
+   "clonar": {
+    "x": 1024,
+    "y": 98,
+    "w": 214,
+    "h": 44
+   },
+   "cursos": {
+    "x": 709,
+    "y": 181,
+    "w": 113,
+    "h": 22
+   }
+  }
+ },
+ "profesor-dashboard-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "cursos": {
+    "x": 12,
+    "y": 432,
+    "w": 263,
+    "h": 44
+   },
+   "alumnos": {
+    "x": 12,
+    "y": 248,
+    "w": 263,
+    "h": 44
+   },
+   "horarios": {
+    "x": 12,
+    "y": 294,
+    "w": 263,
+    "h": 44
+   },
+   "cursosCard": {
+    "x": 341,
+    "y": 430,
+    "w": 1046,
+    "h": 25
+   },
+   "evals": {
+    "x": 341,
+    "y": 634,
+    "w": 1046,
+    "h": 25
+   },
+   "avisos": {
+    "x": 341,
+    "y": 1100,
+    "w": 1046,
+    "h": 25
+   }
+  }
+ },
+ "profesor-notas-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "nueva": {
+    "x": 1208,
+    "y": 359,
+    "w": 179,
+    "h": 44
+   },
+   "guardar": {
+    "x": 1234,
+    "y": 461,
+    "w": 153,
+    "h": 44
+   },
+   "promedio": {
+    "x": 1057,
+    "y": 522,
+    "w": 350,
+    "h": 45
+   }
+  }
+ },
+ "profesor-asistencia-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "fecha": {
+    "x": 337,
+    "y": 346,
+    "w": 146,
+    "h": 44
+   },
+   "estado": {
+    "x": 611,
+    "y": 533,
+    "w": 160,
+    "h": 44
+   },
+   "estados": {
+    "x": 611,
+    "y": 464,
+    "w": 160,
+    "h": 44
+   },
+   "col": {
+    "x": 595,
+    "y": 407,
+    "w": 287,
+    "h": 45
+   },
+   "todos": {
+    "x": 1102,
+    "y": 346,
+    "w": 147,
+    "h": 44
+   },
+   "guardar": {
+    "x": 1257,
+    "y": 346,
+    "w": 134,
+    "h": 44
+   }
+  }
+ },
+ "profesor-historico-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "periodo": {
+    "x": 1190,
+    "y": 10,
+    "w": 218,
+    "h": 44
+   },
+   "badge": {
+    "x": 341,
+    "y": 153,
+    "w": 1046,
+    "h": 20
+   }
+  }
+ },
+ "profesor-evaluacion-nueva-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "dialog": {
+    "x": 464,
+    "y": 134,
+    "w": 512,
+    "h": 632
+   },
+   "nombre": {
+    "x": 489,
+    "y": 336,
+    "w": 462,
+    "h": 44
+   },
+   "crear": {
+    "x": 804,
+    "y": 701,
+    "w": 147,
+    "h": 44
+   }
+  }
+ },
+ "profesor-inicio-mobile": {
+  "vp": {
+   "width": 390,
+   "height": 844
+  },
+  "boxes": {
+   "nav": {
+    "x": 0,
+    "y": 775,
+    "w": 390,
+    "h": 69
+   },
+   "modulos": {
+    "x": 80,
+    "y": 776,
+    "w": 76,
+    "h": 64
+   },
+   "notas": {
+    "x": 233,
+    "y": 776,
+    "w": 76,
+    "h": 64
+   }
+  }
+ },
+ "profesor-modulos-mobile": {
+  "vp": {
+   "width": 390,
+   "height": 844
+  },
+  "boxes": {
+   "modulos": {
+    "x": 89,
+    "y": 406,
+    "w": 231,
+    "h": 28
+   },
+   "nav": {
+    "x": 0,
+    "y": 775,
+    "w": 390,
+    "h": 69
+   }
+  }
+ },
+ "admin-alumnos-mobile": {
+  "vp": {
+   "width": 390,
+   "height": 844
+  },
+  "boxes": {
+   "hint": {
+    "x": 33,
+    "y": 553,
+    "w": 324,
+    "h": 20
+   },
+   "card": {
+    "x": 33,
+    "y": 553,
+    "w": 324,
+    "h": 20
+   }
+  }
+ },
+ "perfil-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "clave": {
+    "x": 1080,
+    "y": 329,
+    "w": 307,
+    "h": 25
+   },
+   "datos": {
+    "x": 341,
+    "y": 329,
+    "w": 677,
+    "h": 25
+   }
+  }
+ },
+ "admin-matriculas-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 12,
+    "y": 754,
+    "w": 263,
+    "h": 44
+   },
+   "nueva": {
+    "x": 1240,
+    "y": 216,
+    "w": 168,
+    "h": 44
+   }
+  }
+ },
+ "admin-pagos-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 12,
+    "y": 800,
+    "w": 263,
+    "h": 44
+   },
+   "tabs": {
+    "x": 453,
+    "y": 211,
+    "w": 138,
+    "h": 44
+   },
+   "tab1": {
+    "x": 341,
+    "y": 211,
+    "w": 104,
+    "h": 44
+   },
+   "tab3": {
+    "x": 599,
+    "y": 211,
+    "w": 175,
+    "h": 44
+   },
+   "nuevo": {
+    "x": 1245,
+    "y": 211,
+    "w": 142,
+    "h": 44
+   }
+  }
+ },
+ "admin-documentos-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 12,
+    "y": 478,
+    "w": 263,
+    "h": 44
+   }
+  }
+ },
+ "admin-reportes-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 12,
+    "y": 616,
+    "w": 263,
+    "h": 44
+   },
+   "alertas": {
+    "x": 12,
+    "y": 524,
+    "w": 263,
+    "h": 44
+   }
+  }
+ },
+ "admin-calendario-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 12,
+    "y": 386,
+    "w": 263,
+    "h": 44
+   },
+   "nuevo": {
+    "x": 1233,
+    "y": 109,
+    "w": 150,
+    "h": 44
+   }
+  }
+ },
+ "profesor-alertas-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 12,
+    "y": 662,
+    "w": 263,
+    "h": 44
+   },
+   "chips": {
+    "x": 344,
+    "y": 540,
+    "w": 830,
+    "h": 25
+   },
+   "atender": {
+    "x": 1190,
+    "y": 459,
+    "w": 93,
+    "h": 44
+   }
+  }
+ },
+ "profesor-apoderados-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 12,
+    "y": 386,
+    "w": 263,
+    "h": 44
+   }
+  }
+ },
+ "profesor-notificaciones-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 12,
+    "y": 340,
+    "w": 263,
+    "h": 44
+   }
+  }
+ },
+ "alumno-panel-mobile": {
+  "vp": {
+   "width": 390,
+   "height": 844
+  },
+  "boxes": {
+   "nav": {
+    "x": 0,
+    "y": 775,
+    "w": 390,
+    "h": 69
+   },
+   "notas": {
+    "x": 233,
+    "y": 776,
+    "w": 76,
+    "h": 64
+   },
+   "horarios": {
+    "x": 157,
+    "y": 776,
+    "w": 76,
+    "h": 64
+   }
+  }
+ },
+ "alumno-notas-mobile": {
+  "vp": {
+   "width": 390,
+   "height": 844
+  },
+  "boxes": {
+   "titulo": {
+    "x": 33,
+    "y": 101,
+    "w": 238,
+    "h": 28
+   }
+  }
+ },
+ "alumno-pagos-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 12,
+    "y": 478,
+    "w": 263,
+    "h": 44
+   },
+   "calendario": {
+    "x": 12,
+    "y": 432,
+    "w": 263,
+    "h": 44
+   },
+   "alertas": {
+    "x": 12,
+    "y": 524,
+    "w": 263,
+    "h": 44
+   },
+   "notif": {
+    "x": 12,
+    "y": 570,
+    "w": 263,
+    "h": 44
+   }
+  }
+ },
+ "alumno-notificaciones-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 12,
+    "y": 570,
+    "w": 263,
+    "h": 44
+   }
+  }
+ },
+ "apoderado-estudiantes-mobile": {
+  "vp": {
+   "width": 390,
+   "height": 844
+  },
+  "boxes": {
+   "card": {
+    "x": 33,
+    "y": 276,
+    "w": 218,
+    "h": 28
+   },
+   "links": {
+    "x": 33,
+    "y": 653,
+    "w": 324,
+    "h": 160
+   }
+  }
+ },
+ "apoderado-resumen-mobile": {
+  "vp": {
+   "width": 390,
+   "height": 844
+  },
+  "boxes": {
+   "tabs": {
+    "x": 16,
+    "y": 465,
+    "w": 358,
+    "h": 53
+   }
+  }
+ },
+ "apoderado-detalle-mobile": {
+  "vp": {
+   "width": 390,
+   "height": 844
+  },
+  "boxes": {
+   "tabs": {
+    "x": 16,
+    "y": 465,
+    "w": 358,
+    "h": 53
+   }
+  }
+ },
+ "apoderado-seguridad-mobile": {
+  "vp": {
+   "width": 390,
+   "height": 844
+  },
+  "boxes": {
+   "tab": {
+    "x": 197,
+    "y": 293,
+    "w": 172,
+    "h": 44
+   },
+   "card": {
+    "x": 33,
+    "y": 379,
+    "w": 324,
+    "h": 25
+   }
+  }
+ },
+ "login-instalar-mobile": {
+  "vp": {
+   "width": 390,
+   "height": 844
+  },
+  "boxes": {
+   "instalar": {
+    "x": 20,
+    "y": 627,
+    "w": 350,
+    "h": 45
+   },
+   "form": {
+    "x": 20,
+    "y": 359,
+    "w": 350,
+    "h": 244
+   }
+  }
+ },
+ "admin-periodos-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 41,
+    "y": 478,
+    "w": 234,
+    "h": 44
+   },
+   "grupo": {
+    "x": 56,
+    "y": 305,
+    "w": 191,
+    "h": 23
+   },
+   "dialog": {
+    "x": 464,
+    "y": 230,
+    "w": 512,
+    "h": 440
+   },
+   "activo": {
+    "x": 510,
+    "y": 496,
+    "w": 193,
+    "h": 20
+   }
+  }
+ },
+ "admin-estructura-clonar-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "dialog": {
+    "x": 464,
+    "y": 278,
+    "w": 512,
+    "h": 344
+   }
+  }
+ },
+ "admin-cursos-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 41,
+    "y": 340,
+    "w": 234,
+    "h": 44
+   },
+   "tab": {
+    "x": 481,
+    "y": 359,
+    "w": 153,
+    "h": 38
+   },
+   "nuevo": {
+    "x": 1274,
+    "y": 255,
+    "w": 109,
+    "h": 54
+   },
+   "gestionar": {
+    "x": 870,
+    "y": 254,
+    "w": 132,
+    "h": 56
+   }
+  }
+ },
+ "admin-horario-nuevo-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 41,
+    "y": 432,
+    "w": 234,
+    "h": 44
+   },
+   "dialog": {
+    "x": 464,
+    "y": 167,
+    "w": 512,
+    "h": 566
+   },
+   "oferta": {
+    "x": 489,
+    "y": 345,
+    "w": 462,
+    "h": 44
+   }
+  }
+ },
+ "admin-alumnos-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 41,
+    "y": 294,
+    "w": 234,
+    "h": 44
+   },
+   "grupo": {
+    "x": 56,
+    "y": 259,
+    "w": 191,
+    "h": 23
+   },
+   "buscar": {
+    "x": 341,
+    "y": 185,
+    "w": 320,
+    "h": 44
+   }
+  }
+ },
+ "admin-alumno-ficha-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "incidencias": {
+    "x": 341,
+    "y": 2210,
+    "w": 230,
+    "h": 28
+   },
+   "matricula": {
+    "x": 341,
+    "y": 364,
+    "w": 160,
+    "h": 28
+   }
+  }
+ },
+ "admin-profesores-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 41,
+    "y": 340,
+    "w": 234,
+    "h": 44
+   }
+  }
+ },
+ "admin-matricula-nueva-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 12,
+    "y": 754,
+    "w": 263,
+    "h": 44
+   },
+   "dialog": {
+    "x": 384,
+    "y": 148,
+    "w": 672,
+    "h": 605
+   },
+   "auto": {
+    "x": 443,
+    "y": 464,
+    "w": 299,
+    "h": 18
+   }
+  }
+ },
+ "admin-pago-nuevo-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "dialog": {
+    "x": 464,
+    "y": 159,
+    "w": 512,
+    "h": 583
+   }
+  }
+ },
+ "admin-calificaciones-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 12,
+    "y": 340,
+    "w": 263,
+    "h": 44
+   }
+  }
+ },
+ "admin-asistencia-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 12,
+    "y": 432,
+    "w": 263,
+    "h": 44
+   }
+  }
+ },
+ "admin-calendario-nuevo-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "dialog": {
+    "x": 464,
+    "y": 127,
+    "w": 512,
+    "h": 647
+   }
+  }
+ },
+ "admin-alertas-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 12,
+    "y": 524,
+    "w": 263,
+    "h": 44
+   },
+   "revisar": {
+    "x": 1237,
+    "y": 211,
+    "w": 150,
+    "h": 44
+   },
+   "info": {
+    "x": 365,
+    "y": 211,
+    "w": 860,
+    "h": 60
+   },
+   "chips": {
+    "x": 344,
+    "y": 560,
+    "w": 830,
+    "h": 25
+   },
+   "atender": {
+    "x": 1190,
+    "y": 479,
+    "w": 93,
+    "h": 44
+   }
+  }
+ },
+ "admin-incidencias-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 12,
+    "y": 570,
+    "w": 263,
+    "h": 44
+   },
+   "registrar": {
+    "x": 1215,
+    "y": 280,
+    "w": 193,
+    "h": 44
+   },
+   "seguimiento": {
+    "x": 1177,
+    "y": 361,
+    "w": 119,
+    "h": 44
+   },
+   "cerrar": {
+    "x": 12,
+    "y": 844,
+    "w": 263,
+    "h": 44
+   },
+   "stats": {
+    "x": 320,
+    "y": 136,
+    "w": 632,
+    "h": 23
+   }
+  }
+ },
+ "admin-incidencia-nueva-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "dialog": {
+    "x": 384,
+    "y": 48,
+    "w": 672,
+    "h": 804
+   },
+   "tipo": {
+    "x": 409,
+    "y": 254,
+    "w": 303,
+    "h": 44
+   },
+   "gravedad": {
+    "x": 728,
+    "y": 254,
+    "w": 303,
+    "h": 44
+   }
+  }
+ },
+ "admin-notificaciones-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 12,
+    "y": 662,
+    "w": 263,
+    "h": 44
+   },
+   "dialog": {
+    "x": 464,
+    "y": 93,
+    "w": 512,
+    "h": 713
+   }
+  }
+ },
+ "profesor-curso-detalle-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 12,
+    "y": 432,
+    "w": 263,
+    "h": 44
+   },
+   "acciones": {
+    "x": 1129,
+    "y": 335,
+    "w": 258,
+    "h": 25
+   },
+   "alumnos": {
+    "x": 321,
+    "y": 373,
+    "w": 770,
+    "h": 404
+   }
+  }
+ },
+ "profesor-alumnos-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 12,
+    "y": 248,
+    "w": 263,
+    "h": 44
+   }
+  }
+ },
+ "profesor-asistencia-historial-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "historial": {
+    "x": 320,
+    "y": 431,
+    "w": 1088,
+    "h": 102
+   },
+   "desde": {
+    "x": 341,
+    "y": 326,
+    "w": 146,
+    "h": 68
+   }
+  }
+ },
+ "profesor-horarios-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 12,
+    "y": 294,
+    "w": 263,
+    "h": 44
+   }
+  }
+ },
+ "profesor-incidencia-nueva-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 12,
+    "y": 708,
+    "w": 263,
+    "h": 44
+   },
+   "dialog": {
+    "x": 384,
+    "y": 48,
+    "w": 672,
+    "h": 804
+   },
+   "tipo": {
+    "x": 409,
+    "y": 254,
+    "w": 303,
+    "h": 44
+   }
+  }
+ },
+ "apoderado-conducta-mobile": {
+  "vp": {
+   "width": 390,
+   "height": 844
+  },
+  "boxes": {
+   "tabs": {
+    "x": 16,
+    "y": 465,
+    "w": 358,
+    "h": 53
+   },
+   "seccion": {
+    "x": 16,
+    "y": 533,
+    "w": 358,
+    "h": 341
+   }
+  }
+ },
+ "admin-curso-nuevo-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "dialog": {
+    "x": 464,
+    "y": 111,
+    "w": 512,
+    "h": 678
+   }
+  }
+ },
+ "admin-exalumnos-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 41,
+    "y": 432,
+    "w": 234,
+    "h": 44
+   },
+   "buscar": {
+    "x": 341,
+    "y": 185,
+    "w": 320,
+    "h": 44
+   },
+   "importar": {
+    "x": 982,
+    "y": 185,
+    "w": 207,
+    "h": 44
+   },
+   "registrar": {
+    "x": 1197,
+    "y": 185,
+    "w": 190,
+    "h": 44
+   },
+   "situacion": {
+    "x": 1131,
+    "y": 384,
+    "w": 86,
+    "h": 24
+   }
+  }
+ },
+ "admin-exalumno-nuevo-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "dialog": {
+    "x": 384,
+    "y": 45,
+    "w": 672,
+    "h": 810
+   },
+   "dni": {
+    "x": 409,
+    "y": 203,
+    "w": 509,
+    "h": 44
+   },
+   "situacion": {
+    "x": 409,
+    "y": 479,
+    "w": 303,
+    "h": 44
+   },
+   "grado": {
+    "x": 409,
+    "y": 647,
+    "w": 622,
+    "h": 44
+   }
+  }
+ },
+ "admin-importar-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "plantilla": {
+    "x": 341,
+    "y": 206,
+    "w": 189,
+    "h": 44
+   },
+   "revisar": {
+    "x": 1250,
+    "y": 381,
+    "w": 137,
+    "h": 44
+   },
+   "resumen": {
+    "x": 341,
+    "y": 487,
+    "w": 1046,
+    "h": 24
+   },
+   "errores": {
+    "x": 341,
+    "y": 635,
+    "w": 1046,
+    "h": 77
+   },
+   "importar": {
+    "x": 1201,
+    "y": 787,
+    "w": 186,
+    "h": 44
+   }
+  }
+ },
+ "admin-exalumno-ficha-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "historial": {
+    "x": 320,
+    "y": 335,
+    "w": 1088,
+    "h": 166
+   },
+   "tramites": {
+    "x": 320,
+    "y": 521,
+    "w": 1088,
+    "h": 391
+   },
+   "nuevo": {
+    "x": 1234,
+    "y": 542,
+    "w": 153,
+    "h": 44
+   },
+   "constancias": {
+    "x": 341,
+    "y": 602,
+    "w": 1046,
+    "h": 122
+   },
+   "tramite": {
+    "x": 341,
+    "y": 740,
+    "w": 1046,
+    "h": 151
+   },
+   "adjuntar": {
+    "x": 354,
+    "y": 834,
+    "w": 159,
+    "h": 44
+   },
+   "avanzar": {
+    "x": 521,
+    "y": 834,
+    "w": 108,
+    "h": 44
+   }
+  }
+ },
+ "admin-tramite-nuevo-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "dialog": {
+    "x": 464,
+    "y": 137,
+    "w": 512,
+    "h": 625
+   },
+   "tipo": {
+    "x": 489,
+    "y": 295,
+    "w": 462,
+    "h": 44
+   },
+   "solicitante": {
+    "x": 489,
+    "y": 399,
+    "w": 462,
+    "h": 44
+   },
+   "destino": {
+    "x": 489,
+    "y": 483,
+    "w": 462,
+    "h": 44
+   }
+  }
+ },
+ "admin-constancia-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "hoja": {
+    "x": 360,
+    "y": 120,
+    "w": 720,
+    "h": 623
+   },
+   "tabla": {
+    "x": 360,
+    "y": 389,
+    "w": 720,
+    "h": 72
+   },
+   "imprimir": {
+    "x": 988,
+    "y": 47,
+    "w": 77,
+    "h": 33
+   },
+   "aviso": {
+    "x": 360,
+    "y": 32,
+    "w": 720,
+    "h": 64
+   }
+  }
+ },
+ "admin-tramites-desktop": {
+  "vp": {
+   "width": 1440,
+   "height": 900
+  },
+  "boxes": {
+   "menu": {
+    "x": 41,
+    "y": 478,
+    "w": 234,
+    "h": 44
+   },
+   "filtro": {
+    "x": 641,
+    "y": 185,
+    "w": 224,
+    "h": 44
+   },
+   "nuevo": {
+    "x": 1234,
+    "y": 185,
+    "w": 153,
+    "h": 44
+   },
+   "buscar": {
+    "x": 341,
+    "y": 185,
+    "w": 288,
+    "h": 44
+   }
+  }
+ }
+}

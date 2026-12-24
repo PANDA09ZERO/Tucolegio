@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Ciencias e Ingeniería · Guía de uso (celular)</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #F4F6F9; }
+      #main { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+      #main-bg { position: absolute; inset: 0; background: #F4F6F9; }
+    </style>
+  </head>
+  <body>
+    <div id="main" data-composition-id="main" data-start="0" data-duration="601.26" data-width="1080" data-height="1920">
+      <div id="main-bg"></div>
+      <div id="apertura" data-composition-id="apertura" data-composition-src="compositions/m01-apertura.html" data-start="0" data-duration="9.52" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="ingreso" data-composition-id="ingreso" data-composition-src="compositions/m02-ingreso.html" data-start="9.52" data-duration="57.95" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="pantalla" data-composition-id="pantalla" data-composition-src="compositions/m03-pantalla.html" data-start="67.47" data-duration="42.36" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="admin" data-composition-id="admin" data-composition-src="compositions/m04-administrador.html" data-start="109.83" data-duration="311.02" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="profesor" data-composition-id="profesor" data-composition-src="compositions/m05-profesor.html" data-start="420.85" data-duration="114.59" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="alumno" data-composition-id="alumno" data-composition-src="compositions/m06-alumno.html" data-start="535.44" data-duration="19.83" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="apoderado" data-composition-id="apoderado" data-composition-src="compositions/m07-apoderado.html" data-start="555.27" data-duration="24.93" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="cierre" data-composition-id="cierre" data-composition-src="compositions/m08-cierre.html" data-start="580.2" data-duration="21.06" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <audio id="voz" class="clip" src="assets/voz/narracion.wav" data-start="0" data-duration="601.26" data-track-index="3" data-volume="1"></audio>
+      <audio id="musica" class="clip" src="assets/musica/fondo.wav" data-start="0" data-duration="601.26" data-track-index="4" data-volume="1"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,197 @@
+.student-records .record-student-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 5rem;
+  padding: 1rem;
+  border: 1px solid var(--color-gray-200);
+  border-radius: 1rem;
+  background: var(--color-gray-50);
+}
+.student-records .record-student-choice[aria-pressed='true'] {
+  border-color: var(--color-gray-500);
+}
+.record-intro-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.record-intro-grid > :first-child {
+  grid-column: 1 / -1;
+}
+.record-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.record-tabs button {
+  flex: 1 1 9rem;
+  font-size: 0.8rem;
+}
+.record-course {
+  min-width: 0;
+  border: 1px solid var(--color-gray-200);
+  background: white;
+  padding: 1rem;
+  border-radius: 1.25rem;
+}
+.record-evaluation {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  min-width: 0;
+  border-top: 1px solid var(--color-gray-100);
+  padding-top: 0.75rem;
+}
+.record-score {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  text-align: right;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.15rem;
+}
+.dark .record-course {
+  background: var(--color-gray-900);
+  border-color: var(--color-gray-700);
+}
+.dark .record-evaluation {
+  border-color: var(--color-gray-700);
+}
+.dark .student-records .record-student-choice {
+  background: var(--color-gray-900);
+  border-color: var(--color-gray-700);
+}
+.dark .student-records .record-student-choice[aria-pressed='true'] {
+  border-color: var(--color-gray-400);
+}
+.student-report-print {
+  display: none;
+}
+@media (max-width: 359px) {
+  .record-intro-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .record-score {
+    max-width: 6.5rem;
+    flex-shrink: 1;
+  }
+}
+@page student-report {
+  size: A4;
+  margin: 14mm;
+}
+@media print {
+  body:has(> .student-report-print) > :not(.student-report-print) {
+    display: none !important;
+  }
+  body:has(> .student-report-print),
+  html:has(.student-report-print) {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #111 !important;
+    color-scheme: light;
+  }
+  .student-report-print {
+    page: student-report;
+    display: block !important;
+    background: #fff;
+    color: #111;
+    font-family: Arial, sans-serif;
+    font-size: 10pt;
+  }
+  .student-report-print *,
+  .dark .student-report-print * {
+    color: #111 !important;
+    box-shadow: none !important;
+  }
+  .report-header {
+    text-align: center;
+    margin-bottom: 12pt;
+  }
+  .report-republic {
+    font-size: 10pt;
+    font-weight: 700;
+  }
+  .report-minedu {
+    font-size: 12pt;
+    font-weight: 700;
+    margin-bottom: 6pt;
+  }
+  .report-header h1 {
+    font-size: 15pt;
+    font-weight: 700;
+    margin: 6pt 0;
+  }
+  .report-subtitle {
+    font-size: 9pt;
+    margin-bottom: 8pt;
+  }
+  .report-info,
+  .report-identity {
+    margin-bottom: 10pt;
+  }
+  .report-info-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+  }
+  .report-info-table th,
+  .report-info-table td {
+    border: 1px solid #999;
+    padding: 4pt 6pt;
+  }
+  .report-info-table th {
+    background: #f2f2f2;
+    font-weight: 700;
+    width: 24%;
+  }
+  .report-progress-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+    margin-bottom: 10pt;
+  }
+  .report-progress-table th,
+  .report-progress-table td {
+    border: 1px solid #999;
+    padding: 4pt 6pt;
+    vertical-align: top;
+  }
+  .report-progress-table th {
+    background: #f2f2f2;
+    font-weight: 700;
+  }
+  .report-area {
+    font-weight: 700;
+    width: 22%;
+  }
+  .report-level {
+    text-align: center;
+    width: 14%;
+    font-weight: 700;
+  }
+  .report-footer {
+    margin-top: 18pt;
+    font-size: 9pt;
+    break-inside: avoid;
+  }
+  .report-footer p {
+    margin-top: 8pt;
+  }
+  .report-footer span {
+    display: block;
+  }
+}
+.dark .student-records .btn-primary {
+  background: var(--color-gray-700);
+  color: var(--color-gray-100);
+}
+.dark .student-records .btn-primary:hover {
+  background: var(--color-gray-600);
+}

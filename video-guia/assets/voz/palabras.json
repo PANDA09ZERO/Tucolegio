@@ -1,0 +1,7086 @@
+{
+ "a1": [
+  {
+   "text": "Bienvenido",
+   "start": 0.091,
+   "end": 0.582
+  },
+  {
+   "text": "a",
+   "start": 0.593,
+   "end": 0.634
+  },
+  {
+   "text": "Ciencias",
+   "start": 0.644,
+   "end": 1.125
+  },
+  {
+   "text": "e",
+   "start": 1.135,
+   "end": 1.166
+  },
+  {
+   "text": "Ingeniería",
+   "start": 1.176,
+   "end": 1.801
+  },
+  {
+   "text": "Notas",
+   "start": 2.498,
+   "end": 2.959
+  },
+  {
+   "text": "asistencia",
+   "start": 3.112,
+   "end": 3.716
+  },
+  {
+   "text": "y",
+   "start": 3.726,
+   "end": 3.808
+  },
+  {
+   "text": "horarios",
+   "start": 3.819,
+   "end": 4.146
+  },
+  {
+   "text": "del",
+   "start": 4.156,
+   "end": 4.289
+  },
+  {
+   "text": "año",
+   "start": 4.3,
+   "end": 4.433
+  },
+  {
+   "text": "escolar",
+   "start": 4.443,
+   "end": 4.781
+  },
+  {
+   "text": "en",
+   "start": 5.027,
+   "end": 5.129
+  },
+  {
+   "text": "un",
+   "start": 5.139,
+   "end": 5.262
+  },
+  {
+   "text": "solo",
+   "start": 5.272,
+   "end": 5.538
+  },
+  {
+   "text": "lugar",
+   "start": 5.549,
+   "end": 5.897
+  }
+ ],
+ "i1": [
+  {
+   "text": "Para",
+   "start": 0.091,
+   "end": 0.193
+  },
+  {
+   "text": "empezar",
+   "start": 0.204,
+   "end": 0.552
+  },
+  {
+   "text": "abre",
+   "start": 0.818,
+   "end": 1.023
+  },
+  {
+   "text": "el",
+   "start": 1.033,
+   "end": 1.125
+  },
+  {
+   "text": "navegador",
+   "start": 1.135,
+   "end": 1.545
+  },
+  {
+   "text": "en",
+   "start": 1.555,
+   "end": 1.637
+  },
+  {
+   "text": "tu",
+   "start": 1.647,
+   "end": 1.719
+  },
+  {
+   "text": "computadora",
+   "start": 1.729,
+   "end": 2.374
+  },
+  {
+   "text": "o",
+   "start": 2.384,
+   "end": 2.476
+  },
+  {
+   "text": "en",
+   "start": 2.487,
+   "end": 2.579
+  },
+  {
+   "text": "tu",
+   "start": 2.589,
+   "end": 2.65
+  },
+  {
+   "text": "celular",
+   "start": 2.661,
+   "end": 3.039
+  },
+  {
+   "text": "y",
+   "start": 3.275,
+   "end": 3.326
+  },
+  {
+   "text": "entra",
+   "start": 3.336,
+   "end": 3.551
+  },
+  {
+   "text": "a",
+   "start": 3.561,
+   "end": 3.582
+  },
+  {
+   "text": "la",
+   "start": 3.592,
+   "end": 3.695
+  },
+  {
+   "text": "página",
+   "start": 3.705,
+   "end": 4.053
+  },
+  {
+   "text": "de",
+   "start": 4.063,
+   "end": 4.124
+  },
+  {
+   "text": "ingreso",
+   "start": 4.135,
+   "end": 4.493
+  },
+  {
+   "text": "del",
+   "start": 4.503,
+   "end": 4.636
+  },
+  {
+   "text": "sistema",
+   "start": 4.647,
+   "end": 5.066
+  }
+ ],
+ "i2": [
+  {
+   "text": "Escribe",
+   "start": 0.091,
+   "end": 0.5
+  },
+  {
+   "text": "tu",
+   "start": 0.511,
+   "end": 0.603
+  },
+  {
+   "text": "usuario",
+   "start": 0.613,
+   "end": 0.992
+  },
+  {
+   "text": "institucional",
+   "start": 1.002,
+   "end": 1.708
+  },
+  {
+   "text": "Tiene",
+   "start": 2.406,
+   "end": 2.621
+  },
+  {
+   "text": "la",
+   "start": 2.631,
+   "end": 2.723
+  },
+  {
+   "text": "forma",
+   "start": 2.733,
+   "end": 2.989
+  },
+  {
+   "text": "nombre",
+   "start": 3.0,
+   "end": 3.296
+  },
+  {
+   "text": "punto",
+   "start": 3.511,
+   "end": 3.808
+  },
+  {
+   "text": "apellido",
+   "start": 4.003,
+   "end": 4.525
+  },
+  {
+   "text": "arroba",
+   "start": 4.699,
+   "end": 5.057
+  },
+  {
+   "text": "ciencias",
+   "start": 5.385,
+   "end": 5.846
+  },
+  {
+   "text": "e",
+   "start": 5.856,
+   "end": 5.887
+  },
+  {
+   "text": "ingeniería",
+   "start": 5.897,
+   "end": 6.521
+  },
+  {
+   "text": "punto",
+   "start": 6.767,
+   "end": 7.002
+  },
+  {
+   "text": "edu",
+   "start": 7.013,
+   "end": 7.217
+  },
+  {
+   "text": "Luego",
+   "start": 7.924,
+   "end": 8.221
+  },
+  {
+   "text": "escribe",
+   "start": 8.231,
+   "end": 8.599
+  },
+  {
+   "text": "tu",
+   "start": 8.61,
+   "end": 8.702
+  },
+  {
+   "text": "contraseña",
+   "start": 8.712,
+   "end": 9.296
+  }
+ ],
+ "i3": [
+  {
+   "text": "Si",
+   "start": 0.091,
+   "end": 0.234
+  },
+  {
+   "text": "quieres",
+   "start": 0.244,
+   "end": 0.449
+  },
+  {
+   "text": "revisar",
+   "start": 0.46,
+   "end": 0.787
+  },
+  {
+   "text": "lo",
+   "start": 0.797,
+   "end": 0.869
+  },
+  {
+   "text": "que",
+   "start": 0.879,
+   "end": 0.941
+  },
+  {
+   "text": "escribiste",
+   "start": 0.951,
+   "end": 1.453
+  },
+  {
+   "text": "pulsa",
+   "start": 1.698,
+   "end": 2.046
+  },
+  {
+   "text": "el",
+   "start": 2.057,
+   "end": 2.149
+  },
+  {
+   "text": "ícono",
+   "start": 2.159,
+   "end": 2.425
+  },
+  {
+   "text": "del",
+   "start": 2.435,
+   "end": 2.579
+  },
+  {
+   "text": "ojo",
+   "start": 2.589,
+   "end": 2.855
+  },
+  {
+   "text": "Mostrar",
+   "start": 3.039,
+   "end": 3.418
+  },
+  {
+   "text": "contraseña",
+   "start": 3.428,
+   "end": 4.032
+  }
+ ],
+ "i4": [
+  {
+   "text": "La",
+   "start": 0.091,
+   "end": 0.183
+  },
+  {
+   "text": "primera",
+   "start": 0.193,
+   "end": 0.459
+  },
+  {
+   "text": "vez",
+   "start": 0.47,
+   "end": 0.623
+  },
+  {
+   "text": "entrarás",
+   "start": 0.634,
+   "end": 0.982
+  },
+  {
+   "text": "con",
+   "start": 0.992,
+   "end": 1.125
+  },
+  {
+   "text": "una",
+   "start": 1.135,
+   "end": 1.278
+  },
+  {
+   "text": "contraseña",
+   "start": 1.289,
+   "end": 1.77
+  },
+  {
+   "text": "temporal",
+   "start": 1.78,
+   "end": 2.19
+  },
+  {
+   "text": "que",
+   "start": 2.2,
+   "end": 2.312
+  },
+  {
+   "text": "te",
+   "start": 2.323,
+   "end": 2.374
+  },
+  {
+   "text": "entrega",
+   "start": 2.384,
+   "end": 2.702
+  },
+  {
+   "text": "la",
+   "start": 2.712,
+   "end": 2.783
+  },
+  {
+   "text": "administración",
+   "start": 2.794,
+   "end": 3.5
+  },
+  {
+   "text": "El",
+   "start": 4.197,
+   "end": 4.31
+  },
+  {
+   "text": "sistema",
+   "start": 4.32,
+   "end": 4.668
+  },
+  {
+   "text": "te",
+   "start": 4.679,
+   "end": 4.781
+  },
+  {
+   "text": "pedirá",
+   "start": 4.791,
+   "end": 5.098
+  },
+  {
+   "text": "crear",
+   "start": 5.109,
+   "end": 5.375
+  },
+  {
+   "text": "una",
+   "start": 5.385,
+   "end": 5.518
+  },
+  {
+   "text": "nueva",
+   "start": 5.528,
+   "end": 5.784
+  },
+  {
+   "text": "de",
+   "start": 6.05,
+   "end": 6.112
+  },
+  {
+   "text": "al",
+   "start": 6.122,
+   "end": 6.245
+  },
+  {
+   "text": "menos",
+   "start": 6.255,
+   "end": 6.542
+  },
+  {
+   "text": "doce",
+   "start": 6.552,
+   "end": 6.787
+  },
+  {
+   "text": "caracteres",
+   "start": 6.798,
+   "end": 7.453
+  },
+  {
+   "text": "Al",
+   "start": 8.17,
+   "end": 8.292
+  },
+  {
+   "text": "cambiarla",
+   "start": 8.303,
+   "end": 8.722
+  },
+  {
+   "text": "se",
+   "start": 8.999,
+   "end": 9.101
+  },
+  {
+   "text": "cierran",
+   "start": 9.111,
+   "end": 9.459
+  },
+  {
+   "text": "tus",
+   "start": 9.47,
+   "end": 9.633
+  },
+  {
+   "text": "otras",
+   "start": 9.644,
+   "end": 9.849
+  },
+  {
+   "text": "sesiones",
+   "start": 9.859,
+   "end": 10.237
+  },
+  {
+   "text": "abiertas",
+   "start": 10.248,
+   "end": 10.801
+  }
+ ],
+ "i5": [
+  {
+   "text": "Si",
+   "start": 0.091,
+   "end": 0.234
+  },
+  {
+   "text": "ves",
+   "start": 0.244,
+   "end": 0.408
+  },
+  {
+   "text": "el",
+   "start": 0.419,
+   "end": 0.5
+  },
+  {
+   "text": "mensaje",
+   "start": 0.511,
+   "end": 0.951
+  },
+  {
+   "text": "Credenciales",
+   "start": 1.176,
+   "end": 1.76
+  },
+  {
+   "text": "inválidas",
+   "start": 1.77,
+   "end": 2.292
+  },
+  {
+   "text": "revisa",
+   "start": 2.538,
+   "end": 2.845
+  },
+  {
+   "text": "tu",
+   "start": 2.855,
+   "end": 2.947
+  },
+  {
+   "text": "usuario",
+   "start": 2.957,
+   "end": 3.387
+  },
+  {
+   "text": "y",
+   "start": 3.398,
+   "end": 3.48
+  },
+  {
+   "text": "tu",
+   "start": 3.49,
+   "end": 3.582
+  },
+  {
+   "text": "contraseña",
+   "start": 3.592,
+   "end": 4.176
+  }
+ ],
+ "i6": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.193
+  },
+  {
+   "text": "el",
+   "start": 0.204,
+   "end": 0.296
+  },
+  {
+   "text": "celular",
+   "start": 0.306,
+   "end": 0.695
+  },
+  {
+   "text": "puedes",
+   "start": 0.705,
+   "end": 0.961
+  },
+  {
+   "text": "instalar",
+   "start": 0.971,
+   "end": 1.34
+  },
+  {
+   "text": "el",
+   "start": 1.35,
+   "end": 1.422
+  },
+  {
+   "text": "sistema",
+   "start": 1.432,
+   "end": 1.831
+  },
+  {
+   "text": "como",
+   "start": 1.842,
+   "end": 2.036
+  },
+  {
+   "text": "una",
+   "start": 2.046,
+   "end": 2.292
+  },
+  {
+   "text": "aplicación",
+   "start": 2.302,
+   "end": 2.845
+  },
+  {
+   "text": "En",
+   "start": 3.542,
+   "end": 3.767
+  },
+  {
+   "text": "Android",
+   "start": 3.778,
+   "end": 4.197
+  },
+  {
+   "text": "pulsa",
+   "start": 4.443,
+   "end": 4.689
+  },
+  {
+   "text": "Instalar",
+   "start": 4.699,
+   "end": 5.078
+  },
+  {
+   "text": "app",
+   "start": 5.088,
+   "end": 5.19
+  },
+  {
+   "text": "en",
+   "start": 5.201,
+   "end": 5.272
+  },
+  {
+   "text": "la",
+   "start": 5.283,
+   "end": 5.354
+  },
+  {
+   "text": "pantalla",
+   "start": 5.364,
+   "end": 5.784
+  },
+  {
+   "text": "de",
+   "start": 5.794,
+   "end": 5.866
+  },
+  {
+   "text": "ingreso",
+   "start": 5.876,
+   "end": 6.296
+  },
+  {
+   "text": "En",
+   "start": 7.013,
+   "end": 7.156
+  },
+  {
+   "text": "iPhone",
+   "start": 7.166,
+   "end": 7.586
+  },
+  {
+   "text": "toca",
+   "start": 7.852,
+   "end": 8.036
+  },
+  {
+   "text": "Compartir",
+   "start": 8.047,
+   "end": 8.487
+  },
+  {
+   "text": "y",
+   "start": 8.497,
+   "end": 8.548
+  },
+  {
+   "text": "luego",
+   "start": 8.559,
+   "end": 8.825
+  },
+  {
+   "text": "Agregar",
+   "start": 8.835,
+   "end": 9.152
+  },
+  {
+   "text": "a",
+   "start": 9.163,
+   "end": 9.214
+  },
+  {
+   "text": "inicio",
+   "start": 9.224,
+   "end": 9.613
+  }
+ ],
+ "p1": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.173
+  },
+  {
+   "text": "la",
+   "start": 0.183,
+   "end": 0.244
+  },
+  {
+   "text": "computadora",
+   "start": 0.255,
+   "end": 0.849
+  },
+  {
+   "text": "el",
+   "start": 1.074,
+   "end": 1.207
+  },
+  {
+   "text": "menú",
+   "start": 1.217,
+   "end": 1.453
+  },
+  {
+   "text": "está",
+   "start": 1.463,
+   "end": 1.79
+  },
+  {
+   "text": "a",
+   "start": 1.801,
+   "end": 1.821
+  },
+  {
+   "text": "la",
+   "start": 1.831,
+   "end": 1.903
+  },
+  {
+   "text": "izquierda",
+   "start": 1.913,
+   "end": 2.384
+  },
+  {
+   "text": "La",
+   "start": 3.082,
+   "end": 3.204
+  },
+  {
+   "text": "marca",
+   "start": 3.215,
+   "end": 3.471
+  },
+  {
+   "text": "roja",
+   "start": 3.481,
+   "end": 3.767
+  },
+  {
+   "text": "te",
+   "start": 3.778,
+   "end": 3.86
+  },
+  {
+   "text": "indica",
+   "start": 3.87,
+   "end": 4.238
+  },
+  {
+   "text": "en",
+   "start": 4.249,
+   "end": 4.32
+  },
+  {
+   "text": "qué",
+   "start": 4.33,
+   "end": 4.402
+  },
+  {
+   "text": "sección",
+   "start": 4.412,
+   "end": 4.75
+  },
+  {
+   "text": "estás",
+   "start": 4.76,
+   "end": 5.18
+  }
+ ],
+ "p2": [
+  {
+   "text": "Arriba",
+   "start": 0.091,
+   "end": 0.429
+  },
+  {
+   "text": "tienes",
+   "start": 0.439,
+   "end": 0.705
+  },
+  {
+   "text": "el",
+   "start": 0.715,
+   "end": 0.828
+  },
+  {
+   "text": "tema",
+   "start": 0.838,
+   "end": 1.033
+  },
+  {
+   "text": "claro",
+   "start": 1.043,
+   "end": 1.309
+  },
+  {
+   "text": "u",
+   "start": 1.319,
+   "end": 1.412
+  },
+  {
+   "text": "oscuro",
+   "start": 1.422,
+   "end": 1.801
+  },
+  {
+   "text": "tu",
+   "start": 2.057,
+   "end": 2.138
+  },
+  {
+   "text": "perfil",
+   "start": 2.149,
+   "end": 2.507
+  },
+  {
+   "text": "el",
+   "start": 2.742,
+   "end": 2.814
+  },
+  {
+   "text": "calendario",
+   "start": 2.824,
+   "end": 3.449
+  },
+  {
+   "text": "y",
+   "start": 3.459,
+   "end": 3.561
+  },
+  {
+   "text": "el",
+   "start": 3.572,
+   "end": 3.684
+  },
+  {
+   "text": "año",
+   "start": 3.695,
+   "end": 3.848
+  },
+  {
+   "text": "escolar",
+   "start": 3.858,
+   "end": 4.268
+  },
+  {
+   "text": "Vigente",
+   "start": 4.975,
+   "end": 5.385
+  },
+  {
+   "text": "es",
+   "start": 5.395,
+   "end": 5.538
+  },
+  {
+   "text": "el",
+   "start": 5.549,
+   "end": 5.651
+  },
+  {
+   "text": "año",
+   "start": 5.661,
+   "end": 5.825
+  },
+  {
+   "text": "en",
+   "start": 5.835,
+   "end": 5.917
+  },
+  {
+   "text": "curso",
+   "start": 5.928,
+   "end": 6.265
+  },
+  {
+   "text": "Histórico",
+   "start": 6.491,
+   "end": 7.013
+  },
+  {
+   "text": "es",
+   "start": 7.023,
+   "end": 7.176
+  },
+  {
+   "text": "un",
+   "start": 7.187,
+   "end": 7.299
+  },
+  {
+   "text": "año",
+   "start": 7.31,
+   "end": 7.484
+  },
+  {
+   "text": "anterior",
+   "start": 7.494,
+   "end": 7.924
+  },
+  {
+   "text": "Pulsa",
+   "start": 8.64,
+   "end": 8.896
+  },
+  {
+   "text": "Cambiar",
+   "start": 8.907,
+   "end": 9.244
+  },
+  {
+   "text": "para",
+   "start": 9.255,
+   "end": 9.418
+  },
+  {
+   "text": "elegir",
+   "start": 9.429,
+   "end": 9.787
+  },
+  {
+   "text": "otro",
+   "start": 9.797,
+   "end": 10.053
+  }
+ ],
+ "p3": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.193
+  },
+  {
+   "text": "el",
+   "start": 0.204,
+   "end": 0.296
+  },
+  {
+   "text": "celular",
+   "start": 0.306,
+   "end": 0.664
+  },
+  {
+   "text": "usa",
+   "start": 0.961,
+   "end": 1.145
+  },
+  {
+   "text": "la",
+   "start": 1.156,
+   "end": 1.238
+  },
+  {
+   "text": "barra",
+   "start": 1.248,
+   "end": 1.463
+  },
+  {
+   "text": "de",
+   "start": 1.473,
+   "end": 1.545
+  },
+  {
+   "text": "abajo",
+   "start": 1.555,
+   "end": 1.923
+  },
+  {
+   "text": "Inicio",
+   "start": 2.118,
+   "end": 2.568
+  },
+  {
+   "text": "Módulos",
+   "start": 2.773,
+   "end": 3.234
+  },
+  {
+   "text": "Horarios",
+   "start": 3.367,
+   "end": 3.848
+  },
+  {
+   "text": "Notas",
+   "start": 3.991,
+   "end": 4.35
+  },
+  {
+   "text": "y",
+   "start": 4.36,
+   "end": 4.391
+  },
+  {
+   "text": "Perfil",
+   "start": 4.401,
+   "end": 4.749
+  },
+  {
+   "text": "En",
+   "start": 5.446,
+   "end": 5.579
+  },
+  {
+   "text": "Módulos",
+   "start": 5.59,
+   "end": 5.979
+  },
+  {
+   "text": "están",
+   "start": 5.989,
+   "end": 6.296
+  },
+  {
+   "text": "todos",
+   "start": 6.306,
+   "end": 6.562
+  },
+  {
+   "text": "los",
+   "start": 6.572,
+   "end": 6.706
+  },
+  {
+   "text": "accesos",
+   "start": 6.716,
+   "end": 7.248
+  }
+ ],
+ "p4": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.183
+  },
+  {
+   "text": "las",
+   "start": 0.193,
+   "end": 0.316
+  },
+  {
+   "text": "listas",
+   "start": 0.326,
+   "end": 0.726
+  },
+  {
+   "text": "cada",
+   "start": 0.982,
+   "end": 1.156
+  },
+  {
+   "text": "registro",
+   "start": 1.166,
+   "end": 1.667
+  },
+  {
+   "text": "es",
+   "start": 1.678,
+   "end": 1.811
+  },
+  {
+   "text": "una",
+   "start": 1.821,
+   "end": 1.975
+  },
+  {
+   "text": "tarjeta",
+   "start": 1.985,
+   "end": 2.466
+  },
+  {
+   "text": "Tócala",
+   "start": 3.174,
+   "end": 3.501
+  },
+  {
+   "text": "para",
+   "start": 3.511,
+   "end": 3.675
+  },
+  {
+   "text": "ver",
+   "start": 3.686,
+   "end": 3.86
+  },
+  {
+   "text": "los",
+   "start": 3.87,
+   "end": 3.993
+  },
+  {
+   "text": "detalles",
+   "start": 4.003,
+   "end": 4.586
+  }
+ ],
+ "p5": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.193
+  },
+  {
+   "text": "Mi",
+   "start": 0.204,
+   "end": 0.285
+  },
+  {
+   "text": "perfil",
+   "start": 0.296,
+   "end": 0.623
+  },
+  {
+   "text": "ves",
+   "start": 0.634,
+   "end": 0.787
+  },
+  {
+   "text": "tus",
+   "start": 0.797,
+   "end": 0.971
+  },
+  {
+   "text": "datos",
+   "start": 0.982,
+   "end": 1.289
+  },
+  {
+   "text": "y",
+   "start": 1.299,
+   "end": 1.34
+  },
+  {
+   "text": "puedes",
+   "start": 1.35,
+   "end": 1.616
+  },
+  {
+   "text": "cambiar",
+   "start": 1.627,
+   "end": 1.954
+  },
+  {
+   "text": "tu",
+   "start": 1.964,
+   "end": 2.046
+  },
+  {
+   "text": "contraseña",
+   "start": 2.057,
+   "end": 2.63
+  }
+ ],
+ "ad0": [
+  {
+   "text": "Si",
+   "start": 0.091,
+   "end": 0.285
+  },
+  {
+   "text": "eres",
+   "start": 0.296,
+   "end": 0.49
+  },
+  {
+   "text": "administrador",
+   "start": 0.5,
+   "end": 1.125
+  },
+  {
+   "text": "manejas",
+   "start": 1.36,
+   "end": 1.831
+  },
+  {
+   "text": "toda",
+   "start": 1.842,
+   "end": 2.057
+  },
+  {
+   "text": "la",
+   "start": 2.067,
+   "end": 2.138
+  },
+  {
+   "text": "institución",
+   "start": 2.149,
+   "end": 2.763
+  },
+  {
+   "text": "Te",
+   "start": 3.46,
+   "end": 3.542
+  },
+  {
+   "text": "mostramos",
+   "start": 3.552,
+   "end": 4.003
+  },
+  {
+   "text": "cada",
+   "start": 4.013,
+   "end": 4.218
+  },
+  {
+   "text": "módulo",
+   "start": 4.228,
+   "end": 4.597
+  },
+  {
+   "text": "en",
+   "start": 4.607,
+   "end": 4.709
+  },
+  {
+   "text": "el",
+   "start": 4.72,
+   "end": 4.842
+  },
+  {
+   "text": "orden",
+   "start": 4.853,
+   "end": 5.088
+  },
+  {
+   "text": "en",
+   "start": 5.098,
+   "end": 5.18
+  },
+  {
+   "text": "que",
+   "start": 5.19,
+   "end": 5.272
+  },
+  {
+   "text": "conviene",
+   "start": 5.283,
+   "end": 5.641
+  },
+  {
+   "text": "usarlo",
+   "start": 5.651,
+   "end": 6.05
+  }
+ ],
+ "ad1": [
+  {
+   "text": "Al",
+   "start": 0.091,
+   "end": 0.204
+  },
+  {
+   "text": "entrar",
+   "start": 0.214,
+   "end": 0.5
+  },
+  {
+   "text": "ves",
+   "start": 0.511,
+   "end": 0.695
+  },
+  {
+   "text": "el",
+   "start": 0.705,
+   "end": 0.818
+  },
+  {
+   "text": "Dashboard",
+   "start": 0.828,
+   "end": 1.258
+  },
+  {
+   "text": "el",
+   "start": 1.504,
+   "end": 1.596
+  },
+  {
+   "text": "total",
+   "start": 1.606,
+   "end": 1.913
+  },
+  {
+   "text": "de",
+   "start": 1.923,
+   "end": 1.964
+  },
+  {
+   "text": "alumnos",
+   "start": 1.975,
+   "end": 2.405
+  },
+  {
+   "text": "profesores",
+   "start": 2.589,
+   "end": 3.172
+  },
+  {
+   "text": "matrículas",
+   "start": 3.367,
+   "end": 3.889
+  },
+  {
+   "text": "y",
+   "start": 3.899,
+   "end": 3.95
+  },
+  {
+   "text": "cursos",
+   "start": 3.961,
+   "end": 4.37
+  },
+  {
+   "text": "las",
+   "start": 4.616,
+   "end": 4.749
+  },
+  {
+   "text": "alertas",
+   "start": 4.759,
+   "end": 5.138
+  },
+  {
+   "text": "por",
+   "start": 5.148,
+   "end": 5.281
+  },
+  {
+   "text": "nivel",
+   "start": 5.292,
+   "end": 5.527
+  },
+  {
+   "text": "de",
+   "start": 5.537,
+   "end": 5.609
+  },
+  {
+   "text": "riesgo",
+   "start": 5.619,
+   "end": 5.947
+  },
+  {
+   "text": "el",
+   "start": 6.111,
+   "end": 6.213
+  },
+  {
+   "text": "rendimiento",
+   "start": 6.223,
+   "end": 6.643
+  },
+  {
+   "text": "por",
+   "start": 6.653,
+   "end": 6.797
+  },
+  {
+   "text": "grado",
+   "start": 6.807,
+   "end": 7.083
+  },
+  {
+   "text": "y",
+   "start": 7.093,
+   "end": 7.155
+  },
+  {
+   "text": "la",
+   "start": 7.165,
+   "end": 7.226
+  },
+  {
+   "text": "actividad",
+   "start": 7.237,
+   "end": 7.656
+  },
+  {
+   "text": "reciente",
+   "start": 7.667,
+   "end": 8.158
+  }
+ ],
+ "ad2": [
+  {
+   "text": "Empieza",
+   "start": 0.091,
+   "end": 0.541
+  },
+  {
+   "text": "por",
+   "start": 0.552,
+   "end": 0.705
+  },
+  {
+   "text": "el",
+   "start": 0.715,
+   "end": 0.818
+  },
+  {
+   "text": "año",
+   "start": 0.828,
+   "end": 1.002
+  },
+  {
+   "text": "escolar",
+   "start": 1.012,
+   "end": 1.453
+  },
+  {
+   "text": "En",
+   "start": 2.15,
+   "end": 2.263
+  },
+  {
+   "text": "Académico",
+   "start": 2.273,
+   "end": 2.795
+  },
+  {
+   "text": "entra",
+   "start": 3.061,
+   "end": 3.276
+  },
+  {
+   "text": "a",
+   "start": 3.286,
+   "end": 3.317
+  },
+  {
+   "text": "Periodos",
+   "start": 3.327,
+   "end": 3.808
+  },
+  {
+   "text": "y",
+   "start": 3.819,
+   "end": 3.88
+  },
+  {
+   "text": "crea",
+   "start": 3.89,
+   "end": 4.126
+  },
+  {
+   "text": "uno",
+   "start": 4.136,
+   "end": 4.33
+  },
+  {
+   "text": "nuevo",
+   "start": 4.341,
+   "end": 4.607
+  },
+  {
+   "text": "con",
+   "start": 4.617,
+   "end": 4.76
+  },
+  {
+   "text": "su",
+   "start": 4.771,
+   "end": 4.863
+  },
+  {
+   "text": "nombre",
+   "start": 4.873,
+   "end": 5.119
+  },
+  {
+   "text": "la",
+   "start": 5.395,
+   "end": 5.487
+  },
+  {
+   "text": "fecha",
+   "start": 5.498,
+   "end": 5.764
+  },
+  {
+   "text": "de",
+   "start": 5.774,
+   "end": 5.856
+  },
+  {
+   "text": "inicio",
+   "start": 5.866,
+   "end": 6.337
+  },
+  {
+   "text": "y",
+   "start": 6.347,
+   "end": 6.419
+  },
+  {
+   "text": "la",
+   "start": 6.429,
+   "end": 6.532
+  },
+  {
+   "text": "fecha",
+   "start": 6.542,
+   "end": 6.818
+  },
+  {
+   "text": "de",
+   "start": 6.828,
+   "end": 6.91
+  },
+  {
+   "text": "fin",
+   "start": 6.921,
+   "end": 7.166
+  },
+  {
+   "text": "Marca",
+   "start": 7.883,
+   "end": 8.19
+  },
+  {
+   "text": "Periodo",
+   "start": 8.2,
+   "end": 8.507
+  },
+  {
+   "text": "activo",
+   "start": 8.518,
+   "end": 8.835
+  },
+  {
+   "text": "para",
+   "start": 8.845,
+   "end": 9.009
+  },
+  {
+   "text": "que",
+   "start": 9.019,
+   "end": 9.122
+  },
+  {
+   "text": "sea",
+   "start": 9.132,
+   "end": 9.419
+  },
+  {
+   "text": "el",
+   "start": 9.429,
+   "end": 9.531
+  },
+  {
+   "text": "año",
+   "start": 9.541,
+   "end": 9.715
+  },
+  {
+   "text": "vigente",
+   "start": 9.726,
+   "end": 10.166
+  }
+ ],
+ "ad3": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.193
+  },
+  {
+   "text": "Estructura",
+   "start": 0.204,
+   "end": 0.644
+  },
+  {
+   "text": "académica",
+   "start": 0.654,
+   "end": 1.238
+  },
+  {
+   "text": "armas",
+   "start": 1.248,
+   "end": 1.483
+  },
+  {
+   "text": "el",
+   "start": 1.494,
+   "end": 1.575
+  },
+  {
+   "text": "año",
+   "start": 1.586,
+   "end": 1.801
+  },
+  {
+   "text": "eliges",
+   "start": 2.026,
+   "end": 2.394
+  },
+  {
+   "text": "el",
+   "start": 2.405,
+   "end": 2.487
+  },
+  {
+   "text": "periodo",
+   "start": 2.497,
+   "end": 2.845
+  },
+  {
+   "text": "agregas",
+   "start": 3.08,
+   "end": 3.459
+  },
+  {
+   "text": "los",
+   "start": 3.469,
+   "end": 3.582
+  },
+  {
+   "text": "grados",
+   "start": 3.592,
+   "end": 3.961
+  },
+  {
+   "text": "luego",
+   "start": 4.217,
+   "end": 4.432
+  },
+  {
+   "text": "los",
+   "start": 4.442,
+   "end": 4.595
+  },
+  {
+   "text": "cursos",
+   "start": 4.606,
+   "end": 4.923
+  },
+  {
+   "text": "de",
+   "start": 4.933,
+   "end": 5.015
+  },
+  {
+   "text": "cada",
+   "start": 5.025,
+   "end": 5.251
+  },
+  {
+   "text": "grado",
+   "start": 5.261,
+   "end": 5.568
+  },
+  {
+   "text": "y",
+   "start": 5.803,
+   "end": 5.885
+  },
+  {
+   "text": "asignas",
+   "start": 5.896,
+   "end": 6.315
+  },
+  {
+   "text": "el",
+   "start": 6.326,
+   "end": 6.397
+  },
+  {
+   "text": "profesor",
+   "start": 6.407,
+   "end": 6.817
+  },
+  {
+   "text": "de",
+   "start": 6.827,
+   "end": 6.899
+  },
+  {
+   "text": "cada",
+   "start": 6.909,
+   "end": 7.175
+  },
+  {
+   "text": "curso",
+   "start": 7.186,
+   "end": 7.554
+  }
+ ],
+ "ad4": [
+  {
+   "text": "Si",
+   "start": 0.091,
+   "end": 0.245
+  },
+  {
+   "text": "el",
+   "start": 0.255,
+   "end": 0.367
+  },
+  {
+   "text": "año",
+   "start": 0.378,
+   "end": 0.562
+  },
+  {
+   "text": "se",
+   "start": 0.572,
+   "end": 0.674
+  },
+  {
+   "text": "parece",
+   "start": 0.685,
+   "end": 0.982
+  },
+  {
+   "text": "al",
+   "start": 0.992,
+   "end": 1.053
+  },
+  {
+   "text": "anterior",
+   "start": 1.063,
+   "end": 1.401
+  },
+  {
+   "text": "usa",
+   "start": 1.678,
+   "end": 1.811
+  },
+  {
+   "text": "Clonar",
+   "start": 1.821,
+   "end": 2.108
+  },
+  {
+   "text": "configuración",
+   "start": 2.118,
+   "end": 2.712
+  },
+  {
+   "text": "de",
+   "start": 2.722,
+   "end": 2.804
+  },
+  {
+   "text": "otro",
+   "start": 2.814,
+   "end": 3.009
+  },
+  {
+   "text": "periodo",
+   "start": 3.019,
+   "end": 3.408
+  },
+  {
+   "text": "y",
+   "start": 3.418,
+   "end": 3.5
+  },
+  {
+   "text": "no",
+   "start": 3.51,
+   "end": 3.633
+  },
+  {
+   "text": "tendrás",
+   "start": 3.643,
+   "end": 3.991
+  },
+  {
+   "text": "que",
+   "start": 4.002,
+   "end": 4.073
+  },
+  {
+   "text": "empezar",
+   "start": 4.084,
+   "end": 4.462
+  },
+  {
+   "text": "de",
+   "start": 4.473,
+   "end": 4.554
+  },
+  {
+   "text": "cero",
+   "start": 4.565,
+   "end": 4.862
+  }
+ ],
+ "ad5": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.234
+  },
+  {
+   "text": "Cursos",
+   "start": 0.244,
+   "end": 0.562
+  },
+  {
+   "text": "está",
+   "start": 0.572,
+   "end": 0.746
+  },
+  {
+   "text": "el",
+   "start": 0.756,
+   "end": 0.828
+  },
+  {
+   "text": "catálogo",
+   "start": 0.838,
+   "end": 1.309
+  },
+  {
+   "text": "con",
+   "start": 1.545,
+   "end": 1.667
+  },
+  {
+   "text": "el",
+   "start": 1.678,
+   "end": 1.79
+  },
+  {
+   "text": "código",
+   "start": 1.801,
+   "end": 2.149
+  },
+  {
+   "text": "el",
+   "start": 2.394,
+   "end": 2.517
+  },
+  {
+   "text": "nivel",
+   "start": 2.527,
+   "end": 2.783
+  },
+  {
+   "text": "y",
+   "start": 2.794,
+   "end": 2.835
+  },
+  {
+   "text": "el",
+   "start": 2.845,
+   "end": 2.947
+  },
+  {
+   "text": "grado",
+   "start": 2.957,
+   "end": 3.224
+  },
+  {
+   "text": "de",
+   "start": 3.234,
+   "end": 3.336
+  },
+  {
+   "text": "cada",
+   "start": 3.346,
+   "end": 3.613
+  },
+  {
+   "text": "curso",
+   "start": 3.623,
+   "end": 4.012
+  },
+  {
+   "text": "Desde",
+   "start": 4.72,
+   "end": 4.924
+  },
+  {
+   "text": "ahí",
+   "start": 4.934,
+   "end": 5.098
+  },
+  {
+   "text": "creas",
+   "start": 5.109,
+   "end": 5.385
+  },
+  {
+   "text": "un",
+   "start": 5.395,
+   "end": 5.498
+  },
+  {
+   "text": "curso",
+   "start": 5.508,
+   "end": 5.764
+  },
+  {
+   "text": "nuevo",
+   "start": 5.774,
+   "end": 6.153
+  },
+  {
+   "text": "o",
+   "start": 6.163,
+   "end": 6.255
+  },
+  {
+   "text": "vas",
+   "start": 6.265,
+   "end": 6.46
+  },
+  {
+   "text": "a",
+   "start": 6.47,
+   "end": 6.501
+  },
+  {
+   "text": "Gestionar",
+   "start": 6.511,
+   "end": 6.931
+  },
+  {
+   "text": "estructura",
+   "start": 6.941,
+   "end": 7.473
+  }
+ ],
+ "ad6": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.214
+  },
+  {
+   "text": "Horarios",
+   "start": 0.224,
+   "end": 0.644
+  },
+  {
+   "text": "pulsa",
+   "start": 0.654,
+   "end": 0.951
+  },
+  {
+   "text": "Nuevo",
+   "start": 0.961,
+   "end": 1.227
+  },
+  {
+   "text": "horario",
+   "start": 1.238,
+   "end": 1.637
+  },
+  {
+   "text": "Elige",
+   "start": 2.334,
+   "end": 2.652
+  },
+  {
+   "text": "la",
+   "start": 2.662,
+   "end": 2.733
+  },
+  {
+   "text": "oferta",
+   "start": 2.744,
+   "end": 3.041
+  },
+  {
+   "text": "académica",
+   "start": 3.051,
+   "end": 3.552
+  },
+  {
+   "text": "es",
+   "start": 3.778,
+   "end": 3.89
+  },
+  {
+   "text": "decir",
+   "start": 3.901,
+   "end": 4.177
+  },
+  {
+   "text": "el",
+   "start": 4.464,
+   "end": 4.566
+  },
+  {
+   "text": "periodo",
+   "start": 4.576,
+   "end": 4.934
+  },
+  {
+   "text": "grado",
+   "start": 5.17,
+   "end": 5.426
+  },
+  {
+   "text": "y",
+   "start": 5.436,
+   "end": 5.518
+  },
+  {
+   "text": "curso",
+   "start": 5.528,
+   "end": 5.866
+  },
+  {
+   "text": "luego",
+   "start": 6.122,
+   "end": 6.368
+  },
+  {
+   "text": "el",
+   "start": 6.378,
+   "end": 6.45
+  },
+  {
+   "text": "docente",
+   "start": 6.46,
+   "end": 6.787
+  },
+  {
+   "text": "asignado",
+   "start": 6.798,
+   "end": 7.258
+  },
+  {
+   "text": "el",
+   "start": 7.484,
+   "end": 7.637
+  },
+  {
+   "text": "día",
+   "start": 7.647,
+   "end": 7.873
+  },
+  {
+   "text": "la",
+   "start": 8.129,
+   "end": 8.262
+  },
+  {
+   "text": "hora",
+   "start": 8.272,
+   "end": 8.415
+  },
+  {
+   "text": "de",
+   "start": 8.425,
+   "end": 8.507
+  },
+  {
+   "text": "inicio",
+   "start": 8.518,
+   "end": 8.937
+  },
+  {
+   "text": "y",
+   "start": 8.948,
+   "end": 8.999
+  },
+  {
+   "text": "de",
+   "start": 9.009,
+   "end": 9.091
+  },
+  {
+   "text": "fin",
+   "start": 9.101,
+   "end": 9.316
+  },
+  {
+   "text": "y",
+   "start": 9.552,
+   "end": 9.623
+  },
+  {
+   "text": "el",
+   "start": 9.633,
+   "end": 9.736
+  },
+  {
+   "text": "aula",
+   "start": 9.746,
+   "end": 10.033
+  }
+ ],
+ "ad7": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.214
+  },
+  {
+   "text": "Usuarios",
+   "start": 0.224,
+   "end": 0.685
+  },
+  {
+   "text": "creas",
+   "start": 0.695,
+   "end": 0.971
+  },
+  {
+   "text": "las",
+   "start": 0.982,
+   "end": 1.125
+  },
+  {
+   "text": "cuentas",
+   "start": 1.135,
+   "end": 1.606
+  },
+  {
+   "text": "Elige",
+   "start": 2.314,
+   "end": 2.651
+  },
+  {
+   "text": "el",
+   "start": 2.662,
+   "end": 2.764
+  },
+  {
+   "text": "rol",
+   "start": 2.774,
+   "end": 2.979
+  },
+  {
+   "text": "administrador",
+   "start": 3.194,
+   "end": 3.829
+  },
+  {
+   "text": "profesor",
+   "start": 4.044,
+   "end": 4.464
+  },
+  {
+   "text": "alumno",
+   "start": 4.709,
+   "end": 5.18
+  },
+  {
+   "text": "o",
+   "start": 5.19,
+   "end": 5.283
+  },
+  {
+   "text": "apoderado",
+   "start": 5.293,
+   "end": 5.794
+  },
+  {
+   "text": "y",
+   "start": 6.02,
+   "end": 6.091
+  },
+  {
+   "text": "completa",
+   "start": 6.102,
+   "end": 6.501
+  },
+  {
+   "text": "nombre",
+   "start": 6.511,
+   "end": 6.859
+  },
+  {
+   "text": "y",
+   "start": 6.869,
+   "end": 6.951
+  },
+  {
+   "text": "apellido",
+   "start": 6.962,
+   "end": 7.453
+  },
+  {
+   "text": "El",
+   "start": 8.159,
+   "end": 8.282
+  },
+  {
+   "text": "sistema",
+   "start": 8.292,
+   "end": 8.651
+  },
+  {
+   "text": "genera",
+   "start": 8.661,
+   "end": 8.948
+  },
+  {
+   "text": "el",
+   "start": 8.958,
+   "end": 9.029
+  },
+  {
+   "text": "usuario",
+   "start": 9.04,
+   "end": 9.378
+  },
+  {
+   "text": "de",
+   "start": 9.388,
+   "end": 9.449
+  },
+  {
+   "text": "acceso",
+   "start": 9.459,
+   "end": 9.838
+  },
+  {
+   "text": "y",
+   "start": 9.848,
+   "end": 9.941
+  },
+  {
+   "text": "una",
+   "start": 9.951,
+   "end": 10.084
+  },
+  {
+   "text": "contraseña",
+   "start": 10.094,
+   "end": 10.596
+  },
+  {
+   "text": "temporal",
+   "start": 10.606,
+   "end": 11.036
+  }
+ ],
+ "ad8": [
+  {
+   "text": "Entrega",
+   "start": 0.091,
+   "end": 0.541
+  },
+  {
+   "text": "esa",
+   "start": 0.552,
+   "end": 0.726
+  },
+  {
+   "text": "contraseña",
+   "start": 0.736,
+   "end": 1.278
+  },
+  {
+   "text": "en",
+   "start": 1.289,
+   "end": 1.35
+  },
+  {
+   "text": "privado",
+   "start": 1.36,
+   "end": 1.749
+  },
+  {
+   "text": "La",
+   "start": 2.457,
+   "end": 2.559
+  },
+  {
+   "text": "persona",
+   "start": 2.57,
+   "end": 2.948
+  },
+  {
+   "text": "la",
+   "start": 2.959,
+   "end": 3.051
+  },
+  {
+   "text": "cambiará",
+   "start": 3.061,
+   "end": 3.501
+  },
+  {
+   "text": "en",
+   "start": 3.511,
+   "end": 3.593
+  },
+  {
+   "text": "su",
+   "start": 3.604,
+   "end": 3.706
+  },
+  {
+   "text": "primer",
+   "start": 3.716,
+   "end": 3.993
+  },
+  {
+   "text": "ingreso",
+   "start": 4.003,
+   "end": 4.423
+  },
+  {
+   "text": "Si",
+   "start": 5.139,
+   "end": 5.344
+  },
+  {
+   "text": "alguien",
+   "start": 5.354,
+   "end": 5.61
+  },
+  {
+   "text": "la",
+   "start": 5.62,
+   "end": 5.692
+  },
+  {
+   "text": "olvida",
+   "start": 5.702,
+   "end": 6.05
+  },
+  {
+   "text": "edita",
+   "start": 6.286,
+   "end": 6.583
+  },
+  {
+   "text": "su",
+   "start": 6.593,
+   "end": 6.706
+  },
+  {
+   "text": "cuenta",
+   "start": 6.716,
+   "end": 6.972
+  },
+  {
+   "text": "y",
+   "start": 6.982,
+   "end": 7.023
+  },
+  {
+   "text": "restablece",
+   "start": 7.033,
+   "end": 7.545
+  },
+  {
+   "text": "la",
+   "start": 7.555,
+   "end": 7.637
+  },
+  {
+   "text": "contraseña",
+   "start": 7.647,
+   "end": 8.231
+  }
+ ],
+ "ad9": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.193
+  },
+  {
+   "text": "Institución",
+   "start": 0.204,
+   "end": 0.818
+  },
+  {
+   "text": "Alumnos",
+   "start": 1.033,
+   "end": 1.493
+  },
+  {
+   "text": "ves",
+   "start": 1.739,
+   "end": 1.944
+  },
+  {
+   "text": "a",
+   "start": 1.954,
+   "end": 1.985
+  },
+  {
+   "text": "los",
+   "start": 1.995,
+   "end": 2.149
+  },
+  {
+   "text": "alumnos",
+   "start": 2.159,
+   "end": 2.497
+  },
+  {
+   "text": "del",
+   "start": 2.507,
+   "end": 2.62
+  },
+  {
+   "text": "periodo",
+   "start": 2.63,
+   "end": 3.029
+  },
+  {
+   "text": "Puedes",
+   "start": 3.726,
+   "end": 3.941
+  },
+  {
+   "text": "buscarlos",
+   "start": 3.952,
+   "end": 4.392
+  },
+  {
+   "text": "por",
+   "start": 4.402,
+   "end": 4.525
+  },
+  {
+   "text": "nombre",
+   "start": 4.535,
+   "end": 4.791
+  },
+  {
+   "text": "editar",
+   "start": 5.027,
+   "end": 5.364
+  },
+  {
+   "text": "sus",
+   "start": 5.375,
+   "end": 5.549
+  },
+  {
+   "text": "datos",
+   "start": 5.559,
+   "end": 5.876
+  },
+  {
+   "text": "y",
+   "start": 5.887,
+   "end": 5.917
+  },
+  {
+   "text": "abrir",
+   "start": 5.928,
+   "end": 6.143
+  },
+  {
+   "text": "su",
+   "start": 6.153,
+   "end": 6.245
+  },
+  {
+   "text": "ficha",
+   "start": 6.255,
+   "end": 6.521
+  },
+  {
+   "text": "con",
+   "start": 6.726,
+   "end": 6.859
+  },
+  {
+   "text": "su",
+   "start": 6.869,
+   "end": 6.962
+  },
+  {
+   "text": "matrícula",
+   "start": 6.972,
+   "end": 7.443
+  },
+  {
+   "text": "calificaciones",
+   "start": 7.668,
+   "end": 8.456
+  },
+  {
+   "text": "asistencia",
+   "start": 8.62,
+   "end": 9.275
+  },
+  {
+   "text": "e",
+   "start": 9.285,
+   "end": 9.326
+  },
+  {
+   "text": "incidencias",
+   "start": 9.337,
+   "end": 10.012
+  }
+ ],
+ "ad10": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.173
+  },
+  {
+   "text": "Profesores",
+   "start": 0.183,
+   "end": 0.644
+  },
+  {
+   "text": "registras",
+   "start": 0.654,
+   "end": 1.084
+  },
+  {
+   "text": "la",
+   "start": 1.094,
+   "end": 1.145
+  },
+  {
+   "text": "especialidad",
+   "start": 1.156,
+   "end": 1.719
+  },
+  {
+   "text": "el",
+   "start": 1.975,
+   "end": 2.118
+  },
+  {
+   "text": "título",
+   "start": 2.128,
+   "end": 2.517
+  },
+  {
+   "text": "y",
+   "start": 2.527,
+   "end": 2.609
+  },
+  {
+   "text": "la",
+   "start": 2.62,
+   "end": 2.742
+  },
+  {
+   "text": "fecha",
+   "start": 2.753,
+   "end": 3.039
+  },
+  {
+   "text": "de",
+   "start": 3.05,
+   "end": 3.121
+  },
+  {
+   "text": "ingreso",
+   "start": 3.131,
+   "end": 3.551
+  },
+  {
+   "text": "Recuerda",
+   "start": 4.249,
+   "end": 4.627
+  },
+  {
+   "text": "los",
+   "start": 4.924,
+   "end": 5.047
+  },
+  {
+   "text": "cursos",
+   "start": 5.057,
+   "end": 5.364
+  },
+  {
+   "text": "de",
+   "start": 5.375,
+   "end": 5.457
+  },
+  {
+   "text": "cada",
+   "start": 5.467,
+   "end": 5.682
+  },
+  {
+   "text": "profesor",
+   "start": 5.692,
+   "end": 6.112
+  },
+  {
+   "text": "se",
+   "start": 6.122,
+   "end": 6.204
+  },
+  {
+   "text": "asignan",
+   "start": 6.214,
+   "end": 6.593
+  },
+  {
+   "text": "en",
+   "start": 6.603,
+   "end": 6.695
+  },
+  {
+   "text": "Estructura",
+   "start": 6.706,
+   "end": 7.187
+  },
+  {
+   "text": "académica",
+   "start": 7.197,
+   "end": 7.74
+  }
+ ],
+ "ad11": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.193
+  },
+  {
+   "text": "Apoderados",
+   "start": 0.204,
+   "end": 0.715
+  },
+  {
+   "text": "ves",
+   "start": 0.726,
+   "end": 0.889
+  },
+  {
+   "text": "los",
+   "start": 0.9,
+   "end": 1.063
+  },
+  {
+   "text": "alumnos",
+   "start": 1.074,
+   "end": 1.453
+  },
+  {
+   "text": "a",
+   "start": 1.463,
+   "end": 1.504
+  },
+  {
+   "text": "cargo",
+   "start": 1.514,
+   "end": 1.79
+  },
+  {
+   "text": "de",
+   "start": 1.801,
+   "end": 1.903
+  },
+  {
+   "text": "cada",
+   "start": 1.913,
+   "end": 2.21
+  },
+  {
+   "text": "uno",
+   "start": 2.22,
+   "end": 2.507
+  },
+  {
+   "text": "Pulsa",
+   "start": 3.204,
+   "end": 3.44
+  },
+  {
+   "text": "el",
+   "start": 3.45,
+   "end": 3.501
+  },
+  {
+   "text": "botón",
+   "start": 3.511,
+   "end": 3.757
+  },
+  {
+   "text": "Alumnos",
+   "start": 3.767,
+   "end": 4.115
+  },
+  {
+   "text": "para",
+   "start": 4.126,
+   "end": 4.238
+  },
+  {
+   "text": "vincular",
+   "start": 4.249,
+   "end": 4.668
+  },
+  {
+   "text": "a",
+   "start": 4.679,
+   "end": 4.73
+  },
+  {
+   "text": "un",
+   "start": 4.74,
+   "end": 4.883
+  },
+  {
+   "text": "hijo",
+   "start": 4.894,
+   "end": 5.16
+  },
+  {
+   "text": "o",
+   "start": 5.17,
+   "end": 5.262
+  },
+  {
+   "text": "hija",
+   "start": 5.272,
+   "end": 5.6
+  },
+  {
+   "text": "e",
+   "start": 5.61,
+   "end": 5.651
+  },
+  {
+   "text": "indica",
+   "start": 5.661,
+   "end": 5.989
+  },
+  {
+   "text": "el",
+   "start": 5.999,
+   "end": 6.071
+  },
+  {
+   "text": "parentesco",
+   "start": 6.081,
+   "end": 6.644
+  }
+ ],
+ "ad21": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.193
+  },
+  {
+   "text": "Institución",
+   "start": 0.204,
+   "end": 0.797
+  },
+  {
+   "text": "Exalumnos",
+   "start": 1.043,
+   "end": 1.596
+  },
+  {
+   "text": "están",
+   "start": 1.842,
+   "end": 2.077
+  },
+  {
+   "text": "los",
+   "start": 2.087,
+   "end": 2.22
+  },
+  {
+   "text": "alumnos",
+   "start": 2.231,
+   "end": 2.599
+  },
+  {
+   "text": "que",
+   "start": 2.609,
+   "end": 2.661
+  },
+  {
+   "text": "estudiaron",
+   "start": 2.671,
+   "end": 3.121
+  },
+  {
+   "text": "antes",
+   "start": 3.131,
+   "end": 3.367
+  },
+  {
+   "text": "del",
+   "start": 3.377,
+   "end": 3.48
+  },
+  {
+   "text": "sistema",
+   "start": 3.49,
+   "end": 3.91
+  },
+  {
+   "text": "Solo",
+   "start": 4.607,
+   "end": 4.863
+  },
+  {
+   "text": "se",
+   "start": 4.873,
+   "end": 4.975
+  },
+  {
+   "text": "guardan",
+   "start": 4.986,
+   "end": 5.303
+  },
+  {
+   "text": "sus",
+   "start": 5.313,
+   "end": 5.477
+  },
+  {
+   "text": "datos",
+   "start": 5.487,
+   "end": 5.835
+  },
+  {
+   "text": "sin",
+   "start": 6.091,
+   "end": 6.255
+  },
+  {
+   "text": "cuenta",
+   "start": 6.265,
+   "end": 6.542
+  },
+  {
+   "text": "de",
+   "start": 6.552,
+   "end": 6.634
+  },
+  {
+   "text": "acceso",
+   "start": 6.644,
+   "end": 7.074
+  },
+  {
+   "text": "Puedes",
+   "start": 7.78,
+   "end": 7.995
+  },
+  {
+   "text": "buscarlos",
+   "start": 8.006,
+   "end": 8.477
+  },
+  {
+   "text": "por",
+   "start": 8.487,
+   "end": 8.63
+  },
+  {
+   "text": "nombre",
+   "start": 8.64,
+   "end": 8.978
+  },
+  {
+   "text": "o",
+   "start": 8.989,
+   "end": 9.07
+  },
+  {
+   "text": "DNI",
+   "start": 9.081,
+   "end": 9.572
+  },
+  {
+   "text": "o",
+   "start": 9.808,
+   "end": 9.848
+  },
+  {
+   "text": "registrar",
+   "start": 9.859,
+   "end": 10.34
+  },
+  {
+   "text": "uno",
+   "start": 10.35,
+   "end": 10.493
+  },
+  {
+   "text": "nuevo",
+   "start": 10.504,
+   "end": 10.79
+  },
+  {
+   "text": "con",
+   "start": 10.801,
+   "end": 10.923
+  },
+  {
+   "text": "su",
+   "start": 10.934,
+   "end": 11.016
+  },
+  {
+   "text": "situación",
+   "start": 11.026,
+   "end": 11.466
+  },
+  {
+   "text": "egresado",
+   "start": 11.722,
+   "end": 12.183
+  },
+  {
+   "text": "retirado",
+   "start": 12.428,
+   "end": 12.94
+  },
+  {
+   "text": "o",
+   "start": 12.95,
+   "end": 13.032
+  },
+  {
+   "text": "trasladado",
+   "start": 13.043,
+   "end": 13.585
+  },
+  {
+   "text": "y",
+   "start": 13.79,
+   "end": 13.872
+  },
+  {
+   "text": "el",
+   "start": 13.882,
+   "end": 14.005
+  },
+  {
+   "text": "último",
+   "start": 14.015,
+   "end": 14.322
+  },
+  {
+   "text": "grado",
+   "start": 14.332,
+   "end": 14.599
+  },
+  {
+   "text": "que",
+   "start": 14.609,
+   "end": 14.711
+  },
+  {
+   "text": "cursó",
+   "start": 14.722,
+   "end": 15.09
+  }
+ ],
+ "ad22": [
+  {
+   "text": "Para",
+   "start": 0.091,
+   "end": 0.214
+  },
+  {
+   "text": "cargar",
+   "start": 0.224,
+   "end": 0.5
+  },
+  {
+   "text": "muchos",
+   "start": 0.511,
+   "end": 0.869
+  },
+  {
+   "text": "a",
+   "start": 0.879,
+   "end": 0.91
+  },
+  {
+   "text": "la",
+   "start": 0.92,
+   "end": 0.992
+  },
+  {
+   "text": "vez",
+   "start": 1.002,
+   "end": 1.258
+  },
+  {
+   "text": "pulsa",
+   "start": 1.473,
+   "end": 1.729
+  },
+  {
+   "text": "Importar",
+   "start": 1.739,
+   "end": 2.159
+  },
+  {
+   "text": "desde",
+   "start": 2.169,
+   "end": 2.446
+  },
+  {
+   "text": "Excel",
+   "start": 2.456,
+   "end": 2.804
+  },
+  {
+   "text": "Descarga",
+   "start": 3.511,
+   "end": 3.911
+  },
+  {
+   "text": "la",
+   "start": 3.921,
+   "end": 4.003
+  },
+  {
+   "text": "plantilla",
+   "start": 4.013,
+   "end": 4.453
+  },
+  {
+   "text": "pega",
+   "start": 4.72,
+   "end": 4.924
+  },
+  {
+   "text": "una",
+   "start": 4.934,
+   "end": 5.109
+  },
+  {
+   "text": "fila",
+   "start": 5.119,
+   "end": 5.354
+  },
+  {
+   "text": "por",
+   "start": 5.364,
+   "end": 5.487
+  },
+  {
+   "text": "alumno",
+   "start": 5.498,
+   "end": 5.897
+  },
+  {
+   "text": "y",
+   "start": 5.907,
+   "end": 6.02
+  },
+  {
+   "text": "elige",
+   "start": 6.03,
+   "end": 6.357
+  },
+  {
+   "text": "el",
+   "start": 6.368,
+   "end": 6.45
+  },
+  {
+   "text": "archivo",
+   "start": 6.46,
+   "end": 6.88
+  },
+  {
+   "text": "Al",
+   "start": 7.586,
+   "end": 7.719
+  },
+  {
+   "text": "pulsar",
+   "start": 7.729,
+   "end": 7.985
+  },
+  {
+   "text": "Revisar",
+   "start": 7.995,
+   "end": 8.323
+  },
+  {
+   "text": "archivo",
+   "start": 8.333,
+   "end": 8.692
+  },
+  {
+   "text": "el",
+   "start": 8.958,
+   "end": 9.07
+  },
+  {
+   "text": "sistema",
+   "start": 9.081,
+   "end": 9.418
+  },
+  {
+   "text": "marca",
+   "start": 9.429,
+   "end": 9.726
+  },
+  {
+   "text": "en",
+   "start": 9.736,
+   "end": 9.828
+  },
+  {
+   "text": "rojo",
+   "start": 9.838,
+   "end": 10.063
+  },
+  {
+   "text": "lo",
+   "start": 10.074,
+   "end": 10.156
+  },
+  {
+   "text": "que",
+   "start": 10.166,
+   "end": 10.248
+  },
+  {
+   "text": "falta",
+   "start": 10.258,
+   "end": 10.627
+  },
+  {
+   "text": "o",
+   "start": 10.637,
+   "end": 10.729
+  },
+  {
+   "text": "está",
+   "start": 10.739,
+   "end": 10.923
+  },
+  {
+   "text": "mal",
+   "start": 10.934,
+   "end": 11.108
+  },
+  {
+   "text": "y",
+   "start": 11.353,
+   "end": 11.384
+  },
+  {
+   "text": "no",
+   "start": 11.394,
+   "end": 11.486
+  },
+  {
+   "text": "importa",
+   "start": 11.497,
+   "end": 11.814
+  },
+  {
+   "text": "nada",
+   "start": 11.824,
+   "end": 12.162
+  },
+  {
+   "text": "hasta",
+   "start": 12.172,
+   "end": 12.357
+  },
+  {
+   "text": "que",
+   "start": 12.367,
+   "end": 12.5
+  },
+  {
+   "text": "todas",
+   "start": 12.51,
+   "end": 12.746
+  },
+  {
+   "text": "las",
+   "start": 12.756,
+   "end": 12.889
+  },
+  {
+   "text": "filas",
+   "start": 12.899,
+   "end": 13.196
+  },
+  {
+   "text": "estén",
+   "start": 13.206,
+   "end": 13.452
+  },
+  {
+   "text": "bien",
+   "start": 13.462,
+   "end": 13.698
+  }
+ ],
+ "ad23": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.173
+  },
+  {
+   "text": "la",
+   "start": 0.183,
+   "end": 0.244
+  },
+  {
+   "text": "ficha",
+   "start": 0.255,
+   "end": 0.521
+  },
+  {
+   "text": "de",
+   "start": 0.531,
+   "end": 0.623
+  },
+  {
+   "text": "un",
+   "start": 0.634,
+   "end": 0.746
+  },
+  {
+   "text": "exalumno",
+   "start": 0.756,
+   "end": 1.217
+  },
+  {
+   "text": "ves",
+   "start": 1.227,
+   "end": 1.381
+  },
+  {
+   "text": "su",
+   "start": 1.391,
+   "end": 1.453
+  },
+  {
+   "text": "historial",
+   "start": 1.463,
+   "end": 1.842
+  },
+  {
+   "text": "previo",
+   "start": 1.852,
+   "end": 2.118
+  },
+  {
+   "text": "los",
+   "start": 2.374,
+   "end": 2.527
+  },
+  {
+   "text": "años",
+   "start": 2.538,
+   "end": 2.804
+  },
+  {
+   "text": "que",
+   "start": 2.814,
+   "end": 2.876
+  },
+  {
+   "text": "estudió",
+   "start": 2.886,
+   "end": 3.275
+  },
+  {
+   "text": "y",
+   "start": 3.285,
+   "end": 3.357
+  },
+  {
+   "text": "su",
+   "start": 3.367,
+   "end": 3.51
+  },
+  {
+   "text": "último",
+   "start": 3.521,
+   "end": 3.869
+  },
+  {
+   "text": "grado",
+   "start": 3.879,
+   "end": 4.196
+  },
+  {
+   "text": "Más",
+   "start": 4.894,
+   "end": 5.109
+  },
+  {
+   "text": "abajo",
+   "start": 5.119,
+   "end": 5.364
+  },
+  {
+   "text": "está",
+   "start": 5.375,
+   "end": 5.559
+  },
+  {
+   "text": "Trámites",
+   "start": 5.569,
+   "end": 6.009
+  },
+  {
+   "text": "y",
+   "start": 6.02,
+   "end": 6.05
+  },
+  {
+   "text": "certificados",
+   "start": 6.061,
+   "end": 6.869
+  },
+  {
+   "text": "Pulsa",
+   "start": 7.586,
+   "end": 7.842
+  },
+  {
+   "text": "Nuevo",
+   "start": 7.852,
+   "end": 8.057
+  },
+  {
+   "text": "trámite",
+   "start": 8.067,
+   "end": 8.436
+  },
+  {
+   "text": "elige",
+   "start": 8.661,
+   "end": 8.968
+  },
+  {
+   "text": "el",
+   "start": 8.978,
+   "end": 9.07
+  },
+  {
+   "text": "tipo",
+   "start": 9.081,
+   "end": 9.326
+  },
+  {
+   "text": "por",
+   "start": 9.562,
+   "end": 9.685
+  },
+  {
+   "text": "ejemplo",
+   "start": 9.695,
+   "end": 10.022
+  },
+  {
+   "text": "un",
+   "start": 10.033,
+   "end": 10.135
+  },
+  {
+   "text": "traslado",
+   "start": 10.145,
+   "end": 10.668
+  },
+  {
+   "text": "o",
+   "start": 10.678,
+   "end": 10.749
+  },
+  {
+   "text": "un",
+   "start": 10.76,
+   "end": 10.923
+  },
+  {
+   "text": "certificado",
+   "start": 10.934,
+   "end": 11.527
+  },
+  {
+   "text": "de",
+   "start": 11.538,
+   "end": 11.599
+  },
+  {
+   "text": "estudios",
+   "start": 11.609,
+   "end": 12.101
+  },
+  {
+   "text": "y",
+   "start": 12.295,
+   "end": 12.357
+  },
+  {
+   "text": "escribe",
+   "start": 12.367,
+   "end": 12.725
+  },
+  {
+   "text": "quién",
+   "start": 12.735,
+   "end": 12.879
+  },
+  {
+   "text": "lo",
+   "start": 12.889,
+   "end": 12.961
+  },
+  {
+   "text": "pide",
+   "start": 12.971,
+   "end": 13.278
+  },
+  {
+   "text": "y",
+   "start": 13.288,
+   "end": 13.38
+  },
+  {
+   "text": "a",
+   "start": 13.391,
+   "end": 13.432
+  },
+  {
+   "text": "dónde",
+   "start": 13.442,
+   "end": 13.657
+  },
+  {
+   "text": "va",
+   "start": 13.667,
+   "end": 13.851
+  }
+ ],
+ "ad24": [
+  {
+   "text": "Cada",
+   "start": 0.091,
+   "end": 0.285
+  },
+  {
+   "text": "trámite",
+   "start": 0.296,
+   "end": 0.634
+  },
+  {
+   "text": "avanza",
+   "start": 0.644,
+   "end": 0.982
+  },
+  {
+   "text": "paso",
+   "start": 0.992,
+   "end": 1.248
+  },
+  {
+   "text": "a",
+   "start": 1.258,
+   "end": 1.299
+  },
+  {
+   "text": "paso",
+   "start": 1.309,
+   "end": 1.606
+  },
+  {
+   "text": "solicitado",
+   "start": 1.852,
+   "end": 2.466
+  },
+  {
+   "text": "en",
+   "start": 2.65,
+   "end": 2.742
+  },
+  {
+   "text": "proceso",
+   "start": 2.753,
+   "end": 3.234
+  },
+  {
+   "text": "listo",
+   "start": 3.408,
+   "end": 3.705
+  },
+  {
+   "text": "y",
+   "start": 3.715,
+   "end": 3.787
+  },
+  {
+   "text": "entregado",
+   "start": 3.797,
+   "end": 4.268
+  },
+  {
+   "text": "Con",
+   "start": 4.965,
+   "end": 5.098
+  },
+  {
+   "text": "Adjuntar",
+   "start": 5.109,
+   "end": 5.467
+  },
+  {
+   "text": "archivo",
+   "start": 5.477,
+   "end": 5.825
+  },
+  {
+   "text": "guardas",
+   "start": 5.835,
+   "end": 6.194
+  },
+  {
+   "text": "el",
+   "start": 6.204,
+   "end": 6.276
+  },
+  {
+   "text": "documento",
+   "start": 6.286,
+   "end": 6.675
+  },
+  {
+   "text": "final",
+   "start": 6.685,
+   "end": 6.992
+  },
+  {
+   "text": "por",
+   "start": 7.207,
+   "end": 7.33
+  },
+  {
+   "text": "ejemplo",
+   "start": 7.34,
+   "end": 7.658
+  },
+  {
+   "text": "el",
+   "start": 7.668,
+   "end": 7.74
+  },
+  {
+   "text": "certificado",
+   "start": 7.75,
+   "end": 8.333
+  },
+  {
+   "text": "emitido",
+   "start": 8.344,
+   "end": 8.743
+  },
+  {
+   "text": "en",
+   "start": 8.753,
+   "end": 8.845
+  },
+  {
+   "text": "SIAGIE",
+   "start": 8.855,
+   "end": 9.224
+  }
+ ],
+ "ad25": [
+  {
+   "text": "Con",
+   "start": 0.091,
+   "end": 0.193
+  },
+  {
+   "text": "los",
+   "start": 0.204,
+   "end": 0.306
+  },
+  {
+   "text": "botones",
+   "start": 0.316,
+   "end": 0.613
+  },
+  {
+   "text": "de",
+   "start": 0.623,
+   "end": 0.674
+  },
+  {
+   "text": "constancia",
+   "start": 0.685,
+   "end": 1.197
+  },
+  {
+   "text": "el",
+   "start": 1.453,
+   "end": 1.565
+  },
+  {
+   "text": "sistema",
+   "start": 1.575,
+   "end": 2.026
+  },
+  {
+   "text": "arma",
+   "start": 2.036,
+   "end": 2.179
+  },
+  {
+   "text": "la",
+   "start": 2.19,
+   "end": 2.282
+  },
+  {
+   "text": "constancia",
+   "start": 2.292,
+   "end": 2.804
+  },
+  {
+   "text": "de",
+   "start": 2.814,
+   "end": 2.865
+  },
+  {
+   "text": "estudios",
+   "start": 2.876,
+   "end": 3.305
+  },
+  {
+   "text": "de",
+   "start": 3.531,
+   "end": 3.592
+  },
+  {
+   "text": "matrícula",
+   "start": 3.602,
+   "end": 4.135
+  },
+  {
+   "text": "o",
+   "start": 4.145,
+   "end": 4.206
+  },
+  {
+   "text": "de",
+   "start": 4.217,
+   "end": 4.309
+  },
+  {
+   "text": "conducta",
+   "start": 4.319,
+   "end": 4.769
+  },
+  {
+   "text": "Se",
+   "start": 5.477,
+   "end": 5.661
+  },
+  {
+   "text": "abre",
+   "start": 5.672,
+   "end": 5.928
+  },
+  {
+   "text": "en",
+   "start": 5.938,
+   "end": 6.03
+  },
+  {
+   "text": "una",
+   "start": 6.04,
+   "end": 6.173
+  },
+  {
+   "text": "ventana",
+   "start": 6.183,
+   "end": 6.542
+  },
+  {
+   "text": "nueva",
+   "start": 6.552,
+   "end": 6.808
+  },
+  {
+   "text": "revisa",
+   "start": 7.043,
+   "end": 7.361
+  },
+  {
+   "text": "el",
+   "start": 7.371,
+   "end": 7.473
+  },
+  {
+   "text": "texto",
+   "start": 7.484,
+   "end": 7.821
+  },
+  {
+   "text": "imprímela",
+   "start": 7.995,
+   "end": 8.487
+  },
+  {
+   "text": "y",
+   "start": 8.681,
+   "end": 8.753
+  },
+  {
+   "text": "luego",
+   "start": 8.763,
+   "end": 8.999
+  },
+  {
+   "text": "fírmala",
+   "start": 9.009,
+   "end": 9.418
+  },
+  {
+   "text": "y",
+   "start": 9.429,
+   "end": 9.48
+  },
+  {
+   "text": "séllala",
+   "start": 9.49,
+   "end": 9.961
+  }
+ ],
+ "ad26": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.204
+  },
+  {
+   "text": "Trámites",
+   "start": 0.214,
+   "end": 0.593
+  },
+  {
+   "text": "y",
+   "start": 0.603,
+   "end": 0.644
+  },
+  {
+   "text": "certificados",
+   "start": 0.654,
+   "end": 1.309
+  },
+  {
+   "text": "ves",
+   "start": 1.319,
+   "end": 1.565
+  },
+  {
+   "text": "todos",
+   "start": 1.575,
+   "end": 1.821
+  },
+  {
+   "text": "los",
+   "start": 1.831,
+   "end": 1.964
+  },
+  {
+   "text": "pedidos",
+   "start": 1.975,
+   "end": 2.333
+  },
+  {
+   "text": "pendientes",
+   "start": 2.343,
+   "end": 2.763
+  },
+  {
+   "text": "del",
+   "start": 2.773,
+   "end": 2.886
+  },
+  {
+   "text": "colegio",
+   "start": 2.896,
+   "end": 3.316
+  },
+  {
+   "text": "Filtra",
+   "start": 4.013,
+   "end": 4.341
+  },
+  {
+   "text": "por",
+   "start": 4.351,
+   "end": 4.464
+  },
+  {
+   "text": "estado",
+   "start": 4.474,
+   "end": 4.832
+  },
+  {
+   "text": "y",
+   "start": 5.037,
+   "end": 5.15
+  },
+  {
+   "text": "toca",
+   "start": 5.16,
+   "end": 5.405
+  },
+  {
+   "text": "uno",
+   "start": 5.416,
+   "end": 5.661
+  },
+  {
+   "text": "para",
+   "start": 5.672,
+   "end": 5.835
+  },
+  {
+   "text": "abrir",
+   "start": 5.846,
+   "end": 6.091
+  },
+  {
+   "text": "la",
+   "start": 6.102,
+   "end": 6.194
+  },
+  {
+   "text": "ficha",
+   "start": 6.204,
+   "end": 6.501
+  },
+  {
+   "text": "del",
+   "start": 6.511,
+   "end": 6.644
+  },
+  {
+   "text": "alumno",
+   "start": 6.654,
+   "end": 7.023
+  }
+ ],
+ "ad12": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.193
+  },
+  {
+   "text": "Matrículas",
+   "start": 0.204,
+   "end": 0.705
+  },
+  {
+   "text": "eliges",
+   "start": 0.715,
+   "end": 1.074
+  },
+  {
+   "text": "el",
+   "start": 1.084,
+   "end": 1.166
+  },
+  {
+   "text": "alumno",
+   "start": 1.176,
+   "end": 1.514
+  },
+  {
+   "text": "el",
+   "start": 1.708,
+   "end": 1.831
+  },
+  {
+   "text": "periodo",
+   "start": 1.842,
+   "end": 2.22
+  },
+  {
+   "text": "y",
+   "start": 2.231,
+   "end": 2.323
+  },
+  {
+   "text": "el",
+   "start": 2.333,
+   "end": 2.425
+  },
+  {
+   "text": "grado",
+   "start": 2.435,
+   "end": 2.742
+  },
+  {
+   "text": "Deja",
+   "start": 3.44,
+   "end": 3.675
+  },
+  {
+   "text": "marcada",
+   "start": 3.686,
+   "end": 4.034
+  },
+  {
+   "text": "la",
+   "start": 4.044,
+   "end": 4.115
+  },
+  {
+   "text": "opción",
+   "start": 4.126,
+   "end": 4.382
+  },
+  {
+   "text": "Inscribir",
+   "start": 4.392,
+   "end": 4.76
+  },
+  {
+   "text": "automáticamente",
+   "start": 4.771,
+   "end": 5.528
+  },
+  {
+   "text": "los",
+   "start": 5.538,
+   "end": 5.692
+  },
+  {
+   "text": "cursos",
+   "start": 5.702,
+   "end": 5.999
+  },
+  {
+   "text": "del",
+   "start": 6.009,
+   "end": 6.112
+  },
+  {
+   "text": "grado",
+   "start": 6.122,
+   "end": 6.398
+  },
+  {
+   "text": "y",
+   "start": 6.634,
+   "end": 6.706
+  },
+  {
+   "text": "quedará",
+   "start": 6.716,
+   "end": 7.023
+  },
+  {
+   "text": "inscrito",
+   "start": 7.033,
+   "end": 7.473
+  },
+  {
+   "text": "en",
+   "start": 7.484,
+   "end": 7.647
+  },
+  {
+   "text": "todos",
+   "start": 7.658,
+   "end": 7.914
+  },
+  {
+   "text": "sus",
+   "start": 7.924,
+   "end": 8.067
+  },
+  {
+   "text": "cursos",
+   "start": 8.077,
+   "end": 8.548
+  }
+ ],
+ "ad13": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.224
+  },
+  {
+   "text": "Pagos",
+   "start": 0.234,
+   "end": 0.49
+  },
+  {
+   "text": "tienes",
+   "start": 0.5,
+   "end": 0.726
+  },
+  {
+   "text": "por",
+   "start": 0.736,
+   "end": 0.849
+  },
+  {
+   "text": "separado",
+   "start": 0.859,
+   "end": 1.227
+  },
+  {
+   "text": "la",
+   "start": 1.238,
+   "end": 1.319
+  },
+  {
+   "text": "matrícula",
+   "start": 1.33,
+   "end": 1.76
+  },
+  {
+   "text": "las",
+   "start": 2.036,
+   "end": 2.159
+  },
+  {
+   "text": "mensualidades",
+   "start": 2.169,
+   "end": 2.865
+  },
+  {
+   "text": "y",
+   "start": 2.876,
+   "end": 2.916
+  },
+  {
+   "text": "los",
+   "start": 2.927,
+   "end": 3.05
+  },
+  {
+   "text": "sueldos",
+   "start": 3.06,
+   "end": 3.367
+  },
+  {
+   "text": "de",
+   "start": 3.377,
+   "end": 3.439
+  },
+  {
+   "text": "los",
+   "start": 3.449,
+   "end": 3.582
+  },
+  {
+   "text": "profesores",
+   "start": 3.592,
+   "end": 4.217
+  },
+  {
+   "text": "En",
+   "start": 4.924,
+   "end": 5.016
+  },
+  {
+   "text": "Mensualidades",
+   "start": 5.027,
+   "end": 5.651
+  },
+  {
+   "text": "pulsa",
+   "start": 5.661,
+   "end": 5.917
+  },
+  {
+   "text": "Nuevo",
+   "start": 5.928,
+   "end": 6.163
+  },
+  {
+   "text": "concepto",
+   "start": 6.173,
+   "end": 6.634
+  },
+  {
+   "text": "elige",
+   "start": 6.849,
+   "end": 7.176
+  },
+  {
+   "text": "al",
+   "start": 7.187,
+   "end": 7.279
+  },
+  {
+   "text": "alumno",
+   "start": 7.289,
+   "end": 7.637
+  },
+  {
+   "text": "el",
+   "start": 7.821,
+   "end": 7.955
+  },
+  {
+   "text": "mes",
+   "start": 7.965,
+   "end": 8.251
+  },
+  {
+   "text": "el",
+   "start": 8.436,
+   "end": 8.579
+  },
+  {
+   "text": "monto",
+   "start": 8.589,
+   "end": 8.917
+  },
+  {
+   "text": "y",
+   "start": 8.927,
+   "end": 9.019
+  },
+  {
+   "text": "el",
+   "start": 9.03,
+   "end": 9.111
+  },
+  {
+   "text": "estado",
+   "start": 9.122,
+   "end": 9.49
+  },
+  {
+   "text": "Con",
+   "start": 10.197,
+   "end": 10.319
+  },
+  {
+   "text": "los",
+   "start": 10.33,
+   "end": 10.442
+  },
+  {
+   "text": "filtros",
+   "start": 10.453,
+   "end": 10.76
+  },
+  {
+   "text": "de",
+   "start": 10.77,
+   "end": 10.831
+  },
+  {
+   "text": "mes",
+   "start": 10.842,
+   "end": 11.138
+  },
+  {
+   "text": "año",
+   "start": 11.405,
+   "end": 11.661
+  },
+  {
+   "text": "y",
+   "start": 11.671,
+   "end": 11.753
+  },
+  {
+   "text": "estado",
+   "start": 11.763,
+   "end": 12.111
+  },
+  {
+   "text": "ves",
+   "start": 12.121,
+   "end": 12.346
+  },
+  {
+   "text": "quién",
+   "start": 12.357,
+   "end": 12.541
+  },
+  {
+   "text": "tiene",
+   "start": 12.551,
+   "end": 12.776
+  },
+  {
+   "text": "deudas",
+   "start": 12.787,
+   "end": 13.288
+  }
+ ],
+ "ad14": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.183
+  },
+  {
+   "text": "Calificaciones",
+   "start": 0.193,
+   "end": 0.838
+  },
+  {
+   "text": "y",
+   "start": 0.849,
+   "end": 0.869
+  },
+  {
+   "text": "Asistencia",
+   "start": 0.879,
+   "end": 1.35
+  },
+  {
+   "text": "revisas",
+   "start": 1.36,
+   "end": 1.708
+  },
+  {
+   "text": "lo",
+   "start": 1.719,
+   "end": 1.79
+  },
+  {
+   "text": "que",
+   "start": 1.801,
+   "end": 1.893
+  },
+  {
+   "text": "registran",
+   "start": 1.903,
+   "end": 2.333
+  },
+  {
+   "text": "los",
+   "start": 2.343,
+   "end": 2.466
+  },
+  {
+   "text": "profesores",
+   "start": 2.476,
+   "end": 2.937
+  },
+  {
+   "text": "en",
+   "start": 2.947,
+   "end": 3.039
+  },
+  {
+   "text": "cualquier",
+   "start": 3.05,
+   "end": 3.377
+  },
+  {
+   "text": "curso",
+   "start": 3.387,
+   "end": 3.684
+  },
+  {
+   "text": "y",
+   "start": 3.817,
+   "end": 3.879
+  },
+  {
+   "text": "puedes",
+   "start": 3.889,
+   "end": 4.155
+  },
+  {
+   "text": "corregirlo",
+   "start": 4.165,
+   "end": 4.667
+  },
+  {
+   "text": "si",
+   "start": 4.677,
+   "end": 4.851
+  },
+  {
+   "text": "hace",
+   "start": 4.862,
+   "end": 5.046
+  },
+  {
+   "text": "falta",
+   "start": 5.056,
+   "end": 5.414
+  }
+ ],
+ "ad15": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.183
+  },
+  {
+   "text": "Documentos",
+   "start": 0.193,
+   "end": 0.613
+  },
+  {
+   "text": "guardas",
+   "start": 0.623,
+   "end": 0.91
+  },
+  {
+   "text": "archivos",
+   "start": 0.92,
+   "end": 1.319
+  },
+  {
+   "text": "en",
+   "start": 1.33,
+   "end": 1.401
+  },
+  {
+   "text": "el",
+   "start": 1.412,
+   "end": 1.504
+  },
+  {
+   "text": "expediente",
+   "start": 1.514,
+   "end": 2.005
+  },
+  {
+   "text": "de",
+   "start": 2.016,
+   "end": 2.118
+  },
+  {
+   "text": "cada",
+   "start": 2.128,
+   "end": 2.394
+  },
+  {
+   "text": "alumno",
+   "start": 2.405,
+   "end": 2.701
+  },
+  {
+   "text": "PDF",
+   "start": 2.947,
+   "end": 3.408
+  },
+  {
+   "text": "imágenes",
+   "start": 3.643,
+   "end": 4.145
+  },
+  {
+   "text": "o",
+   "start": 4.155,
+   "end": 4.206
+  },
+  {
+   "text": "Word",
+   "start": 4.217,
+   "end": 4.473
+  },
+  {
+   "text": "de",
+   "start": 4.483,
+   "end": 4.554
+  },
+  {
+   "text": "hasta",
+   "start": 4.565,
+   "end": 4.739
+  },
+  {
+   "text": "diez",
+   "start": 4.749,
+   "end": 4.984
+  },
+  {
+   "text": "megas",
+   "start": 4.995,
+   "end": 5.333
+  },
+  {
+   "text": "ordenados",
+   "start": 5.548,
+   "end": 6.039
+  },
+  {
+   "text": "por",
+   "start": 6.049,
+   "end": 6.162
+  },
+  {
+   "text": "categoría",
+   "start": 6.172,
+   "end": 6.735
+  },
+  {
+   "text": "También",
+   "start": 7.432,
+   "end": 7.699
+  },
+  {
+   "text": "creas",
+   "start": 7.709,
+   "end": 7.903
+  },
+  {
+   "text": "formularios",
+   "start": 7.914,
+   "end": 8.456
+  },
+  {
+   "text": "para",
+   "start": 8.466,
+   "end": 8.61
+  },
+  {
+   "text": "que",
+   "start": 8.62,
+   "end": 8.702
+  },
+  {
+   "text": "alumnos",
+   "start": 8.712,
+   "end": 9.132
+  },
+  {
+   "text": "y",
+   "start": 9.142,
+   "end": 9.173
+  },
+  {
+   "text": "apoderados",
+   "start": 9.183,
+   "end": 9.695
+  },
+  {
+   "text": "los",
+   "start": 9.705,
+   "end": 9.818
+  },
+  {
+   "text": "respondan",
+   "start": 9.828,
+   "end": 10.33
+  }
+ ],
+ "ad16": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.193
+  },
+  {
+   "text": "Calendario",
+   "start": 0.204,
+   "end": 0.634
+  },
+  {
+   "text": "agregas",
+   "start": 0.644,
+   "end": 0.971
+  },
+  {
+   "text": "eventos",
+   "start": 0.982,
+   "end": 1.299
+  },
+  {
+   "text": "institucionales",
+   "start": 1.309,
+   "end": 2.118
+  },
+  {
+   "text": "feriados",
+   "start": 2.353,
+   "end": 2.835
+  },
+  {
+   "text": "y",
+   "start": 2.845,
+   "end": 2.906
+  },
+  {
+   "text": "reuniones",
+   "start": 2.917,
+   "end": 3.459
+  },
+  {
+   "text": "con",
+   "start": 3.654,
+   "end": 3.787
+  },
+  {
+   "text": "su",
+   "start": 3.797,
+   "end": 3.899
+  },
+  {
+   "text": "fecha",
+   "start": 3.91,
+   "end": 4.247
+  },
+  {
+   "text": "y",
+   "start": 4.258,
+   "end": 4.35
+  },
+  {
+   "text": "hora",
+   "start": 4.36,
+   "end": 4.585
+  },
+  {
+   "text": "Todos",
+   "start": 5.283,
+   "end": 5.538
+  },
+  {
+   "text": "los",
+   "start": 5.549,
+   "end": 5.692
+  },
+  {
+   "text": "usuarios",
+   "start": 5.702,
+   "end": 6.163
+  },
+  {
+   "text": "los",
+   "start": 6.173,
+   "end": 6.317
+  },
+  {
+   "text": "ven",
+   "start": 6.327,
+   "end": 6.562
+  }
+ ],
+ "ad17": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.214
+  },
+  {
+   "text": "Alertas",
+   "start": 0.224,
+   "end": 0.664
+  },
+  {
+   "text": "el",
+   "start": 0.91,
+   "end": 1.023
+  },
+  {
+   "text": "sistema",
+   "start": 1.033,
+   "end": 1.381
+  },
+  {
+   "text": "te",
+   "start": 1.391,
+   "end": 1.463
+  },
+  {
+   "text": "avisa",
+   "start": 1.473,
+   "end": 1.739
+  },
+  {
+   "text": "qué",
+   "start": 1.749,
+   "end": 1.831
+  },
+  {
+   "text": "alumnos",
+   "start": 1.842,
+   "end": 2.19
+  },
+  {
+   "text": "necesitan",
+   "start": 2.2,
+   "end": 2.681
+  },
+  {
+   "text": "apoyo",
+   "start": 2.691,
+   "end": 3.07
+  },
+  {
+   "text": "Cada",
+   "start": 3.767,
+   "end": 3.972
+  },
+  {
+   "text": "seis",
+   "start": 3.982,
+   "end": 4.228
+  },
+  {
+   "text": "horas",
+   "start": 4.238,
+   "end": 4.423
+  },
+  {
+   "text": "revisa",
+   "start": 4.433,
+   "end": 4.709
+  },
+  {
+   "text": "faltas",
+   "start": 4.72,
+   "end": 5.17
+  },
+  {
+   "text": "tardanzas",
+   "start": 5.344,
+   "end": 5.907
+  },
+  {
+   "text": "notas",
+   "start": 6.143,
+   "end": 6.439
+  },
+  {
+   "text": "desaprobadas",
+   "start": 6.45,
+   "end": 7.084
+  },
+  {
+   "text": "e",
+   "start": 7.095,
+   "end": 7.115
+  },
+  {
+   "text": "incidencias",
+   "start": 7.125,
+   "end": 7.832
+  },
+  {
+   "text": "Pulsa",
+   "start": 8.548,
+   "end": 8.794
+  },
+  {
+   "text": "Revisar",
+   "start": 8.804,
+   "end": 9.142
+  },
+  {
+   "text": "ahora",
+   "start": 9.152,
+   "end": 9.408
+  },
+  {
+   "text": "para",
+   "start": 9.418,
+   "end": 9.531
+  },
+  {
+   "text": "actualizarlas",
+   "start": 9.541,
+   "end": 10.145
+  },
+  {
+   "text": "al",
+   "start": 10.156,
+   "end": 10.238
+  },
+  {
+   "text": "momento",
+   "start": 10.248,
+   "end": 10.637
+  },
+  {
+   "text": "y",
+   "start": 10.862,
+   "end": 10.923
+  },
+  {
+   "text": "marca",
+   "start": 10.934,
+   "end": 11.21
+  },
+  {
+   "text": "cada",
+   "start": 11.22,
+   "end": 11.497
+  },
+  {
+   "text": "alerta",
+   "start": 11.507,
+   "end": 11.835
+  },
+  {
+   "text": "como",
+   "start": 11.845,
+   "end": 12.029
+  },
+  {
+   "text": "atendida",
+   "start": 12.039,
+   "end": 12.52
+  },
+  {
+   "text": "o",
+   "start": 12.531,
+   "end": 12.582
+  },
+  {
+   "text": "resuelta",
+   "start": 12.592,
+   "end": 13.063
+  }
+ ],
+ "ad18": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.193
+  },
+  {
+   "text": "Incidencias",
+   "start": 0.204,
+   "end": 0.685
+  },
+  {
+   "text": "registras",
+   "start": 0.695,
+   "end": 1.084
+  },
+  {
+   "text": "los",
+   "start": 1.094,
+   "end": 1.217
+  },
+  {
+   "text": "problemas",
+   "start": 1.227,
+   "end": 1.586
+  },
+  {
+   "text": "de",
+   "start": 1.596,
+   "end": 1.647
+  },
+  {
+   "text": "conducta",
+   "start": 1.657,
+   "end": 2.077
+  },
+  {
+   "text": "como",
+   "start": 2.333,
+   "end": 2.507
+  },
+  {
+   "text": "un",
+   "start": 2.517,
+   "end": 2.661
+  },
+  {
+   "text": "alumno",
+   "start": 2.671,
+   "end": 2.988
+  },
+  {
+   "text": "derivado",
+   "start": 2.998,
+   "end": 3.357
+  },
+  {
+   "text": "a",
+   "start": 3.367,
+   "end": 3.377
+  },
+  {
+   "text": "dirección",
+   "start": 3.387,
+   "end": 3.817
+  },
+  {
+   "text": "el",
+   "start": 4.063,
+   "end": 4.196
+  },
+  {
+   "text": "tipo",
+   "start": 4.206,
+   "end": 4.483
+  },
+  {
+   "text": "la",
+   "start": 4.688,
+   "end": 4.749
+  },
+  {
+   "text": "gravedad",
+   "start": 4.759,
+   "end": 5.159
+  },
+  {
+   "text": "la",
+   "start": 5.404,
+   "end": 5.496
+  },
+  {
+   "text": "fecha",
+   "start": 5.507,
+   "end": 5.865
+  },
+  {
+   "text": "qué",
+   "start": 6.111,
+   "end": 6.203
+  },
+  {
+   "text": "pasó",
+   "start": 6.213,
+   "end": 6.52
+  },
+  {
+   "text": "y",
+   "start": 6.53,
+   "end": 6.592
+  },
+  {
+   "text": "la",
+   "start": 6.602,
+   "end": 6.704
+  },
+  {
+   "text": "medida",
+   "start": 6.715,
+   "end": 7.052
+  },
+  {
+   "text": "tomada",
+   "start": 7.063,
+   "end": 7.462
+  },
+  {
+   "text": "Luego",
+   "start": 8.17,
+   "end": 8.425
+  },
+  {
+   "text": "la",
+   "start": 8.436,
+   "end": 8.538
+  },
+  {
+   "text": "pones",
+   "start": 8.548,
+   "end": 8.804
+  },
+  {
+   "text": "En",
+   "start": 8.815,
+   "end": 8.896
+  },
+  {
+   "text": "seguimiento",
+   "start": 8.907,
+   "end": 9.459
+  },
+  {
+   "text": "o",
+   "start": 9.644,
+   "end": 9.705
+  },
+  {
+   "text": "la",
+   "start": 9.715,
+   "end": 9.818
+  },
+  {
+   "text": "cierras",
+   "start": 9.828,
+   "end": 10.176
+  },
+  {
+   "text": "escribiendo",
+   "start": 10.186,
+   "end": 10.667
+  },
+  {
+   "text": "cómo",
+   "start": 10.678,
+   "end": 10.852
+  },
+  {
+   "text": "se",
+   "start": 10.862,
+   "end": 10.975
+  },
+  {
+   "text": "resolvió",
+   "start": 10.985,
+   "end": 11.415
+  }
+ ],
+ "ad19": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.193
+  },
+  {
+   "text": "Reportes",
+   "start": 0.204,
+   "end": 0.541
+  },
+  {
+   "text": "consultas",
+   "start": 0.552,
+   "end": 0.982
+  },
+  {
+   "text": "el",
+   "start": 0.992,
+   "end": 1.084
+  },
+  {
+   "text": "rendimiento",
+   "start": 1.094,
+   "end": 1.596
+  },
+  {
+   "text": "y",
+   "start": 1.606,
+   "end": 1.657
+  },
+  {
+   "text": "la",
+   "start": 1.668,
+   "end": 1.749
+  },
+  {
+   "text": "asistencia",
+   "start": 1.76,
+   "end": 2.261
+  },
+  {
+   "text": "por",
+   "start": 2.272,
+   "end": 2.415
+  },
+  {
+   "text": "grado",
+   "start": 2.425,
+   "end": 2.681
+  },
+  {
+   "text": "y",
+   "start": 2.691,
+   "end": 2.742
+  },
+  {
+   "text": "por",
+   "start": 2.753,
+   "end": 2.916
+  },
+  {
+   "text": "curso",
+   "start": 2.927,
+   "end": 3.275
+  },
+  {
+   "text": "para",
+   "start": 3.459,
+   "end": 3.613
+  },
+  {
+   "text": "tomar",
+   "start": 3.623,
+   "end": 3.91
+  },
+  {
+   "text": "decisiones",
+   "start": 3.92,
+   "end": 4.606
+  }
+ ],
+ "ad20": [
+  {
+   "text": "Y",
+   "start": 0.091,
+   "end": 0.163
+  },
+  {
+   "text": "desde",
+   "start": 0.173,
+   "end": 0.367
+  },
+  {
+   "text": "Notificaciones",
+   "start": 0.378,
+   "end": 1.033
+  },
+  {
+   "text": "envías",
+   "start": 1.043,
+   "end": 1.401
+  },
+  {
+   "text": "avisos",
+   "start": 1.412,
+   "end": 1.76
+  },
+  {
+   "text": "a",
+   "start": 1.77,
+   "end": 1.821
+  },
+  {
+   "text": "todos",
+   "start": 1.831,
+   "end": 2.22
+  },
+  {
+   "text": "eliges",
+   "start": 2.466,
+   "end": 2.835
+  },
+  {
+   "text": "los",
+   "start": 2.845,
+   "end": 2.998
+  },
+  {
+   "text": "roles",
+   "start": 3.009,
+   "end": 3.254
+  },
+  {
+   "text": "destinatarios",
+   "start": 3.265,
+   "end": 3.981
+  },
+  {
+   "text": "la",
+   "start": 4.176,
+   "end": 4.247
+  },
+  {
+   "text": "prioridad",
+   "start": 4.258,
+   "end": 4.677
+  },
+  {
+   "text": "el",
+   "start": 4.903,
+   "end": 5.077
+  },
+  {
+   "text": "título",
+   "start": 5.087,
+   "end": 5.455
+  },
+  {
+   "text": "y",
+   "start": 5.466,
+   "end": 5.558
+  },
+  {
+   "text": "el",
+   "start": 5.568,
+   "end": 5.66
+  },
+  {
+   "text": "mensaje",
+   "start": 5.67,
+   "end": 6.141
+  }
+ ],
+ "pr0": [
+  {
+   "text": "Si",
+   "start": 0.091,
+   "end": 0.296
+  },
+  {
+   "text": "eres",
+   "start": 0.306,
+   "end": 0.49
+  },
+  {
+   "text": "profesor",
+   "start": 0.5,
+   "end": 0.91
+  },
+  {
+   "text": "ves",
+   "start": 1.176,
+   "end": 1.36
+  },
+  {
+   "text": "solo",
+   "start": 1.371,
+   "end": 1.575
+  },
+  {
+   "text": "tus",
+   "start": 1.586,
+   "end": 1.76
+  },
+  {
+   "text": "cursos",
+   "start": 1.77,
+   "end": 2.138
+  },
+  {
+   "text": "y",
+   "start": 2.149,
+   "end": 2.21
+  },
+  {
+   "text": "tus",
+   "start": 2.22,
+   "end": 2.384
+  },
+  {
+   "text": "alumnos",
+   "start": 2.394,
+   "end": 2.886
+  },
+  {
+   "text": "Este",
+   "start": 3.593,
+   "end": 3.901
+  },
+  {
+   "text": "es",
+   "start": 3.911,
+   "end": 4.044
+  },
+  {
+   "text": "tu",
+   "start": 4.054,
+   "end": 4.146
+  },
+  {
+   "text": "día",
+   "start": 4.156,
+   "end": 4.402
+  },
+  {
+   "text": "a",
+   "start": 4.412,
+   "end": 4.433
+  },
+  {
+   "text": "día",
+   "start": 4.443,
+   "end": 4.719
+  },
+  {
+   "text": "en",
+   "start": 4.73,
+   "end": 4.801
+  },
+  {
+   "text": "el",
+   "start": 4.812,
+   "end": 4.904
+  },
+  {
+   "text": "sistema",
+   "start": 4.914,
+   "end": 5.334
+  }
+ ],
+ "pr1": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.204
+  },
+  {
+   "text": "tu",
+   "start": 0.214,
+   "end": 0.285
+  },
+  {
+   "text": "panel",
+   "start": 0.296,
+   "end": 0.572
+  },
+  {
+   "text": "ves",
+   "start": 0.582,
+   "end": 0.746
+  },
+  {
+   "text": "tus",
+   "start": 0.756,
+   "end": 0.9
+  },
+  {
+   "text": "cursos",
+   "start": 0.91,
+   "end": 1.248
+  },
+  {
+   "text": "y",
+   "start": 1.258,
+   "end": 1.289
+  },
+  {
+   "text": "grupos",
+   "start": 1.299,
+   "end": 1.729
+  },
+  {
+   "text": "tus",
+   "start": 1.883,
+   "end": 2.046
+  },
+  {
+   "text": "horarios",
+   "start": 2.057,
+   "end": 2.517
+  },
+  {
+   "text": "las",
+   "start": 2.773,
+   "end": 2.906
+  },
+  {
+   "text": "próximas",
+   "start": 2.917,
+   "end": 3.285
+  },
+  {
+   "text": "evaluaciones",
+   "start": 3.295,
+   "end": 3.93
+  },
+  {
+   "text": "y",
+   "start": 3.94,
+   "end": 4.002
+  },
+  {
+   "text": "tus",
+   "start": 4.012,
+   "end": 4.176
+  },
+  {
+   "text": "avisos",
+   "start": 4.186,
+   "end": 4.514
+  },
+  {
+   "text": "personales",
+   "start": 4.524,
+   "end": 5.189
+  }
+ ],
+ "pr2": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.193
+  },
+  {
+   "text": "Mis",
+   "start": 0.204,
+   "end": 0.337
+  },
+  {
+   "text": "cursos",
+   "start": 0.347,
+   "end": 0.664
+  },
+  {
+   "text": "entras",
+   "start": 0.674,
+   "end": 0.92
+  },
+  {
+   "text": "a",
+   "start": 0.93,
+   "end": 0.961
+  },
+  {
+   "text": "cada",
+   "start": 0.971,
+   "end": 1.197
+  },
+  {
+   "text": "curso",
+   "start": 1.207,
+   "end": 1.524
+  },
+  {
+   "text": "ves",
+   "start": 1.78,
+   "end": 1.954
+  },
+  {
+   "text": "la",
+   "start": 1.964,
+   "end": 2.067
+  },
+  {
+   "text": "lista",
+   "start": 2.077,
+   "end": 2.323
+  },
+  {
+   "text": "de",
+   "start": 2.333,
+   "end": 2.405
+  },
+  {
+   "text": "alumnos",
+   "start": 2.415,
+   "end": 2.814
+  },
+  {
+   "text": "y",
+   "start": 2.824,
+   "end": 2.855
+  },
+  {
+   "text": "accesos",
+   "start": 2.865,
+   "end": 3.244
+  },
+  {
+   "text": "rápidos",
+   "start": 3.254,
+   "end": 3.633
+  },
+  {
+   "text": "a",
+   "start": 3.643,
+   "end": 3.684
+  },
+  {
+   "text": "sus",
+   "start": 3.695,
+   "end": 3.858
+  },
+  {
+   "text": "notas",
+   "start": 3.869,
+   "end": 4.176
+  },
+  {
+   "text": "y",
+   "start": 4.186,
+   "end": 4.217
+  },
+  {
+   "text": "asistencia",
+   "start": 4.227,
+   "end": 4.769
+  }
+ ],
+ "pr3": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.183
+  },
+  {
+   "text": "Mis",
+   "start": 0.193,
+   "end": 0.337
+  },
+  {
+   "text": "alumnos",
+   "start": 0.347,
+   "end": 0.685
+  },
+  {
+   "text": "buscas",
+   "start": 0.695,
+   "end": 0.971
+  },
+  {
+   "text": "a",
+   "start": 0.982,
+   "end": 1.012
+  },
+  {
+   "text": "cualquiera",
+   "start": 1.023,
+   "end": 1.371
+  },
+  {
+   "text": "de",
+   "start": 1.381,
+   "end": 1.483
+  },
+  {
+   "text": "tus",
+   "start": 1.494,
+   "end": 1.637
+  },
+  {
+   "text": "estudiantes",
+   "start": 1.647,
+   "end": 2.241
+  },
+  {
+   "text": "y",
+   "start": 2.251,
+   "end": 2.343
+  },
+  {
+   "text": "abres",
+   "start": 2.353,
+   "end": 2.558
+  },
+  {
+   "text": "su",
+   "start": 2.568,
+   "end": 2.65
+  },
+  {
+   "text": "ficha",
+   "start": 2.661,
+   "end": 2.998
+  }
+ ],
+ "pr4": [
+  {
+   "text": "Para",
+   "start": 0.091,
+   "end": 0.234
+  },
+  {
+   "text": "poner",
+   "start": 0.244,
+   "end": 0.521
+  },
+  {
+   "text": "notas",
+   "start": 0.531,
+   "end": 0.9
+  },
+  {
+   "text": "entra",
+   "start": 1.115,
+   "end": 1.319
+  },
+  {
+   "text": "a",
+   "start": 1.33,
+   "end": 1.36
+  },
+  {
+   "text": "Calificaciones",
+   "start": 1.371,
+   "end": 2.179
+  },
+  {
+   "text": "y",
+   "start": 2.19,
+   "end": 2.261
+  },
+  {
+   "text": "elige",
+   "start": 2.272,
+   "end": 2.579
+  },
+  {
+   "text": "el",
+   "start": 2.589,
+   "end": 2.681
+  },
+  {
+   "text": "curso",
+   "start": 2.691,
+   "end": 3.029
+  },
+  {
+   "text": "Crea",
+   "start": 3.737,
+   "end": 4.003
+  },
+  {
+   "text": "una",
+   "start": 4.013,
+   "end": 4.126
+  },
+  {
+   "text": "evaluación",
+   "start": 4.136,
+   "end": 4.566
+  },
+  {
+   "text": "con",
+   "start": 4.576,
+   "end": 4.709
+  },
+  {
+   "text": "su",
+   "start": 4.72,
+   "end": 4.812
+  },
+  {
+   "text": "nombre",
+   "start": 4.822,
+   "end": 5.078
+  },
+  {
+   "text": "el",
+   "start": 5.303,
+   "end": 5.467
+  },
+  {
+   "text": "tipo",
+   "start": 5.477,
+   "end": 5.764
+  },
+  {
+   "text": "práctica",
+   "start": 6.04,
+   "end": 6.491
+  },
+  {
+   "text": "tarea",
+   "start": 6.654,
+   "end": 7.002
+  },
+  {
+   "text": "parcial",
+   "start": 7.269,
+   "end": 7.668
+  },
+  {
+   "text": "o",
+   "start": 7.678,
+   "end": 7.729
+  },
+  {
+   "text": "final",
+   "start": 7.74,
+   "end": 8.047
+  },
+  {
+   "text": "la",
+   "start": 8.282,
+   "end": 8.385
+  },
+  {
+   "text": "fecha",
+   "start": 8.395,
+   "end": 8.763
+  },
+  {
+   "text": "y",
+   "start": 8.774,
+   "end": 8.835
+  },
+  {
+   "text": "la",
+   "start": 8.845,
+   "end": 8.948
+  },
+  {
+   "text": "nota",
+   "start": 8.958,
+   "end": 9.214
+  },
+  {
+   "text": "máxima",
+   "start": 9.224,
+   "end": 9.674
+  }
+ ],
+ "pr5": [
+  {
+   "text": "Selecciona",
+   "start": 0.091,
+   "end": 0.603
+  },
+  {
+   "text": "la",
+   "start": 0.613,
+   "end": 0.695
+  },
+  {
+   "text": "evaluación",
+   "start": 0.705,
+   "end": 1.238
+  },
+  {
+   "text": "y",
+   "start": 1.248,
+   "end": 1.278
+  },
+  {
+   "text": "escribe",
+   "start": 1.289,
+   "end": 1.627
+  },
+  {
+   "text": "la",
+   "start": 1.637,
+   "end": 1.719
+  },
+  {
+   "text": "nota",
+   "start": 1.729,
+   "end": 1.985
+  },
+  {
+   "text": "de",
+   "start": 1.995,
+   "end": 2.098
+  },
+  {
+   "text": "cada",
+   "start": 2.108,
+   "end": 2.405
+  },
+  {
+   "text": "alumno",
+   "start": 2.415,
+   "end": 2.742
+  },
+  {
+   "text": "de",
+   "start": 2.968,
+   "end": 3.06
+  },
+  {
+   "text": "cero",
+   "start": 3.07,
+   "end": 3.357
+  },
+  {
+   "text": "a",
+   "start": 3.367,
+   "end": 3.398
+  },
+  {
+   "text": "veinte",
+   "start": 3.408,
+   "end": 3.766
+  },
+  {
+   "text": "Pulsa",
+   "start": 4.464,
+   "end": 4.771
+  },
+  {
+   "text": "Guardar",
+   "start": 4.781,
+   "end": 5.19
+  },
+  {
+   "text": "Al",
+   "start": 5.907,
+   "end": 6.03
+  },
+  {
+   "text": "lado",
+   "start": 6.04,
+   "end": 6.235
+  },
+  {
+   "text": "ves",
+   "start": 6.245,
+   "end": 6.429
+  },
+  {
+   "text": "el",
+   "start": 6.439,
+   "end": 6.521
+  },
+  {
+   "text": "promedio",
+   "start": 6.532,
+   "end": 6.88
+  },
+  {
+   "text": "de",
+   "start": 6.89,
+   "end": 6.982
+  },
+  {
+   "text": "cada",
+   "start": 6.992,
+   "end": 7.258
+  },
+  {
+   "text": "uno",
+   "start": 7.269,
+   "end": 7.535
+  },
+  {
+   "text": "en",
+   "start": 7.74,
+   "end": 7.852
+  },
+  {
+   "text": "la",
+   "start": 7.862,
+   "end": 7.934
+  },
+  {
+   "text": "misma",
+   "start": 7.944,
+   "end": 8.221
+  },
+  {
+   "text": "escala",
+   "start": 8.231,
+   "end": 8.61
+  }
+ ],
+ "pr6": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.193
+  },
+  {
+   "text": "Asistencia",
+   "start": 0.204,
+   "end": 0.756
+  },
+  {
+   "text": "elige",
+   "start": 0.767,
+   "end": 1.053
+  },
+  {
+   "text": "el",
+   "start": 1.063,
+   "end": 1.156
+  },
+  {
+   "text": "curso",
+   "start": 1.166,
+   "end": 1.473
+  },
+  {
+   "text": "y",
+   "start": 1.483,
+   "end": 1.524
+  },
+  {
+   "text": "la",
+   "start": 1.534,
+   "end": 1.637
+  },
+  {
+   "text": "fecha",
+   "start": 1.647,
+   "end": 2.016
+  },
+  {
+   "text": "Pulsa",
+   "start": 2.723,
+   "end": 2.969
+  },
+  {
+   "text": "Todos",
+   "start": 2.979,
+   "end": 3.245
+  },
+  {
+   "text": "presentes",
+   "start": 3.256,
+   "end": 3.675
+  },
+  {
+   "text": "y",
+   "start": 3.686,
+   "end": 3.737
+  },
+  {
+   "text": "cambia",
+   "start": 3.747,
+   "end": 4.044
+  },
+  {
+   "text": "solo",
+   "start": 4.054,
+   "end": 4.289
+  },
+  {
+   "text": "a",
+   "start": 4.3,
+   "end": 4.33
+  },
+  {
+   "text": "quien",
+   "start": 4.341,
+   "end": 4.484
+  },
+  {
+   "text": "faltó",
+   "start": 4.494,
+   "end": 4.822
+  },
+  {
+   "text": "ausente",
+   "start": 5.027,
+   "end": 5.518
+  },
+  {
+   "text": "tardanza",
+   "start": 5.753,
+   "end": 6.183
+  },
+  {
+   "text": "con",
+   "start": 6.194,
+   "end": 6.306
+  },
+  {
+   "text": "los",
+   "start": 6.317,
+   "end": 6.439
+  },
+  {
+   "text": "minutos",
+   "start": 6.45,
+   "end": 6.921
+  },
+  {
+   "text": "o",
+   "start": 7.064,
+   "end": 7.115
+  },
+  {
+   "text": "justificado",
+   "start": 7.125,
+   "end": 7.791
+  },
+  {
+   "text": "Luego",
+   "start": 8.497,
+   "end": 8.835
+  },
+  {
+   "text": "guarda",
+   "start": 8.845,
+   "end": 9.255
+  }
+ ],
+ "pr7": [
+  {
+   "text": "Con",
+   "start": 0.091,
+   "end": 0.204
+  },
+  {
+   "text": "las",
+   "start": 0.214,
+   "end": 0.337
+  },
+  {
+   "text": "fechas",
+   "start": 0.347,
+   "end": 0.644
+  },
+  {
+   "text": "Desde",
+   "start": 0.654,
+   "end": 0.889
+  },
+  {
+   "text": "y",
+   "start": 0.9,
+   "end": 0.982
+  },
+  {
+   "text": "Hasta",
+   "start": 0.992,
+   "end": 1.186
+  },
+  {
+   "text": "revisas",
+   "start": 1.197,
+   "end": 1.565
+  },
+  {
+   "text": "el",
+   "start": 1.575,
+   "end": 1.647
+  },
+  {
+   "text": "historial",
+   "start": 1.657,
+   "end": 2.046
+  },
+  {
+   "text": "de",
+   "start": 2.057,
+   "end": 2.097
+  },
+  {
+   "text": "asistencia",
+   "start": 2.108,
+   "end": 2.609
+  },
+  {
+   "text": "de",
+   "start": 2.62,
+   "end": 2.722
+  },
+  {
+   "text": "tu",
+   "start": 2.732,
+   "end": 2.824
+  },
+  {
+   "text": "curso",
+   "start": 2.835,
+   "end": 3.172
+  }
+ ],
+ "pr8": [
+  {
+   "text": "Si",
+   "start": 0.091,
+   "end": 0.245
+  },
+  {
+   "text": "cambias",
+   "start": 0.255,
+   "end": 0.582
+  },
+  {
+   "text": "a",
+   "start": 0.593,
+   "end": 0.623
+  },
+  {
+   "text": "un",
+   "start": 0.634,
+   "end": 0.767
+  },
+  {
+   "text": "año",
+   "start": 0.777,
+   "end": 0.91
+  },
+  {
+   "text": "Histórico",
+   "start": 0.92,
+   "end": 1.381
+  },
+  {
+   "text": "todo",
+   "start": 1.627,
+   "end": 1.852
+  },
+  {
+   "text": "es",
+   "start": 1.862,
+   "end": 1.995
+  },
+  {
+   "text": "solo",
+   "start": 2.005,
+   "end": 2.231
+  },
+  {
+   "text": "de",
+   "start": 2.241,
+   "end": 2.323
+  },
+  {
+   "text": "consulta",
+   "start": 2.333,
+   "end": 2.753
+  },
+  {
+   "text": "no",
+   "start": 3.029,
+   "end": 3.172
+  },
+  {
+   "text": "se",
+   "start": 3.183,
+   "end": 3.305
+  },
+  {
+   "text": "puede",
+   "start": 3.316,
+   "end": 3.551
+  },
+  {
+   "text": "editar",
+   "start": 3.561,
+   "end": 3.961
+  }
+ ],
+ "pr9": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.193
+  },
+  {
+   "text": "Mis",
+   "start": 0.204,
+   "end": 0.347
+  },
+  {
+   "text": "horarios",
+   "start": 0.357,
+   "end": 0.726
+  },
+  {
+   "text": "ves",
+   "start": 0.736,
+   "end": 0.9
+  },
+  {
+   "text": "tu",
+   "start": 0.91,
+   "end": 0.982
+  },
+  {
+   "text": "semana",
+   "start": 0.992,
+   "end": 1.299
+  },
+  {
+   "text": "de",
+   "start": 1.309,
+   "end": 1.401
+  },
+  {
+   "text": "clases",
+   "start": 1.412,
+   "end": 1.811
+  },
+  {
+   "text": "y",
+   "start": 1.995,
+   "end": 2.057
+  },
+  {
+   "text": "en",
+   "start": 2.067,
+   "end": 2.149
+  },
+  {
+   "text": "Calendario",
+   "start": 2.159,
+   "end": 2.681
+  },
+  {
+   "text": "los",
+   "start": 2.947,
+   "end": 3.06
+  },
+  {
+   "text": "eventos",
+   "start": 3.07,
+   "end": 3.408
+  },
+  {
+   "text": "del",
+   "start": 3.418,
+   "end": 3.52
+  },
+  {
+   "text": "colegio",
+   "start": 3.531,
+   "end": 3.95
+  }
+ ],
+ "pr10": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.214
+  },
+  {
+   "text": "Alertas",
+   "start": 0.224,
+   "end": 0.623
+  },
+  {
+   "text": "ves",
+   "start": 0.634,
+   "end": 0.797
+  },
+  {
+   "text": "las",
+   "start": 0.808,
+   "end": 0.93
+  },
+  {
+   "text": "de",
+   "start": 0.941,
+   "end": 1.023
+  },
+  {
+   "text": "tus",
+   "start": 1.033,
+   "end": 1.186
+  },
+  {
+   "text": "alumnos",
+   "start": 1.197,
+   "end": 1.616
+  },
+  {
+   "text": "con",
+   "start": 1.831,
+   "end": 1.944
+  },
+  {
+   "text": "el",
+   "start": 1.954,
+   "end": 2.046
+  },
+  {
+   "text": "motivo",
+   "start": 2.057,
+   "end": 2.425
+  },
+  {
+   "text": "faltas",
+   "start": 2.722,
+   "end": 3.162
+  },
+  {
+   "text": "tardanzas",
+   "start": 3.306,
+   "end": 3.879
+  },
+  {
+   "text": "notas",
+   "start": 4.043,
+   "end": 4.401
+  },
+  {
+   "text": "o",
+   "start": 4.411,
+   "end": 4.462
+  },
+  {
+   "text": "conducta",
+   "start": 4.473,
+   "end": 4.913
+  },
+  {
+   "text": "Márcala",
+   "start": 5.62,
+   "end": 6.009
+  },
+  {
+   "text": "como",
+   "start": 6.02,
+   "end": 6.204
+  },
+  {
+   "text": "atendida",
+   "start": 6.214,
+   "end": 6.654
+  },
+  {
+   "text": "cuando",
+   "start": 6.665,
+   "end": 6.941
+  },
+  {
+   "text": "hagas",
+   "start": 6.951,
+   "end": 7.187
+  },
+  {
+   "text": "el",
+   "start": 7.197,
+   "end": 7.279
+  },
+  {
+   "text": "seguimiento",
+   "start": 7.289,
+   "end": 7.811
+  }
+ ],
+ "pr11": [
+  {
+   "text": "Si",
+   "start": 0.091,
+   "end": 0.234
+  },
+  {
+   "text": "un",
+   "start": 0.244,
+   "end": 0.337
+  },
+  {
+   "text": "alumno",
+   "start": 0.347,
+   "end": 0.654
+  },
+  {
+   "text": "tiene",
+   "start": 0.664,
+   "end": 0.849
+  },
+  {
+   "text": "un",
+   "start": 0.859,
+   "end": 0.93
+  },
+  {
+   "text": "problema",
+   "start": 0.941,
+   "end": 1.278
+  },
+  {
+   "text": "de",
+   "start": 1.289,
+   "end": 1.381
+  },
+  {
+   "text": "conducta",
+   "start": 1.391,
+   "end": 1.801
+  },
+  {
+   "text": "entra",
+   "start": 2.036,
+   "end": 2.261
+  },
+  {
+   "text": "a",
+   "start": 2.272,
+   "end": 2.312
+  },
+  {
+   "text": "Incidencias",
+   "start": 2.323,
+   "end": 2.916
+  },
+  {
+   "text": "y",
+   "start": 2.927,
+   "end": 2.978
+  },
+  {
+   "text": "pulsa",
+   "start": 2.988,
+   "end": 3.295
+  },
+  {
+   "text": "Registrar",
+   "start": 3.306,
+   "end": 3.787
+  },
+  {
+   "text": "incidencia",
+   "start": 3.797,
+   "end": 4.35
+  },
+  {
+   "text": "Busca",
+   "start": 5.057,
+   "end": 5.385
+  },
+  {
+   "text": "al",
+   "start": 5.395,
+   "end": 5.467
+  },
+  {
+   "text": "alumno",
+   "start": 5.477,
+   "end": 5.794
+  },
+  {
+   "text": "elige",
+   "start": 6.009,
+   "end": 6.327
+  },
+  {
+   "text": "el",
+   "start": 6.337,
+   "end": 6.429
+  },
+  {
+   "text": "tipo",
+   "start": 6.439,
+   "end": 6.695
+  },
+  {
+   "text": "por",
+   "start": 6.941,
+   "end": 7.064
+  },
+  {
+   "text": "ejemplo",
+   "start": 7.074,
+   "end": 7.402
+  },
+  {
+   "text": "derivado",
+   "start": 7.412,
+   "end": 7.77
+  },
+  {
+   "text": "a",
+   "start": 7.78,
+   "end": 7.791
+  },
+  {
+   "text": "dirección",
+   "start": 7.801,
+   "end": 8.272
+  },
+  {
+   "text": "la",
+   "start": 8.528,
+   "end": 8.599
+  },
+  {
+   "text": "gravedad",
+   "start": 8.61,
+   "end": 9.009
+  },
+  {
+   "text": "y",
+   "start": 9.265,
+   "end": 9.316
+  },
+  {
+   "text": "describe",
+   "start": 9.326,
+   "end": 9.746
+  },
+  {
+   "text": "qué",
+   "start": 9.756,
+   "end": 9.869
+  },
+  {
+   "text": "pasó",
+   "start": 9.879,
+   "end": 10.186
+  },
+  {
+   "text": "Puedes",
+   "start": 10.903,
+   "end": 11.159
+  },
+  {
+   "text": "editarla",
+   "start": 11.169,
+   "end": 11.609
+  },
+  {
+   "text": "mientras",
+   "start": 11.62,
+   "end": 11.978
+  },
+  {
+   "text": "siga",
+   "start": 11.988,
+   "end": 12.244
+  },
+  {
+   "text": "abierta",
+   "start": 12.254,
+   "end": 12.684
+  }
+ ],
+ "pr12": [
+  {
+   "text": "En",
+   "start": 0.091,
+   "end": 0.193
+  },
+  {
+   "text": "Apoderados",
+   "start": 0.204,
+   "end": 0.695
+  },
+  {
+   "text": "encuentras",
+   "start": 0.705,
+   "end": 1.145
+  },
+  {
+   "text": "a",
+   "start": 1.156,
+   "end": 1.186
+  },
+  {
+   "text": "los",
+   "start": 1.197,
+   "end": 1.36
+  },
+  {
+   "text": "padres",
+   "start": 1.371,
+   "end": 1.657
+  },
+  {
+   "text": "de",
+   "start": 1.668,
+   "end": 1.749
+  },
+  {
+   "text": "tus",
+   "start": 1.76,
+   "end": 1.913
+  },
+  {
+   "text": "alumnos",
+   "start": 1.923,
+   "end": 2.312
+  },
+  {
+   "text": "y",
+   "start": 2.497,
+   "end": 2.558
+  },
+  {
+   "text": "en",
+   "start": 2.568,
+   "end": 2.64
+  },
+  {
+   "text": "Mis",
+   "start": 2.65,
+   "end": 2.763
+  },
+  {
+   "text": "notificaciones",
+   "start": 2.773,
+   "end": 3.49
+  },
+  {
+   "text": "lees",
+   "start": 3.5,
+   "end": 3.776
+  },
+  {
+   "text": "los",
+   "start": 3.787,
+   "end": 3.95
+  },
+  {
+   "text": "avisos",
+   "start": 3.961,
+   "end": 4.278
+  },
+  {
+   "text": "de",
+   "start": 4.288,
+   "end": 4.35
+  },
+  {
+   "text": "la",
+   "start": 4.36,
+   "end": 4.411
+  },
+  {
+   "text": "administración",
+   "start": 4.421,
+   "end": 5.107
+  }
+ ],
+ "al0": [
+  {
+   "text": "Si",
+   "start": 0.091,
+   "end": 0.296
+  },
+  {
+   "text": "eres",
+   "start": 0.306,
+   "end": 0.521
+  },
+  {
+   "text": "alumno",
+   "start": 0.531,
+   "end": 0.869
+  },
+  {
+   "text": "consultas",
+   "start": 1.104,
+   "end": 1.647
+  },
+  {
+   "text": "tu",
+   "start": 1.657,
+   "end": 1.76
+  },
+  {
+   "text": "propia",
+   "start": 1.77,
+   "end": 2.036
+  },
+  {
+   "text": "información",
+   "start": 2.046,
+   "end": 2.63
+  }
+ ],
+ "al1": [
+  {
+   "text": "Desde",
+   "start": 0.091,
+   "end": 0.306
+  },
+  {
+   "text": "Mi",
+   "start": 0.316,
+   "end": 0.408
+  },
+  {
+   "text": "panel",
+   "start": 0.419,
+   "end": 0.726
+  },
+  {
+   "text": "entras",
+   "start": 0.736,
+   "end": 0.992
+  },
+  {
+   "text": "a",
+   "start": 1.002,
+   "end": 1.033
+  },
+  {
+   "text": "Mis",
+   "start": 1.043,
+   "end": 1.197
+  },
+  {
+   "text": "cursos",
+   "start": 1.207,
+   "end": 1.637
+  },
+  {
+   "text": "Mis",
+   "start": 1.811,
+   "end": 1.944
+  },
+  {
+   "text": "calificaciones",
+   "start": 1.954,
+   "end": 2.742
+  },
+  {
+   "text": "Mi",
+   "start": 2.947,
+   "end": 3.019
+  },
+  {
+   "text": "asistencia",
+   "start": 3.029,
+   "end": 3.654
+  },
+  {
+   "text": "y",
+   "start": 3.664,
+   "end": 3.725
+  },
+  {
+   "text": "Mis",
+   "start": 3.736,
+   "end": 3.92
+  },
+  {
+   "text": "horarios",
+   "start": 3.93,
+   "end": 4.432
+  }
+ ],
+ "al2": [
+  {
+   "text": "También",
+   "start": 0.091,
+   "end": 0.419
+  },
+  {
+   "text": "tienes",
+   "start": 0.429,
+   "end": 0.664
+  },
+  {
+   "text": "el",
+   "start": 0.674,
+   "end": 0.756
+  },
+  {
+   "text": "Calendario",
+   "start": 0.767,
+   "end": 1.278
+  },
+  {
+   "text": "Mis",
+   "start": 1.463,
+   "end": 1.616
+  },
+  {
+   "text": "pagos",
+   "start": 1.627,
+   "end": 2.026
+  },
+  {
+   "text": "Mis",
+   "start": 2.2,
+   "end": 2.353
+  },
+  {
+   "text": "alertas",
+   "start": 2.364,
+   "end": 2.835
+  },
+  {
+   "text": "y",
+   "start": 2.845,
+   "end": 2.876
+  },
+  {
+   "text": "Mis",
+   "start": 2.886,
+   "end": 3.05
+  },
+  {
+   "text": "notificaciones",
+   "start": 3.06,
+   "end": 3.94
+  }
+ ],
+ "ap0": [
+  {
+   "text": "Si",
+   "start": 0.091,
+   "end": 0.265
+  },
+  {
+   "text": "eres",
+   "start": 0.275,
+   "end": 0.48
+  },
+  {
+   "text": "padre",
+   "start": 0.49,
+   "end": 0.715
+  },
+  {
+   "text": "de",
+   "start": 0.726,
+   "end": 0.808
+  },
+  {
+   "text": "familia",
+   "start": 0.818,
+   "end": 1.217
+  },
+  {
+   "text": "o",
+   "start": 1.227,
+   "end": 1.309
+  },
+  {
+   "text": "apoderado",
+   "start": 1.319,
+   "end": 1.811
+  },
+  {
+   "text": "consultas",
+   "start": 2.057,
+   "end": 2.527
+  },
+  {
+   "text": "la",
+   "start": 2.538,
+   "end": 2.599
+  },
+  {
+   "text": "información",
+   "start": 2.609,
+   "end": 3.121
+  },
+  {
+   "text": "de",
+   "start": 3.131,
+   "end": 3.203
+  },
+  {
+   "text": "tus",
+   "start": 3.213,
+   "end": 3.387
+  },
+  {
+   "text": "hijos",
+   "start": 3.398,
+   "end": 3.797
+  }
+ ],
+ "ap1": [
+  {
+   "text": "Entra",
+   "start": 0.091,
+   "end": 0.285
+  },
+  {
+   "text": "a",
+   "start": 0.296,
+   "end": 0.316
+  },
+  {
+   "text": "Estudiantes",
+   "start": 0.326,
+   "end": 0.849
+  },
+  {
+   "text": "a",
+   "start": 0.859,
+   "end": 0.889
+  },
+  {
+   "text": "mi",
+   "start": 0.9,
+   "end": 1.002
+  },
+  {
+   "text": "cargo",
+   "start": 1.012,
+   "end": 1.319
+  },
+  {
+   "text": "y",
+   "start": 1.33,
+   "end": 1.432
+  },
+  {
+   "text": "elige",
+   "start": 1.442,
+   "end": 1.739
+  },
+  {
+   "text": "al",
+   "start": 1.749,
+   "end": 1.831
+  },
+  {
+   "text": "estudiante",
+   "start": 1.842,
+   "end": 2.384
+  }
+ ],
+ "ap2": [
+  {
+   "text": "Verás",
+   "start": 0.091,
+   "end": 0.347
+  },
+  {
+   "text": "su",
+   "start": 0.357,
+   "end": 0.439
+  },
+  {
+   "text": "Resumen",
+   "start": 0.449,
+   "end": 0.859
+  },
+  {
+   "text": "Cursos",
+   "start": 1.125,
+   "end": 1.524
+  },
+  {
+   "text": "y",
+   "start": 1.534,
+   "end": 1.565
+  },
+  {
+   "text": "horarios",
+   "start": 1.575,
+   "end": 2.026
+  },
+  {
+   "text": "Calificaciones",
+   "start": 2.21,
+   "end": 3.019
+  },
+  {
+   "text": "Asistencia",
+   "start": 3.193,
+   "end": 3.817
+  },
+  {
+   "text": "y",
+   "start": 3.828,
+   "end": 3.889
+  },
+  {
+   "text": "Conducta",
+   "start": 3.899,
+   "end": 4.38
+  }
+ ],
+ "ap3": [
+  {
+   "text": "Desde",
+   "start": 0.091,
+   "end": 0.326
+  },
+  {
+   "text": "Mi",
+   "start": 0.337,
+   "end": 0.429
+  },
+  {
+   "text": "perfil",
+   "start": 0.439,
+   "end": 0.767
+  },
+  {
+   "text": "en",
+   "start": 0.951,
+   "end": 1.023
+  },
+  {
+   "text": "Seguridad",
+   "start": 1.033,
+   "end": 1.586
+  },
+  {
+   "text": "puedes",
+   "start": 1.821,
+   "end": 2.097
+  },
+  {
+   "text": "cambiar",
+   "start": 2.108,
+   "end": 2.456
+  },
+  {
+   "text": "tu",
+   "start": 2.466,
+   "end": 2.548
+  },
+  {
+   "text": "contraseña",
+   "start": 2.558,
+   "end": 3.152
+  }
+ ],
+ "c1": [
+  {
+   "text": "No",
+   "start": 0.091,
+   "end": 0.245
+  },
+  {
+   "text": "compartas",
+   "start": 0.255,
+   "end": 0.756
+  },
+  {
+   "text": "tu",
+   "start": 0.767,
+   "end": 0.849
+  },
+  {
+   "text": "contraseña",
+   "start": 0.859,
+   "end": 1.453
+  },
+  {
+   "text": "Si",
+   "start": 2.15,
+   "end": 2.314
+  },
+  {
+   "text": "usas",
+   "start": 2.324,
+   "end": 2.559
+  },
+  {
+   "text": "una",
+   "start": 2.57,
+   "end": 2.692
+  },
+  {
+   "text": "computadora",
+   "start": 2.703,
+   "end": 3.194
+  },
+  {
+   "text": "compartida",
+   "start": 3.204,
+   "end": 3.747
+  },
+  {
+   "text": "pulsa",
+   "start": 3.972,
+   "end": 4.238
+  },
+  {
+   "text": "Cerrar",
+   "start": 4.249,
+   "end": 4.535
+  },
+  {
+   "text": "sesión",
+   "start": 4.545,
+   "end": 4.873
+  },
+  {
+   "text": "al",
+   "start": 4.883,
+   "end": 4.986
+  },
+  {
+   "text": "terminar",
+   "start": 4.996,
+   "end": 5.446
+  }
+ ],
+ "c2": [
+  {
+   "text": "Si",
+   "start": 0.091,
+   "end": 0.255
+  },
+  {
+   "text": "tienes",
+   "start": 0.265,
+   "end": 0.511
+  },
+  {
+   "text": "dudas",
+   "start": 0.521,
+   "end": 0.828
+  },
+  {
+   "text": "o",
+   "start": 0.838,
+   "end": 0.879
+  },
+  {
+   "text": "ves",
+   "start": 0.889,
+   "end": 1.063
+  },
+  {
+   "text": "un",
+   "start": 1.074,
+   "end": 1.186
+  },
+  {
+   "text": "dato",
+   "start": 1.197,
+   "end": 1.371
+  },
+  {
+   "text": "incorrecto",
+   "start": 1.381,
+   "end": 1.852
+  },
+  {
+   "text": "comunícate",
+   "start": 2.098,
+   "end": 2.62
+  },
+  {
+   "text": "con",
+   "start": 2.63,
+   "end": 2.742
+  },
+  {
+   "text": "la",
+   "start": 2.753,
+   "end": 2.794
+  },
+  {
+   "text": "administración",
+   "start": 2.804,
+   "end": 3.51
+  }
+ ],
+ "c3": [
+  {
+   "text": "Listo",
+   "start": 0.091,
+   "end": 0.623
+  },
+  {
+   "text": "Ya",
+   "start": 1.321,
+   "end": 1.495
+  },
+  {
+   "text": "puedes",
+   "start": 1.505,
+   "end": 1.812
+  },
+  {
+   "text": "usar",
+   "start": 1.822,
+   "end": 2.058
+  },
+  {
+   "text": "el",
+   "start": 2.068,
+   "end": 2.14
+  },
+  {
+   "text": "sistema",
+   "start": 2.15,
+   "end": 2.6
+  }
+ ]
+}
