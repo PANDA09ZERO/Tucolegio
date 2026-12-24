@@ -340,6 +340,44 @@
   }
 }
 
+/* Botones para elegir una sola opción: filtros de estado, forma de pago, motivo. */
+.opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.filtros > .opciones {
+  max-width: none;
+}
+.opciones > button {
+  min-height: 2.75rem;
+  border: 1.5px solid var(--color-gray-400);
+  border-radius: 9px;
+  padding: 0 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.opciones > button:hover:not([aria-pressed='true']) {
+  background: var(--app-suave);
+}
+.opciones > button[aria-pressed='true'] {
+  border-color: #9c1c3b;
+  background: #9c1c3b;
+  color: #fff;
+}
+.dark .opciones > button {
+  border-color: var(--color-gray-600);
+}
+@media (max-width: 639px) {
+  .filtros > .opciones {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+    scrollbar-width: none;
+  }
+}
+
 /* Lista de registros con sus acciones a la derecha. */
 .filas {
   border-bottom: 1px solid var(--app-line);

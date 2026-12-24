@@ -10,7 +10,8 @@ import {
   pagosMatriculaApi,
   sueldosApi,
   profesoresApi,
-  alumnosApi
+  alumnosApi,
+  recibosApi
 } from '../../api/endpoints';
 import Modal from '../../components/ui/Modal';
 import Badge from '../../components/ui/Badge';
@@ -18,6 +19,7 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import DataTable from '../../components/ui/DataTable';
 import SearchInput from '../../components/ui/SearchInput';
 import toast from 'react-hot-toast';
+import ReciboModal from '../../components/recibos/ReciboModal';
 import { usePeriodo } from '../../context/PeriodoContext';
 
 type Tab = 'matriculas' | 'mensualidades' | 'sueldos';
@@ -45,6 +47,88 @@ const meses = [
 ];
 const apis = { matriculas: pagosMatriculaApi, mensualidades: mensualidadesApi, sueldos: sueldosApi };
 const labels = { matriculas: 'Matrícula', mensualidades: 'Mensualidad', sueldos: 'Pago de profesor' };
+const tipos = { matriculas: 'matricula', mensualidades: 'mensualidad', sueldos: 'sueldo' } as const;
+const filtrosEstado: Record<string, string> = {
+  '': 'Todos',
+  pendiente: 'Pendientes',
+  vencido: 'Vencidos',
+  pagado: 'Pagados',
+  descuento: 'Con descuento',
+  rechazado: 'Rechazados',
+  anulado: 'Anulados'
+};
+const motivos = ['Monto equivocado', 'Alumno equivocado', 'Pago repetido', 'Otro'];
+const datosPago = { forma_pago: 'Efectivo', operacion: '', pagador: '' };
+type DatosPago = typeof datosPago;
+
+function Opciones({
+  nombre,
+  opciones,
+  valor,
+  onChange
+}: {
+  nombre: string;
+  opciones: string[];
+  valor: string;
+  onChange: (valor: string) => void;
+}) {
+  return (
+    <div role="group" aria-label={nombre} className="opciones">
+      {opciones.map((o) => (
+        <button key={o} type="button" aria-pressed={valor === o} onClick={() => onChange(o)}>
+          {nombre === 'Estado' ? filtrosEstado[o] : o}
+        </button>
+      ))}
+    </div>
+  );
+}
+/** Lo que sale en el recibo además del monto y la fecha. */
+function CamposRecibo({
+  datos,
+  onChange,
+  conPagador
+}: {
+  datos: DatosPago;
+  onChange: (datos: DatosPago) => void;
+  conPagador: boolean;
+}) {
+  return (
+    <>
+      <div className="space-y-1">
+        <p className="font-semibold">Forma de pago</p>
+        <Opciones
+          nombre="Forma de pago"
+          opciones={['Efectivo', 'Yape', 'Transferencia']}
+          valor={datos.forma_pago}
+          onChange={(forma_pago) => onChange({ ...datos, forma_pago })}
+        />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {conPagador && (
+          <label className="block font-semibold">
+            Quién paga
+            <input
+              className="input-field mt-1"
+              maxLength={200}
+              placeholder="Su apoderado"
+              value={datos.pagador}
+              onChange={(e) => onChange({ ...datos, pagador: e.target.value })}
+            />
+          </label>
+        )}
+        <label className="block font-semibold">
+          N.º de operación (opcional)
+          <input
+            className="input-field mt-1"
+            maxLength={40}
+            value={datos.operacion}
+            onChange={(e) => onChange({ ...datos, operacion: e.target.value })}
+          />
+        </label>
+      </div>
+    </>
+  );
+}
 const dinero = (v: unknown) => `S/ ${Number(v || 0).toFixed(2)}`;
 const hoy = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Lima' }).format(new Date());
 function mensaje(error: unknown) {
@@ -106,7 +190,12 @@ export default function PagosPage() {
   });
   const [deleteId, setDeleteId] = useState<number | null>(null),
     [payment, setPayment] = useState<Pago | null>(null),
-    [paymentDate, setPaymentDate] = useState(hoy());
+    [paymentDate, setPaymentDate] = useState(hoy()),
+    [datos, setDatos] = useState(datosPago);
+  const [recibo, setRecibo] = useState<{ id: number; mensaje: string } | null>(null),
+    [anular, setAnular] = useState<Pago | null>(null),
+    [motivo, setMotivo] = useState('');
+  const verAnulados = estado === 'anulado';
   const [matriculaOptions, setMatriculaOptions] = useState<
     { id: number; periodoId: number; periodo: string; grados: string }[]
   >([]);
@@ -215,8 +304,10 @@ export default function PagosPage() {
     setLoading(true);
     setError('');
     Promise.all([
-      apis[tab].getAll({ ...params, page, limit: 15 }),
-      apis[tab].getResumen(params),
+      verAnulados
+        ? recibosApi.getAnulados({ tipo: tipos[tab], search: params.search, page, limit: 15 })
+        : apis[tab].getAll({ ...params, page, limit: 15 }),
+      verAnulados ? Promise.resolve({ data: { data: [] } }) : apis[tab].getResumen(params),
       tab === 'mensualidades' && (!estado || ['pendiente', 'vencido'].includes(estado))
         ? mensualidadesApi.getAlumnosConDeuda(params)
         : Promise.resolve(null)
@@ -239,7 +330,7 @@ export default function PagosPage() {
     return () => {
       active = false;
     };
-  }, [tab, debouncedSearch, estado, periodo, mes, año, page, reload]);
+  }, [tab, debouncedSearch, estado, verAnulados, periodo, mes, año, page, reload]);
   function cambiarTab(next: Tab) {
     setTab(next);
     setData([]);
@@ -252,11 +343,13 @@ export default function PagosPage() {
     setPage(1);
     setShow(false);
     setPayment(null);
+    setAnular(null);
     setDeleteId(null);
   }
   function abrir(row: Pago | null = null) {
     setEditing(row);
     setFormError('');
+    setDatos({ ...datosPago, pagador: row?.apoderado || '' });
     setForm({
       matricula: '',
       persona: String(row?.profesor_id || row?.alumno_id || ''),
@@ -312,23 +405,48 @@ export default function PagosPage() {
         : {}),
       ...(tab === 'mensualidades' ? { periodo_academico_id: Number(form.periodo) } : {}),
       ...(tab === 'matriculas' ? { matricula_id: Number(form.matricula) } : {}),
-      ...(tab !== 'matriculas' ? { mes: meses[month - 1], año: year } : {})
+      ...(tab !== 'matriculas' ? { mes: meses[month - 1], año: year } : {}),
+      ...(conRecibo ? datos : {})
     };
     setSaving(true);
     try {
-      if (editing) await apis[tab].update(editing.id, body);
-      else await apis[tab].create(body);
-      toast.success(
-        editing
-          ? 'Pago actualizado'
-          : tab === 'sueldos'
-            ? 'Pago de profesor registrado como pagado'
-            : 'Concepto de pago registrado'
-      );
+      const { data: res }: { data: any } = editing
+        ? await apis[tab].update(editing.id, body)
+        : await apis[tab].create(body);
       setShow(false);
+      if (res.data?.recibo_id) verReciboNuevo(res.data, editing?.estado === 'pagado');
+      else toast.success(editing ? 'Pago actualizado' : 'Concepto de pago registrado');
       setReload((v) => v + 1);
     } catch (e) {
       setFormError(mensaje(e));
+    } finally {
+      setSaving(false);
+    }
+  }
+  function verReciboNuevo(res: any, yaPagado = false) {
+    setRecibo({
+      id: res.recibo_id,
+      mensaje: yaPagado
+        ? 'Recibo emitido.'
+        : `Pago registrado.${res.avisados ? ' La familia ya recibió el aviso.' : ''}`
+    });
+  }
+  async function confirmarAnulacion(e: FormEvent) {
+    e.preventDefault();
+    if (!anular || saving) return;
+    if (!motivo) {
+      setFormError('Elige el motivo para poder anular.');
+      return;
+    }
+    setSaving(true);
+    setFormError('');
+    try {
+      await recibosApi.anular(anular.recibo_id, motivo);
+      toast.success(`Recibo ${anular.recibo_numero} anulado. El pago vuelve a estar pendiente.`);
+      setAnular(null);
+      setReload((v) => v + 1);
+    } catch (error) {
+      setFormError(mensaje(error));
     } finally {
       setSaving(false);
     }
@@ -354,9 +472,13 @@ export default function PagosPage() {
     setSaving(true);
     setFormError('');
     try {
-      await apis[tab].update(payment.id, { estado: 'pagado', fecha_pago: paymentDate });
-      toast.success('Pago confirmado');
+      const { data: res } = await apis[tab].update(payment.id, {
+        estado: 'pagado',
+        fecha_pago: paymentDate,
+        ...datos
+      });
       setPayment(null);
+      verReciboNuevo(res.data, payment.estado === 'pagado');
       setReload((v) => v + 1);
     } catch (e) {
       setFormError(mensaje(e));
@@ -365,14 +487,41 @@ export default function PagosPage() {
     }
   }
   const sum = (key: string) => resumen.reduce((n, r) => n + Number(r[key] || 0), 0);
+  const conRecibo = tab === 'sueldos' ? !editing || editing.estado === 'pagado' : form.estado === 'pagado';
+  const persona = (r: Pago) =>
+    tab === 'sueldos' ? `${r.profesor_nombre} ${r.profesor_apellido}` : `${r.alumno_nombre} ${r.alumno_apellido}`;
+  const concepto = (r: Pago) => (tab === 'matriculas' ? `matrícula ${r.periodo}` : `${r.mes} ${r.año}`);
+  const verRecibo = (id: number, de: string) => (
+    <button
+      type="button"
+      className="btn-secondary min-h-11! px-3!"
+      aria-label={`Ver recibo de ${de}`}
+      onClick={() => setRecibo({ id, mensaje: '' })}
+    >
+      Ver recibo
+    </button>
+  );
+  const pagoYRecibo = (fecha?: string, numero?: string) => (
+    <>
+      {fecha ? fecha.slice(0, 10) : 'Sin pagar'}
+      {numero && <span className="block text-sm text-gray-500 dark:text-gray-400">N.º {numero}</span>}
+    </>
+  );
+  const columnasAnulados = [
+    { key: 'persona', label: tab === 'sueldos' ? 'Profesor' : 'Alumno' },
+    { key: 'concepto', label: 'Concepto' },
+    { key: 'monto', label: 'Monto', summary: true, render: (r: Pago) => dinero(r.monto) },
+    { key: 'estado', label: 'Estado', render: () => <Badge variant="default">Anulado</Badge> },
+    { key: 'fecha_pago', label: 'Pago y recibo', render: (r: Pago) => pagoYRecibo(r.fecha_pago, r.numero) },
+    { key: 'anulado_motivo', label: 'Motivo' },
+    { key: 'actions', label: '', render: (r: Pago) => verRecibo(r.id, `${r.persona}, anulado`) }
+  ];
   const columns = [
     {
       key: 'persona',
       label: tab === 'sueldos' ? 'Profesor' : 'Alumno',
       render: (r: Pago) =>
-        tab === 'sueldos'
-          ? `${r.profesor_nombre} ${r.profesor_apellido}`
-          : `${r.alumno_nombre} ${r.alumno_apellido} (${r.codigo_alumno})`
+        tab === 'sueldos' ? persona(r) : `${persona(r)} (${r.codigo_alumno})`
     },
     ...(tab !== 'sueldos' ? [{ key: 'periodo', label: 'Periodo académico' }] : []),
     ...(tab !== 'matriculas'
@@ -393,7 +542,11 @@ export default function PagosPage() {
         </Badge>
       )
     },
-    { key: 'fecha_pago', label: 'Fecha de pago', render: (r: Pago) => r.fecha_pago?.slice(0, 10) || 'Sin pagar' },
+    {
+      key: 'fecha_pago',
+      label: 'Pago y recibo',
+      render: (r: Pago) => pagoYRecibo(r.fecha_pago, r.recibo_numero)
+    },
     ...(tab === 'sueldos'
       ? [
           {
@@ -418,29 +571,45 @@ export default function PagosPage() {
     {
       key: 'actions',
       label: '',
-      render: (r: Pago) => (
-        <>
-          {r.estado !== 'pagado' && (
+      render: (r: Pago) =>
+        r.recibo_id ? (
+          <>
+            {verRecibo(r.recibo_id, `${persona(r)}, ${concepto(r)}`)}
             <button
               type="button"
-              className="enlace"
+              className="enlace enlace-rojo"
+              aria-label={`Anular recibo de ${persona(r)}, ${concepto(r)}`}
               onClick={() => {
-                setPayment(r);
-                setPaymentDate(hoy());
+                setAnular(r);
+                setMotivo('');
                 setFormError('');
               }}
             >
-              Registrar pago
+              Anular
             </button>
-          )}
-          <button type="button" disabled={loadingLists || !!listError} className="enlace" onClick={() => abrir(r)}>
-            Editar
-          </button>
-          <button type="button" className="enlace enlace-rojo" onClick={() => setDeleteId(r.id)}>
-            Eliminar
-          </button>
-        </>
-      )
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              className="btn-secondary min-h-11! px-3!"
+              onClick={() => {
+                setPayment(r);
+                setPaymentDate(r.fecha_pago?.slice(0, 10) || hoy());
+                setDatos({ ...datosPago, pagador: r.apoderado || '' });
+                setFormError('');
+              }}
+            >
+              {r.estado === 'pagado' ? 'Emitir recibo' : 'Registrar pago'}
+            </button>
+            <button type="button" disabled={loadingLists || !!listError} className="enlace" onClick={() => abrir(r)}>
+              Editar
+            </button>
+            <button type="button" className="enlace enlace-rojo" onClick={() => setDeleteId(r.id)}>
+              Eliminar
+            </button>
+          </>
+        )
     }
   ];
   return (
@@ -499,23 +668,18 @@ export default function PagosPage() {
           <SearchInput
             value={search}
             onChange={setSearch}
-            placeholder={tab === 'sueldos' ? 'Buscar profesor…' : 'Buscar alumno…'}
+            placeholder={`Buscar ${tab === 'sueldos' ? 'profesor' : 'alumno'} o n.º de recibo`}
           />
-          <select
-            aria-label="Estado"
-            className="input-field"
-            value={estado}
+          <Opciones
+            nombre="Estado"
+            opciones={['', ...estados, 'anulado']}
+            valor={estado}
             onChange={(e) => {
-              setEstado(e.target.value);
+              setEstado(e);
               setPage(1);
             }}
-          >
-            <option value="">Todos los estados</option>
-            {estados.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-          {tab !== 'matriculas' && (
+          />
+          {tab !== 'matriculas' && !verAnulados && (
             <>
               <select
                 aria-label="Mes"
@@ -551,23 +715,27 @@ export default function PagosPage() {
         <ErrorCarga detalle={error} onReintentar={() => setReload((v) => v + 1)} />
       ) : (
         <>
-          <section aria-label={`Resumen de ${labels[tab].toLowerCase()} con los filtros elegidos`}>
-            {loading && !resumen.length ? (
-              <EsqueletoLineas lineas={3} texto="Cargando el resumen" />
-            ) : (
-              <div>
-                <StatCard title="Importe registrado" value={dinero(sum('total_mes'))} />
-                <StatCard title={`Pagado (${sum('pagados')})`} value={dinero(sum('total_pagado'))} tono="bien" />
-                <StatCard
-                  title={`Pendiente o vencido (${sum('pendientes')})`}
-                  value={dinero(sum('total_pendiente'))}
-                  tono={sum('pendientes') ? 'alerta' : undefined}
-                />
-              </div>
-            )}
-          </section>
+          {verAnulados ? (
+            <p className="text-gray-500">Recibos anulados de todos los meses. Su número no se vuelve a usar.</p>
+          ) : (
+            <section aria-label={`Resumen de ${labels[tab].toLowerCase()} con los filtros elegidos`}>
+              {loading && !resumen.length ? (
+                <EsqueletoLineas lineas={3} texto="Cargando el resumen" />
+              ) : (
+                <div>
+                  <StatCard title="Importe registrado" value={dinero(sum('total_mes'))} />
+                  <StatCard title={`Pagado (${sum('pagados')})`} value={dinero(sum('total_pagado'))} tono="bien" />
+                  <StatCard
+                    title={`Pendiente o vencido (${sum('pendientes')})`}
+                    value={dinero(sum('total_pendiente'))}
+                    tono={sum('pendientes') ? 'alerta' : undefined}
+                  />
+                </div>
+              )}
+            </section>
+          )}
           <DataTable
-            columns={columns}
+            columns={verAnulados ? columnasAnulados : columns}
             data={data}
             isLoading={loading}
             page={page}
@@ -576,7 +744,7 @@ export default function PagosPage() {
             onPageChange={setPage}
             emptyMessage="No hay pagos para los filtros actuales"
           />
-          {tab === 'mensualidades' && !loading && (
+          {tab === 'mensualidades' && !loading && !verAnulados && (
             <section className="card">
               <h2 className="mb-3">Alumnos con mensualidades pendientes o vencidas</h2>
               {deudas.length ? (
@@ -750,6 +918,7 @@ export default function PagosPage() {
               )}
             </>
           )}
+          {conRecibo && <CamposRecibo datos={datos} onChange={setDatos} conPagador={tab !== 'sueldos'} />}
           {tab === 'sueldos' && (
             <p className="text-sm text-gray-500">
               {editing
@@ -775,7 +944,7 @@ export default function PagosPage() {
               }
               className="btn-primary"
             >
-              {saving ? <Guardando /> : 'Guardar'}
+              {saving ? <Guardando /> : conRecibo ? 'Registrar y ver recibo' : 'Guardar'}
             </button>
           </div>
         </form>
@@ -785,13 +954,16 @@ export default function PagosPage() {
         onClose={() => {
           if (!saving) setPayment(null);
         }}
-        title="Confirmar pago realizado"
-        size="sm"
+        title={payment?.estado === 'pagado' ? 'Emitir recibo' : 'Registrar pago'}
       >
         <form onSubmit={pagar} className="space-y-4">
-          <p>
-            {labels[tab]}: {dinero(tab === 'sueldos' ? payment?.monto_total : payment?.monto)}
-          </p>
+          {payment && (
+            <p>
+              <strong className="block">{persona(payment)}</strong>
+              {labels[tab]}, {tab === 'matriculas' ? payment.periodo : concepto(payment)}:{' '}
+              {dinero(tab === 'sueldos' ? payment.monto_total : payment.monto)}
+            </p>
+          )}
           <label className="block font-semibold">
             Fecha de pago
             <input
@@ -802,16 +974,72 @@ export default function PagosPage() {
               onChange={(e) => setPaymentDate(e.target.value)}
             />
           </label>
+          <CamposRecibo datos={datos} onChange={setDatos} conPagador={tab !== 'sueldos'} />
           {formError && (
             <p role="alert" className="text-red-600">
               {formError}
             </p>
           )}
-          <button disabled={saving} className="btn-primary">
-            {saving ? <Guardando texto="Registrando…" /> : 'Confirmar pago'}
-          </button>
+          <div className="form-actions">
+            <button type="button" disabled={saving} className="btn-secondary" onClick={() => setPayment(null)}>
+              Cancelar
+            </button>
+            <button disabled={saving} className="btn-primary">
+              {saving ? (
+                <Guardando texto="Registrando…" />
+              ) : payment?.estado === 'pagado' ? (
+                'Emitir y ver recibo'
+              ) : (
+                'Registrar y ver recibo'
+              )}
+            </button>
+          </div>
         </form>
       </Modal>
+      <Modal
+        isOpen={!!anular}
+        onClose={() => {
+          if (!saving) setAnular(null);
+        }}
+        title={`Anular recibo ${anular?.recibo_numero}`}
+      >
+        <form onSubmit={confirmarAnulacion} className="space-y-4">
+          {anular && (
+            <p className="font-bold">
+              {persona(anular)}, {concepto(anular)},{' '}
+              {dinero(tab === 'sueldos' ? anular.monto_total : anular.monto)}
+            </p>
+          )}
+          <p className="text-gray-500">
+            El recibo no se borra: queda guardado como anulado, con el motivo y tu nombre. El pago vuelve a estar
+            pendiente.
+          </p>
+          <div className="space-y-1">
+            <p className="font-semibold">Motivo</p>
+            <Opciones nombre="Motivo" opciones={motivos} valor={motivo} onChange={(m) => (setMotivo(m), setFormError(''))} />
+          </div>
+          {formError && (
+            <p role="alert" className="text-red-600 dark:text-red-300">
+              {formError}
+            </p>
+          )}
+          <div className="form-actions">
+            <button type="button" disabled={saving} className="btn-secondary" onClick={() => setAnular(null)}>
+              Cancelar
+            </button>
+            <button disabled={saving} className="btn-danger">
+              {saving ? <Guardando texto="Anulando…" /> : 'Anular recibo'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+      <ReciboModal
+        admin
+        id={recibo?.id ?? null}
+        mensaje={recibo?.mensaje}
+        constancia={tab === 'sueldos'}
+        onClose={() => setRecibo(null)}
+      />
       <ConfirmDialog
         isOpen={!!deleteId}
         onClose={() => {

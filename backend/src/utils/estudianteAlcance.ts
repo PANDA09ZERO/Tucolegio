@@ -1,5 +1,6 @@
 import { RowDataPacket } from '../config/postgres';
 import pool from '../config/database';
+import { conReciboVigente, numeroRecibo } from './recibos';
 
 export class ErrorEstudiante extends Error {
   constructor(
@@ -78,14 +79,16 @@ export async function horariosDelAlumno(alumnoId: number, periodoId?: number) {
 }
 export async function pagosDelAlumno(alumnoId: number, periodoId: number) {
   const [matricula] = await pool.query<RowDataPacket[]>(
-    `SELECT id,monto,estado,TO_CHAR(fecha_pago,'YYYY-MM-DD') fecha_pago
-    FROM pagos_matricula WHERE alumno_id = ? AND periodo_academico_id = ?`,
+    `SELECT m.id,m.monto,m.estado,TO_CHAR(m.fecha_pago,'YYYY-MM-DD') fecha_pago,
+    rb.id recibo_id,${numeroRecibo('rb')} recibo_numero
+    FROM pagos_matricula m LEFT JOIN recibos rb ON ${conReciboVigente('matricula', 'm.id')} WHERE m.alumno_id = ? AND periodo_academico_id = ?`,
     [alumnoId, periodoId]
   );
   const [mensualidades] = await pool.query<RowDataPacket[]>(
-    `SELECT id,monto,mes,año,estado,
-    TO_CHAR(fecha_pago,'YYYY-MM-DD') fecha_pago,observaciones FROM mensualidades
-    WHERE alumno_id = ? AND periodo_academico_id = ? ORDER BY año,ARRAY_POSITION(ARRAY['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'], mes::text),id`,
+    `SELECT m.id,m.monto,m.mes,m.año,m.estado,rb.id recibo_id,${numeroRecibo('rb')} recibo_numero,
+    TO_CHAR(m.fecha_pago,'YYYY-MM-DD') fecha_pago,m.observaciones FROM mensualidades m
+    LEFT JOIN recibos rb ON ${conReciboVigente('mensualidad', 'm.id')}
+    WHERE m.alumno_id = ? AND periodo_academico_id = ? ORDER BY m.año,ARRAY_POSITION(ARRAY['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'], m.mes::text),m.id`,
     [alumnoId, periodoId]
   );
   return { pago_matricula: matricula[0] || null, mensualidades };

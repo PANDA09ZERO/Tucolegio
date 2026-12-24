@@ -29,6 +29,7 @@ import tramitesRoutes from './routes/tramites.routes';
 import mensualidadesRoutes from './routes/mensualidades.routes';
 import sueldosRoutes from './routes/sueldos.routes';
 import pagosMatriculaRoutes from './routes/pagosMatricula.routes';
+import recibosRoutes from './routes/recibos.routes';
 import apoderadosRoutes from './routes/apoderados.routes';
 import matriculasRoutes from './routes/matriculas.routes';
 import notificacionesRoutes from './routes/notificaciones.routes';
@@ -113,6 +114,7 @@ for (const router of [
   mensualidadesRoutes,
   sueldosRoutes,
   pagosMatriculaRoutes,
+  recibosRoutes,
   reportesRoutes,
   configuracionRoutes,
   estudianteRoutes,
@@ -149,6 +151,7 @@ app.use('/api/tramites', tramitesRoutes);
 app.use('/api/mensualidades', mensualidadesRoutes);
 app.use('/api/sueldos', sueldosRoutes);
 app.use('/api/pagos-matricula', pagosMatriculaRoutes);
+app.use('/api/recibos', recibosRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/reportes', reportesRoutes);
 if (!config.production && process.env.ENABLE_DEMO_SEED === 'true') app.use('/api/seed', seedRoutes);

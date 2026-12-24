@@ -16,6 +16,7 @@ export function limitarEstudiante(req: AuthRequest, res: Response, next: NextFun
     /^\/asistencias\/alumno\/\d+$/,
     /^\/horarios\/calendario$/,
     /^\/documentos(?:\/.*)?$/,
+    /^\/recibos\/\d+$/,
     /^\/alertas(?:\/estadisticas)?$/,
     /^\/notificaciones(?:\/(no-leidas|push|\d+(?:\/respuestas)?))?$/
   ];

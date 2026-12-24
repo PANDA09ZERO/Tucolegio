@@ -49,6 +49,8 @@ type Cobro = {
   monto: number | string;
   estado: 'pendiente' | 'pagado' | 'vencido' | 'descuento';
   fecha_pago: string | null;
+  recibo_id: number | null;
+  recibo_numero: string | null;
 };
 export interface DetalleFamilia extends ResumenFamilia {
   pago_matricula: Cobro | null;

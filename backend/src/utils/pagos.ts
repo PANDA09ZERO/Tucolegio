@@ -1,8 +1,11 @@
 import { logError } from './logger';
-import { Request, Response } from 'express';
-import { RowDataPacket, ResultSetHeader } from '../config/postgres';
+import { Response } from 'express';
+import { PoolConnection, RowDataPacket, ResultSetHeader } from '../config/postgres';
 import pool from '../config/database';
+import { AuthRequest } from '../types';
+import { avisarFamilia } from './avisos';
 import { getPagination } from './pagination';
+import { apoderadoDe, conReciboVigente, datosRecibo, emitirRecibo, numeroRecibo, ErrorPago, TipoPago } from './recibos';
 import { sendSuccess, sendError, sendPaginated } from './response';
 
 export const mesesPago = [
@@ -19,8 +22,7 @@ export const mesesPago = [
   'Noviembre',
   'Diciembre'
 ];
-type TipoPago = 'mensualidad' | 'matricula' | 'sueldo';
-const configuraciones = {
+export const configuraciones = {
   mensualidad: {
     tabla: 'mensualidades',
     persona: 'alumno_id',
@@ -44,15 +46,7 @@ const configuraciones = {
   }
 } as const;
 
-class ErrorPago extends Error {
-  constructor(
-    message: string,
-    public status = 400
-  ) {
-    super(message);
-  }
-}
-function entero(value: unknown, label: string, min = 1, max = 2147483647): number {
+export function entero(value: unknown, label: string, min = 1, max = 2147483647): number {
   if (!/^[0-9]+$/.test(String(value))) throw new ErrorPago(`${label} inválido`);
   const number = Number(value);
   if (!Number.isSafeInteger(number) || number < min || number > max) throw new ErrorPago(`${label} inválido`);
@@ -99,7 +93,7 @@ export function validarPago(tipo: TipoPago, body: any) {
     throw new ErrorPago('La fecha de pago solo corresponde a un pago realizado');
   return { persona, periodo, monto, estado, mes, año, fechaPago };
 }
-function responderError(res: Response, error: any, operation: string) {
+export function responderError(res: Response, error: any, operation: string) {
   if (error instanceof ErrorPago) return sendError(res, error.message, error.status);
   if (error?.code === '23505')
     return sendError(res, 'Ya existe un pago para esta persona, concepto y periodo', 409);
@@ -113,13 +107,15 @@ export function filtrosPago(tipo: TipoPago, query: any) {
   const clauses: string[] = [],
     params: any[] = [];
   if (query.search) {
+    const porRecibo = `EXISTS (SELECT 1 FROM recibos rb WHERE ${conReciboVigente(tipo, 'm.id')} AND ${numeroRecibo('rb')} LIKE ?)`;
     clauses.push(
       tipo === 'sueldo'
-        ? '(coincide(u.nombre, ?) OR coincide(u.apellido, ?))'
-        : '(coincide(u.nombre, ?) OR coincide(u.apellido, ?) OR coincide(p.codigo_alumno, ?))'
+        ? `(coincide(u.nombre, ?) OR coincide(u.apellido, ?) OR ${porRecibo})`
+        : `(coincide(u.nombre, ?) OR coincide(u.apellido, ?) OR coincide(p.codigo_alumno, ?) OR ${porRecibo})`
     );
     params.push(`%${query.search}%`, `%${query.search}%`);
     if (tipo !== 'sueldo') params.push(`%${query.search}%`);
+    params.push(`%${query.search}%`);
   }
   if (query[config.persona]) {
     clauses.push(`m.${config.persona} = ?`);
@@ -154,8 +150,9 @@ export function controladoresPago(tipo: TipoPago) {
     tipo === 'matricula'
       ? 'LEFT JOIN periodos_academicos pa ON m.periodo_academico_id = pa.id'
       : 'LEFT JOIN cursos cu ON m.curso_id = cu.id LEFT JOIN periodos_academicos pa ON m.periodo_academico_id = pa.id';
-  const fields = `m.*, u.nombre as ${tipo === 'sueldo' ? 'profesor' : 'alumno'}_nombre, u.apellido as ${tipo === 'sueldo' ? 'profesor' : 'alumno'}_apellido, pa.nombre as periodo${tipo === 'sueldo' ? '' : ', p.codigo_alumno'}${tipo === 'matricula' ? ', (SELECT MIN(ma.id) FROM matriculas ma WHERE ma.alumno_id = m.alumno_id AND ma.periodo_academico_id = m.periodo_academico_id) matricula_id' : ', cu.nombre as curso_nombre'}`;
-  const list = async (req: Request, res: Response) => {
+  const fields = `m.*, u.nombre as ${tipo === 'sueldo' ? 'profesor' : 'alumno'}_nombre, u.apellido as ${tipo === 'sueldo' ? 'profesor' : 'alumno'}_apellido, pa.nombre as periodo${tipo === 'sueldo' ? '' : ', p.codigo_alumno'}${tipo === 'matricula' ? ', (SELECT MIN(ma.id) FROM matriculas ma WHERE ma.alumno_id = m.alumno_id AND ma.periodo_academico_id = m.periodo_academico_id) matricula_id' : ', cu.nombre as curso_nombre'}, rb.id recibo_id, ${numeroRecibo('rb')} recibo_numero${tipo === 'sueldo' ? '' : `, ${apoderadoDe('m.alumno_id')} apoderado`}`;
+  const recibo = `LEFT JOIN recibos rb ON ${conReciboVigente(tipo, 'm.id')}`;
+  const list = async (req: AuthRequest, res: Response) => {
     try {
       const { page, limit, offset } = getPagination(req.query as any);
       const { where, params } = filtrosPago(tipo, req.query);
@@ -165,7 +162,7 @@ export function controladoresPago(tipo: TipoPago) {
           ? 'm.created_at DESC, m.id DESC'
           : `m.año DESC, ARRAY_POSITION(ARRAY[${mesesPago.map((m) => `'${m}'`).join(',')}], m.mes::text) DESC, m.id DESC`;
       const [rows] = await pool.query<RowDataPacket[]>(
-        `SELECT ${fields} ${from} ${joins} ${where} ORDER BY ${order} LIMIT ? OFFSET ?`,
+        `SELECT ${fields} ${from} ${joins} ${recibo} ${where} ORDER BY ${order} LIMIT ? OFFSET ?`,
         [...params, limit, offset]
       );
       return sendPaginated(res, rows, count[0].total, page, limit);
@@ -173,9 +170,9 @@ export function controladoresPago(tipo: TipoPago) {
       return responderError(res, error, 'consultar');
     }
   };
-  const get = async (req: Request, res: Response) => {
+  const get = async (req: AuthRequest, res: Response) => {
     try {
-      const [rows] = await pool.query<RowDataPacket[]>(`SELECT ${fields} ${from} ${joins} WHERE m.id = ?`, [
+      const [rows] = await pool.query<RowDataPacket[]>(`SELECT ${fields} ${from} ${joins} ${recibo} WHERE m.id = ?`, [
         entero(req.params.id, 'Identificador')
       ]);
       if (!rows.length) return sendError(res, 'Pago no encontrado', 404);
@@ -184,12 +181,21 @@ export function controladoresPago(tipo: TipoPago) {
       return responderError(res, error, 'consultar');
     }
   };
-  const save = (update: boolean) => async (req: Request, res: Response) => {
+  const exigirSinRecibo = async (db: PoolConnection, id: number) => {
+    const [rows] = await db.query<RowDataPacket[]>(
+      `SELECT ${numeroRecibo('rb')} numero FROM recibos rb WHERE ${conReciboVigente(tipo, '?')}`,
+      [id]
+    );
+    if (rows.length)
+      throw new ErrorPago(`Este pago ya tiene el recibo ${rows[0].numero}. Anúlalo para poder corregirlo`, 409);
+  };
+  const save = (update: boolean) => async (req: AuthRequest, res: Response) => {
     let connection;
     try {
       const id = update ? entero(req.params.id, 'Identificador') : null;
       // Validar altas antes de abrir una conexión; las modificaciones se validan con el registro persistido.
       const input = { ...req.body };
+      const datos = datosRecibo(input);
       if (!update && tipo === 'sueldo' && input.estado === undefined) {
         input.estado = 'pagado';
         input.fecha_pago ??= new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Lima' }).format(
@@ -211,6 +217,7 @@ export function controladoresPago(tipo: TipoPago) {
         );
         if (!rows.length) throw new ErrorPago('Pago no encontrado', 404);
         old = rows[0];
+        await exigirSinRecibo(connection, id!);
       }
       const storedDate =
         old.fecha_pago instanceof Date
@@ -301,10 +308,37 @@ export function controladoresPago(tipo: TipoPago) {
             `INSERT INTO ${config.tabla} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`,
             values
           );
+      const pagoId = id ?? result.insertId;
+      const recibo =
+        pago.estado === 'pagado'
+          ? await emitirRecibo(connection, {
+              tipo,
+              pagoId,
+              ...pago,
+              fechaPago: pago.fechaPago!,
+              ...datos,
+              usuarioId: req.user?.userId
+            })
+          : null;
       await connection.commit();
+      // Emitir el recibo de un pago anterior no es un pago nuevo: no se avisa.
+      const avisados =
+        recibo && tipo !== 'sueldo' && old.estado !== 'pagado'
+          ? await avisarFamilia(
+              pool,
+              pago.persona,
+              {
+                titulo: 'Pago recibido',
+                mensaje: `{alumno}: ${recibo.concepto}, S/ ${pago.monto.toFixed(2)}. Ya tienes tu recibo ${recibo.numero}.`,
+                tipo: 'info',
+                linkApoderado: `/alumnos/${pago.persona}?vista=pagos&periodo_id=${pago.periodo}&recibo=${recibo.id}`
+              },
+              { apoderados: true }
+            )
+          : 0;
       return sendSuccess(
         res,
-        { id: id ?? result.insertId },
+        { id: pagoId, recibo_id: recibo?.id ?? null, avisados },
         update ? 'Pago actualizado' : 'Pago registrado',
         update ? 200 : 201
       );
@@ -321,18 +355,27 @@ export function controladoresPago(tipo: TipoPago) {
       connection?.release();
     }
   };
-  const remove = async (req: Request, res: Response) => {
+  const remove = async (req: AuthRequest, res: Response) => {
+    let connection;
     try {
-      const [result] = await pool.query<ResultSetHeader>(`DELETE FROM ${config.tabla} WHERE id = ?`, [
-        entero(req.params.id, 'Identificador')
-      ]);
-      if (!result.affectedRows) return sendError(res, 'Pago no encontrado', 404);
+      const id = entero(req.params.id, 'Identificador');
+      connection = await pool.getConnection();
+      await connection.beginTransaction();
+      // Con la fila bloqueada nadie emite el recibo entre la comprobación y el borrado.
+      await connection.query(`SELECT id FROM ${config.tabla} WHERE id = ? FOR UPDATE`, [id]);
+      await exigirSinRecibo(connection, id);
+      const [result] = await connection.query<ResultSetHeader>(`DELETE FROM ${config.tabla} WHERE id = ?`, [id]);
+      if (!result.affectedRows) throw new ErrorPago('Pago no encontrado', 404);
+      await connection.commit();
       return sendSuccess(res, null, 'Pago eliminado');
     } catch (error) {
+      await connection?.rollback().catch((e) => logError('No se pudo revertir la eliminación del pago:', e));
       return responderError(res, error, 'eliminar');
+    } finally {
+      connection?.release();
     }
   };
-  const summary = async (req: Request, res: Response) => {
+  const summary = async (req: AuthRequest, res: Response) => {
     try {
       const { where, params } = filtrosPago(tipo, req.query);
       const [rows] = await pool.query<RowDataPacket[]>(

@@ -1,0 +1,235 @@
+/* Papel del recibo: solo existe al imprimir. Medidas en px de una hoja A4 de 794 x 1123. */
+.recibo-print {
+  display: none;
+}
+@page recibo-a4 {
+  size: A4;
+  margin: 0;
+}
+/* shortcut: largo fijo de 190 mm; ajustar cuando el colegio elija su impresora de tickets. */
+@page recibo-ticket {
+  size: 80mm 190mm;
+  margin: 0;
+}
+@media print {
+  body:has(> .recibo-print) > :not(.recibo-print) {
+    display: none !important;
+  }
+  body:has(> .recibo-print),
+  html:has(.recibo-print) {
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color-scheme: light;
+  }
+  .recibo-print {
+    --linea: #e8dcdf;
+    --color-gray-100: #2a1218;
+    --color-gray-400: #6b555b;
+    --color-gray-500: #6b555b;
+    --color-gray-900: #2a1218;
+    display: block;
+    color: #2a1218;
+    line-height: 1.35;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .recibo-hoja {
+    page: recibo-a4;
+    box-sizing: border-box;
+    height: 148mm;
+    padding: 30px 44px 22px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    font-size: 15.5px;
+  }
+  .recibo-hoja + .recibo-hoja {
+    border-top: 1.5px dashed #a58d93;
+  }
+  /* Va en la primera mitad: así la línea de corte no lo tapa. */
+  .recibo-hoja:first-child::after {
+    content: 'Cortar aquí';
+    position: absolute;
+    bottom: 1px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 11.5px;
+    line-height: 1.2;
+    color: #6b555b;
+  }
+  .recibo-hoja header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 14px;
+  }
+  .recibo-hoja header > div {
+    display: grid;
+  }
+  .recibo-hoja header span,
+  .recibo-hoja dt,
+  .recibo-cuerda,
+  .recibo-hoja footer {
+    color: #6b555b;
+  }
+  .recibo-hoja header span {
+    font-size: 14px;
+  }
+  .recibo-titulo {
+    font-family: var(--font-display);
+    font-size: 21px;
+    line-height: 1.15;
+  }
+  .recibo-numero {
+    margin-left: auto;
+    text-align: right;
+    font-size: 17px;
+  }
+  .recibo-numero .recibo-titulo,
+  .recibo-monto strong {
+    color: #6d1029;
+  }
+  .recibo-cuerpo {
+    flex: 1;
+    display: flex;
+    gap: 26px;
+  }
+  .recibo-cuerpo > :first-child {
+    flex: 1;
+    min-width: 0;
+  }
+  .recibo-monto {
+    position: relative;
+    display: grid;
+    margin-bottom: 12px;
+    padding: 12px 18px;
+    border-radius: 10px;
+    background: #fbe9ea;
+    font-size: 15px;
+  }
+  .recibo-monto strong {
+    font-family: var(--font-display);
+    font-size: 36px;
+    line-height: 1.1;
+  }
+  .recibo-sello {
+    position: absolute;
+    right: 18px;
+    top: 8px;
+    transform: rotate(-7deg);
+    padding: 2px 16px;
+    border: 4px solid #b3202f;
+    border-radius: 10px;
+    background: #fff;
+    color: #b3202f;
+    font-family: var(--font-display);
+    font-size: 32px;
+    line-height: 1.2;
+  }
+  .recibo-hoja dl > div {
+    display: grid;
+    grid-template-columns: 128px 1fr;
+    gap: 12px;
+    padding: 7px 0;
+    border-top: 1px solid var(--linea);
+  }
+  .recibo-hoja dd,
+  .recibo-ticket dd {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .recibo-cuerda {
+    width: 118px;
+    text-align: center;
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+  .recibo-firmas {
+    display: flex;
+    justify-content: space-around;
+    padding: 34px 0 12px;
+  }
+  .recibo-firmas span {
+    width: 210px;
+    padding-top: 6px;
+    border-top: 1px solid #2a1218;
+    text-align: center;
+    font-size: 13.5px;
+  }
+  .recibo-hoja footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding-bottom: 10px;
+    font-size: 13px;
+  }
+  .recibo-hoja footer b {
+    color: #2a1218;
+  }
+
+  /* Solo negro: la impresora de tickets no tiene color. */
+  .recibo-ticket {
+    page: recibo-ticket;
+    box-sizing: border-box;
+    width: 80mm;
+    padding: 18px 16px;
+    color: #000;
+    font-size: 14px;
+  }
+  .recibo-ticket > * + * {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1.5px dashed #000;
+  }
+  .recibo-ticket header {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+  .recibo-ticket header img {
+    filter: grayscale(1) contrast(1.3);
+  }
+  .recibo-ticket header strong {
+    font-family: var(--font-display);
+    font-size: 18px;
+  }
+  .recibo-ticket dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 5px;
+  }
+  .recibo-ticket dt {
+    flex-shrink: 0;
+  }
+  .recibo-ticket dd {
+    text-align: right;
+  }
+  .recibo-total {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    font-weight: 700;
+  }
+  .recibo-total strong {
+    font-family: var(--font-display);
+    font-size: 27px;
+  }
+  .recibo-total p {
+    width: 100%;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 400;
+  }
+  .recibo-ticket footer {
+    text-align: center;
+    font-size: 13px;
+  }
+}

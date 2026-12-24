@@ -41,6 +41,7 @@ const ImportarExalumnosPage = lazy(() => import('./pages/students/ImportarExalum
 const TramitesPage = lazy(() => import('./pages/tramites/TramitesPage'));
 const ReportesPage = lazy(() => import('./pages/reports/ReportesPage'));
 const PagosPage = lazy(() => import('./pages/admin/PagosPage'));
+const PagosProfesorPage = lazy(() => import('./pages/teachers/PagosProfesorPage'));
 const UsuariosPage = lazy(() => import('./pages/admin/UsuariosPage'));
 const ApoderadosPage = lazy(() => import('./pages/admin/ApoderadosPage'));
 const MatriculasPage = lazy(() => import('./pages/admin/MatriculasPage'));
@@ -399,6 +400,18 @@ function ApplicationRoutes() {
                 <RoleRoute allowed={['profesor']}>
                   <AppLayout title="Mi perfil">
                     <ProfesorPerfilPage />
+                  </AppLayout>
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profesor/pagos"
+            element={
+              <ProtectedRoute>
+                <RoleRoute allowed={['profesor']}>
+                  <AppLayout title="Mis pagos">
+                    <PagosProfesorPage />
                   </AppLayout>
                 </RoleRoute>
               </ProtectedRoute>

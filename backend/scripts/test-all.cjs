@@ -16,6 +16,7 @@ for (const file of [
   'estudiantes.integration.test.cjs',
   'payments.test.cjs',
   'payments.integration.test.cjs',
+  'recibos.integration.test.cjs',
   'operations.test.cjs',
   'asignaciones.integration.test.cjs',
   'familia.test.cjs',

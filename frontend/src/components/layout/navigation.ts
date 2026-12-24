@@ -84,6 +84,7 @@ const profesorMenu: NavigationLink[] = [
   { to: '/horarios', icon: CalendarClock, label: 'Mis horarios' },
   { to: '/calendario', icon: Calendar, label: 'Calendario' },
   { to: '/periodos', icon: CalendarRange, label: 'Mis periodos' },
+  { to: '/profesor/pagos', icon: DollarSign, label: 'Mis pagos' },
   { to: '/alertas', icon: AlertTriangle, label: 'Alertas' },
   { to: '/incidencias', icon: ShieldAlert, label: 'Incidencias' },
   { to: '/profesor/notificaciones', icon: Bell, label: 'Mis notificaciones' },

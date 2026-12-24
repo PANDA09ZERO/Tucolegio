@@ -33,6 +33,7 @@ test('pagos HTTP y persistencia en PostgreSQL aislado',async t=>{
   const app=express();app.use(express.json());
   app.use('/mensualidades',require('../dist/routes/mensualidades.routes').default);
   app.use('/sueldos',require('../dist/routes/sueldos.routes').default);
+  app.use('/recibos',require('../dist/routes/recibos.routes').default);
   app.use('/alumnos',require('../dist/routes/alumnos.routes').default);
   app.use('/matriculas',require('../dist/routes/matriculas.routes').default);
   app.use('/pagos-matricula',require('../dist/routes/pagosMatricula.routes').default);
@@ -65,7 +66,11 @@ test('pagos HTTP y persistencia en PostgreSQL aislado',async t=>{
    const filtered=await call('/mensualidades?periodo_academico_id=1&mes=Octubre&a%C3%B1o=2026');assert.equal(filtered.total,1);
   });
   await t.test('mensualidad pagada no paga matrícula y cambio de estado conserva monto',async()=>{
-   assert.equal((await call('/pagos-matricula/'+matriculaId,'PUT',{estado:'pendiente'})).status,200);
+   // Con recibo vigente el pago no se cambia ni se borra: primero se anula.
+   assert.equal((await call('/pagos-matricula/'+matriculaId,'PUT',{estado:'pendiente'})).status,409);
+   assert.equal((await call('/pagos-matricula/'+matriculaId,'DELETE')).status,409);
+   const recibo=(await call('/pagos-matricula/'+matriculaId)).data.recibo_id;
+   assert.equal((await call('/recibos/'+recibo+'/anular','POST',{motivo:'Monto equivocado'})).status,200);
    assert.equal((await call('/mensualidades/'+monthlyId,'PUT',{estado:'pagado',fecha_pago:'2026-10-08'})).status,200);
    const r=await call('/mensualidades/'+monthlyId);assert.equal(Number(r.data.monto),200);assert.equal(r.data.fecha_pago,'2026-10-08');
    assert.equal((await call('/pagos-matricula/'+matriculaId)).data.estado,'pendiente');
@@ -103,7 +108,7 @@ test('pagos HTTP y persistencia en PostgreSQL aislado',async t=>{
    assert.equal(after.data.matriculas_academicas.find(g=>g.periodo_academico_id===2).pago.estado,'pagado');
    assert.equal(after.data.matriculas_academicas.find(g=>g.periodo_academico_id===1).pago.estado,'pendiente');
    assert.equal((await call('/pagos-matricula','POST',{alumno_id:1,matricula_id:2,monto:1})).status,409);
-   assert.equal((await call('/pagos-matricula/'+created.data.id,'PUT',{matricula_id:1})).status,400);
+   assert.equal((await call('/pagos-matricula/'+created.data.id,'PUT',{matricula_id:1})).status,409);
    const otherToken=sign({userId:4,rol:'alumno'});
    assert.equal((await call('/alumnos/1/matriculas','GET',undefined,otherToken)).status,404);
   });
@@ -128,6 +133,7 @@ test('pagos HTTP y persistencia en PostgreSQL aislado',async t=>{
    const row=(await call('/sueldos/'+r.data.id)).data;assert.equal(row.estado,'pagado');assert.match(row.fecha_pago,/^\d{4}-\d{2}-\d{2}$/);assert.equal(row.curso_id,null);assert.equal(row.periodo_academico_id,null);assert.equal(Number(row.monto_total),700);
    assert.equal((await call('/sueldos','POST',{profesor_id:1,mes:'Octubre',año:2026,monto:800})).status,409);
    assert.equal((await call('/sueldos','POST',{profesor_id:1,mes:'Octubre',año:2027,monto:800})).status,201);
+   assert.equal((await call('/sueldos/'+r.data.id,'PUT',{monto:750})).status,409);assert.equal((await call('/recibos/'+r.data.recibo_id+'/anular','POST',{motivo:'Monto equivocado'})).status,200);
    assert.equal((await call('/sueldos/'+r.data.id,'PUT',{monto:750})).status,200);assert.equal(Number((await call('/sueldos/'+r.data.id)).data.monto_total),750);
   });
   await t.test('altas concurrentes no duplican conceptos',async()=>{

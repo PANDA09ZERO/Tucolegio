@@ -36,6 +36,7 @@ const descriptions: Record<string, string> = {
   '/admin/pagos': 'Matrícula, mensualidades y sueldos.',
   '/profesor/perfil': 'Datos personales y contraseña.',
   '/profesor/notificaciones': 'Tus notificaciones y avisos.',
+  '/profesor/pagos': 'Lo que te pagó el colegio y sus constancias.',
   '/profesor/apoderados': 'Apoderados de tus alumnos.',
   '/estudiante/perfil': 'Datos personales y contraseña.',
   '/estudiante/cursos': 'Cursos de tus matrículas.',

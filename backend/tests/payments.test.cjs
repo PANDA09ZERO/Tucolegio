@@ -40,7 +40,8 @@ test('actualizar un estado no recalcula ni borra el sueldo histórico',async()=>
  let update;
  handler=async(sql,params)=>{
   if(sql.startsWith('SELECT *'))return [[{id:1,profesor_id:2,monto_total:'450.00',salario_base:'300.00',horas_clase:'2',monto_extra:'50',mes:'Octubre',año:2026,estado:'pendiente',fecha_pago:null}]];
-  if(sql.startsWith('SELECT id FROM sueldos'))return [[]];
+  if(sql.startsWith('SELECT id FROM sueldos')||sql.includes('FROM recibos rb'))return [[]];
+  if(sql.startsWith('INSERT INTO recibos'))return [{affectedRows:1,insertId:1}];
   if(sql.startsWith('UPDATE')){update={sql,params};return [{affectedRows:1}];}
   return [[{id:2}]];
  };
@@ -56,7 +57,7 @@ test('resumen filtra concepto, periodo, mes/año, estado y búsqueda',async()=>{
  let seen;
  handler=async(sql,params)=>{seen={sql,params};return [[]];};
  const r=await invoke(controladoresPago('mensualidad').summary,{},'1',{periodo_academico_id:'2',mes:'Octubre',año:'2026',estado:'pagado',search:'Prueba'});
- assert.equal(r.status,200);assert.match(seen.sql,/FROM mensualidades/);assert.ok(!seen.sql.includes('pagos_matricula'));assert.deepEqual(seen.params,['%Prueba%','%Prueba%','%Prueba%',2,'pagado','Octubre',2026]);
+ assert.equal(r.status,200);assert.match(seen.sql,/FROM mensualidades/);assert.ok(!seen.sql.includes('pagos_matricula'));assert.deepEqual(seen.params,['%Prueba%','%Prueba%','%Prueba%','%Prueba%',2,'pagado','Octubre',2026]);
 });
 
 test('agrupa matrículas por periodo y grado conservando cursos y un pago de referencia',()=>{

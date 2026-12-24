@@ -6,6 +6,7 @@ import type {
 } from '../pages/documents/academic-record';
 import type { StudentRecord } from '../pages/documents/academic-record';
 import type { ResumenFamilia, DetalleFamilia } from '../pages/guardian/familia';
+import type { Recibo } from '../components/recibos/recibo';
 import client from './client';
 import type {
   ApiResponse,
@@ -537,6 +538,15 @@ export const pagosMatriculaApi = {
   create: (data: any) => client.post<ApiResponse>('/pagos-matricula', data),
   update: (id: number, data: any) => client.put<ApiResponse>(`/pagos-matricula/${id}`, data),
   delete: (id: number) => client.delete<ApiResponse>(`/pagos-matricula/${id}`)
+};
+
+// Recibos de pago: el servidor entrega solo los propios, salvo a administración.
+export const recibosApi = {
+  getById: (id: number) => client.get<ApiResponse<Recibo>>(`/recibos/${id}`),
+  getAnulados: (params: { tipo: Recibo['tipo']; search?: string; page: number; limit: number }) =>
+    client.get<PaginatedResponse<Recibo>>('/recibos/anulados', { params }),
+  getMisPagos: () => client.get<ApiResponse<any[]>>('/recibos/mis-pagos'),
+  anular: (id: number, motivo: string) => client.post<ApiResponse>(`/recibos/${id}/anular`, { motivo })
 };
 
 // Consultas personales: la identidad se obtiene de la sesión en el servidor.

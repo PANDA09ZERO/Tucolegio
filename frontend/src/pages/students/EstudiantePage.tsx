@@ -1,3 +1,5 @@
+import ReciboModal from '../../components/recibos/ReciboModal';
+import { useReciboAbierto } from '../../components/recibos/recibo';
 import { MarcaPestana } from '../../components/ui/KipuCargando';
 import { contar, esHoy, fechaLarga, mayuscula } from '../../utils/saludo';
 import { KipuDatos, KipuEstados, type Hilo } from '../../components/ui/kipu';
@@ -90,6 +92,7 @@ function semanasDe(asistencias: any[]) {
 }
 export default function EstudiantePage({ vista = 'inicio' }: { vista?: Vista }) {
   const { user } = useAuth();
+  const { recibo, abrir, cerrar } = useReciboAbierto();
   const [contexto, setContexto] = useState<any>(null);
   const [periodo, setPeriodo] = useState('');
   const [datos, setDatos] = useState<any>(null);
@@ -256,7 +259,7 @@ export default function EstudiantePage({ vista = 'inicio' }: { vista?: Vista }) 
     calificaciones: 'La nota se muestra con su escala original.',
     asistencia: 'Lo que tus profesores registraron en cada clase.',
     horarios: 'Tus clases de la semana.',
-    pagos: 'Solo consulta. Para registrar o corregir un pago, habla con administración.'
+    pagos: 'Aquí ves tus pagos y sus recibos. Para corregir uno, habla con administración.'
   };
   return (
     <div className="space-y-6">
@@ -622,6 +625,22 @@ export default function EstudiantePage({ vista = 'inicio' }: { vista?: Vista }) 
                     key: 'fecha_pago',
                     label: 'Fecha de pago',
                     render: (r: any) => (r.fecha_pago ? fecha(r.fecha_pago) : 'Sin pagar')
+                  },
+                  { key: 'recibo_numero', label: 'Número', render: (r: any) => r.recibo_numero || 'Sin recibo' },
+                  {
+                    key: 'actions',
+                    label: '',
+                    render: (r: any) =>
+                      r.recibo_id && (
+                        <button
+                          type="button"
+                          className="btn-secondary min-h-11! px-3!"
+                          aria-label={`Ver recibo de ${tipoPago === 'matricula' ? 'matrícula' : `${r.mes} ${r.año}`}`}
+                          onClick={() => abrir(r.recibo_id)}
+                        >
+                          Ver recibo
+                        </button>
+                      )
                   }
                 ]}
                 emptyMessage={
@@ -630,6 +649,7 @@ export default function EstudiantePage({ vista = 'inicio' }: { vista?: Vista }) 
                     : 'Sin mensualidades para estos filtros'
                 }
               />
+              <ReciboModal id={recibo} onClose={cerrar} />
             </>
           )}
         </>

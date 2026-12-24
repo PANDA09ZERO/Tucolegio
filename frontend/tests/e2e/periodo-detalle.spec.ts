@@ -27,7 +27,11 @@ test('detalle de periodo: historial, estructura y libros con pagos separados y f
   await page.getByRole('button',{name:'Mensualidades',exact:true}).click();await openAll(page);await seen('S/ 80.00');await seen('Septiembre 2025');await expect(value('S/ 100.00')).toHaveCount(0);await seen('Pendiente');
   await page.reload();await expect(page.getByRole('heading',{name:'Detalle del periodo: Anterior',exact:true})).toBeVisible();await openAll(page);await seen('S/ 80.00');
   await page.getByRole('navigation',{name:'Secciones del periodo'}).getByRole('button',{name:'Horarios',exact:true}).click();await expect(page.getByText('Sin registros en este periodo',{exact:true})).toBeVisible();
- }finally{for(const item of created.reverse())expect((await page.request.delete(item.path+'/'+item.id,{headers})).status()).toBe(200);}
+ }finally{for(const item of created.reverse()){
+  // Un pago con recibo se anula antes de poder eliminarlo.
+  const recibo=/mensualidades|sueldos|pagos/.test(item.path)?(await (await page.request.get(item.path+'/'+item.id,{headers})).json()).data?.recibo_id:null;
+  if(recibo)expect((await page.request.post(`/api/recibos/${recibo}/anular`,{headers,data:{motivo:'Otro'}})).status()).toBe(200);
+  expect((await page.request.delete(item.path+'/'+item.id,{headers})).status()).toBe(200);}}
 });
 
 test('detalle de periodo: profesor consulta solo asignaciones propias sin finanzas ni administración',async({page})=>{

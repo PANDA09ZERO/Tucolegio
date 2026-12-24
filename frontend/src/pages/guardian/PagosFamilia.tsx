@@ -1,3 +1,5 @@
+import ReciboModal from '../../components/recibos/ReciboModal';
+import { useReciboAbierto } from '../../components/recibos/recibo';
 import { mayuscula } from '../../utils/saludo';
 import { KipuEstados, type Hilo } from '../../components/ui/kipu';
 import StatCard from '../../components/ui/StatCard';
@@ -21,6 +23,7 @@ const hilos: Record<string, Hilo> = {
 };
 
 export default function PagosFamilia({ data }: { data: DetalleFamilia }) {
+  const { recibo, abrir, cerrar } = useReciboAbierto();
   const cobros = [
     ...(data.pago_matricula ? [{ ...data.pago_matricula, id: 'matricula', concepto: 'Matrícula' }] : []),
     ...data.mensualidades.map((m) => ({ ...m, id: `mes-${m.id}`, concepto: `${m.mes} ${m.año}` }))
@@ -31,7 +34,7 @@ export default function PagosFamilia({ data }: { data: DetalleFamilia }) {
     <section className="space-y-4">
       <h2>Pagos del periodo</h2>
       <p className="text-gray-500">
-        Aquí solo se consultan. Para pagar o corregir un dato, comunícate con administración.
+        Aquí ves tus pagos y sus recibos. Para pagar o corregir un dato, comunícate con administración.
       </p>
       {data.mensualidades.length > 0 && (
         <div className="panel-kipu">
@@ -67,10 +70,27 @@ export default function PagosFamilia({ data }: { data: DetalleFamilia }) {
             key: 'fecha_pago',
             label: 'Fecha de pago',
             render: (r) => (r.fecha_pago ? fechaFamilia(r.fecha_pago) : 'Sin pagar')
+          },
+          { key: 'recibo_numero', label: 'Número', render: (r) => r.recibo_numero || 'Sin recibo' },
+          {
+            key: 'actions',
+            label: '',
+            render: (r) =>
+              r.recibo_id && (
+                <button
+                  type="button"
+                  className="btn-secondary min-h-11! px-3!"
+                  aria-label={`Ver recibo de ${r.concepto}`}
+                  onClick={() => abrir(r.recibo_id)}
+                >
+                  Ver recibo
+                </button>
+              )
           }
         ]}
         emptyMessage="El colegio no ha registrado cobros en este periodo"
       />
+      <ReciboModal id={recibo} onClose={cerrar} />
     </section>
   );
 }

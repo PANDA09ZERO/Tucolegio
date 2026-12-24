@@ -16,6 +16,7 @@ export function limitarApoderado(req: AuthRequest, res: Response, next: NextFunc
     /^\/alumnos\/\d+(?:\/horario)?$/,
     /^\/calificaciones\/alumno\/\d+$/,
     /^\/asistencias\/alumno\/\d+$/,
+    /^\/recibos\/\d+$/,
     /^\/incidencias\/alumno\/\d+$/,
     /^\/documentos(?:\/.*)?$/,
     /^\/notificaciones(?:\/(no-leidas|push|\d+(?:\/respuestas)?))?$/
