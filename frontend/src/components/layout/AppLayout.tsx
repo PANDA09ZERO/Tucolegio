@@ -147,21 +147,25 @@ export default function AppLayout({ children, title }: AppLayoutProps) {
                   <div ref={setTitulo} />
                 </div>
                 <div className="app-utiles">
-                  {aplica && !isProfile && (
+                  {/* En Módulos no hace falta: ahí mismo está la lista para cambiarlo. */}
+                  {aplica && !isProfile && pathname !== '/modulos' && (
                     <button
                       type="button"
                       onClick={() => navigate('/modulos#contexto-academico')}
-                      title="Cambiar periodo en Módulos → Contexto académico"
+                      title="Cambiar periodo en Módulos"
                       className="app-periodo"
                     >
-                      <CalendarDays className="h-[1.125rem] w-[1.125rem] shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
+                      <CalendarDays className="h-[1.125rem] w-[1.125rem] shrink-0" aria-hidden="true" />
                       <span className="truncate">
                         {todos ? 'Todos los periodos' : periodo?.nombre || 'Periodo'}
                       </span>
                       {!todos && (
-                        <Badge variant={esHistorico ? 'warning' : 'success'}>
-                          {esHistorico ? 'Histórico' : 'Vigente'}
-                        </Badge>
+                        // En el celular solo se avisa cuando no es el vigente: así cabe junto a los botones.
+                        <span className={esHistorico ? undefined : 'max-lg:sr-only'}>
+                          <Badge variant={esHistorico ? 'warning' : 'success'}>
+                            {esHistorico ? 'Histórico' : 'Vigente'}
+                          </Badge>
+                        </span>
                       )}
                     </button>
                   )}

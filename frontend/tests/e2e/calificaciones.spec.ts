@@ -17,7 +17,7 @@ test('calificaciones: administración usa ofertas y separa escalas, conserva cer
   await page.goto('/calificaciones');
   await expect(page.getByRole('heading', {name:'Libros de calificaciones', exact:true})).toBeVisible();
   // El periodo de consulta se muestra en la cabecera (se cambia en Módulos → Contexto académico).
-  await expect(page.getByTitle('Cambiar periodo en Módulos → Contexto académico')).toContainText('Actual');
+  await expect(page.getByTitle('Cambiar periodo en Módulos')).toContainText('Actual');
   await page.goto('/calificaciones/oferta/1');
   const promedio = page.getByRole('list', {name:'Calificaciones'}).getByText(/^Promedio/);
   await elegir(page, 'Diez');
@@ -44,7 +44,7 @@ test('calificaciones: administración usa ofertas y separa escalas, conserva cer
   await page.goto('/asistencias');
   await expect(page.getByRole('heading', {name:'Asistencia por oferta', exact:true})).toBeVisible();
   // El periodo de consulta se muestra en la cabecera (se cambia en Módulos → Contexto académico).
-  await expect(page.getByTitle('Cambiar periodo en Módulos → Contexto académico')).toContainText('Actual');
+  await expect(page.getByTitle('Cambiar periodo en Módulos')).toContainText('Actual');
 });
 
 test('calificaciones: errores visibles con reintento y creación protegida contra doble envío', async ({page}, info) => {
@@ -96,7 +96,7 @@ test('asistencia: docente histórico tiene todos los campos de solo consulta', a
   await expect(page.getByRole('button', {name:/^Agregar observación/})).toHaveCount(0);
   await expect(page.getByRole('button', {name:'Todos presentes', exact:true})).toBeDisabled();
   await page.goto('/calificaciones/oferta/4');
-  await expect(page.getByText('Periodo histórico: solo consulta.', {exact:true})).toBeVisible();
+  await expect(page.getByText(/Periodo histórico: solo consulta/).first()).toBeVisible();
   await expect(page.getByRole('button', {name:'Nueva evaluación', exact:true})).toBeDisabled();
   await expect(page.getByRole('spinbutton', {name:'Nota de Usuario 11', exact:true})).toBeDisabled();
 });

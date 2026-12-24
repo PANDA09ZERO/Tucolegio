@@ -75,7 +75,7 @@ const normalize = (value: string) =>
 export default function ModulesPage() {
   const { user } = useAuth();
   const { countFor } = useNotifications();
-  const { aplica, periodo, esHistorico, todos } = usePeriodo();
+  const { aplica, esHistorico } = usePeriodo();
   const [search, setSearch] = useState('');
 
   useEffect(() => {
@@ -123,6 +123,7 @@ export default function ModulesPage() {
   return (
     <div className="space-y-6">
       <PageHeading title="Módulos" description="Todo lo que puedes hacer, en un solo sitio." />
+      <div className="modulos-arriba">
       <div className="relative">
         <label htmlFor="module-search" className="sr-only">
           Buscar módulo
@@ -150,24 +151,20 @@ export default function ModulesPage() {
           </button>
         )}
       </div>
-      {aplica && (
-        <section id="contexto-academico" className="aviso-suave" aria-labelledby="contexto-titulo">
-          <div className="min-w-0">
-            <h2 id="contexto-titulo">
-              {todos ? 'Estás viendo todos los periodos' : `Estás viendo el periodo ${periodo?.nombre ?? ''}`}
-            </h2>
+        {aplica && (
+          <section id="contexto-academico" aria-label="Periodo" className="modulos-periodo">
+            <label>
+              <span>Periodo</span>
+              <PeriodoSelector />
+            </label>
             <p>
               {esHistorico
                 ? 'Es un periodo anterior: solo se puede consultar.'
-                : 'Se aplica a todo el sistema. Los periodos anteriores son solo de consulta.'}
+                : 'Se aplica a todo el sistema. Los anteriores son solo de consulta.'}
             </p>
-          </div>
-          <label className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-            <span className="font-semibold">Cambiar periodo</span>
-            <PeriodoSelector />
-          </label>
-        </section>
-      )}
+          </section>
+        )}
+      </div>
       <p role="status" className={query ? 'text-gray-500' : 'sr-only'}>
         {count} {count === 1 ? 'acceso disponible' : 'accesos disponibles'}
         {query ? ' para tu búsqueda' : ''}
