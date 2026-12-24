@@ -49,7 +49,7 @@
     "pg": "^8.23.1",
     "saxes": "^6.0.0",
     "tar": "^8.1.0",
-    "web-push": "^4.0.0",
+    "web-push": "^3.6.7",
     "yauzl": "^3.4.0"
   },
   "devDependencies": {
