@@ -16,6 +16,7 @@ import {
 const RiskPieChart = lazy(() => import('./RiskPieChart'));
 const wideScreen = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
 import StatCard from '../../components/ui/StatCard';
+import PendientesCard from '../../components/ui/PendientesCard';
 import { dashboardApi, alertasApi, matriculasApi, periodosApi } from '../../api/endpoints';
 import type { DashboardStats, Alerta } from '../../types';
 import { useAuth } from '../../context/AuthContext';
@@ -140,6 +141,11 @@ export default function DashboardPage() {
 
   return (
     <>
+      {!wideScreen() && (
+        <div className="mb-5">
+          <PendientesCard />
+        </div>
+      )}
       {mobileStats && (
         <MobileDashboard stats={mobileStats} activity={actividad} scope={scope} periodId={periodoId} />
       )}
@@ -151,6 +157,8 @@ export default function DashboardPage() {
           </h1>
           <p>{periodo ? `${periodo.nombre} · ${esHistorico ? 'histórico' : 'vigente'}` : user?.rol}</p>
         </div>
+
+        {wideScreen() && <PendientesCard />}
 
         {/* Estadísticas compactas */}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-6">

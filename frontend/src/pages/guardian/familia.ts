@@ -1,9 +1,18 @@
-export type VistaFamilia = 'resumen' | 'cursos' | 'calificaciones' | 'asistencia' | 'incidencias';
+export type VistaFamilia =
+  | 'resumen'
+  | 'cursos'
+  | 'calificaciones'
+  | 'asistencia'
+  | 'pagos'
+  | 'libreta'
+  | 'incidencias';
 export const vistasFamilia: Record<VistaFamilia, string> = {
   resumen: 'Resumen',
   cursos: 'Cursos y horarios',
   calificaciones: 'Calificaciones',
   asistencia: 'Asistencia',
+  pagos: 'Pagos',
+  libreta: 'Libreta',
   incidencias: 'Conducta'
 };
 export interface AsistenciaFamilia {
@@ -35,7 +44,16 @@ export interface ResumenFamilia {
   };
   pendientes: { inasistencias: AsistenciaFamilia[] };
 }
+type Cobro = {
+  id: number;
+  monto: number | string;
+  estado: 'pendiente' | 'pagado' | 'vencido' | 'descuento';
+  fecha_pago: string | null;
+};
 export interface DetalleFamilia extends ResumenFamilia {
+  pago_matricula: Cobro | null;
+  mensualidades: (Cobro & { mes: string; año: number })[];
+  libretas: { id: number; version: number; grado: string; emitida_en: string }[];
   matriculas: {
     id: number;
     grado: string;

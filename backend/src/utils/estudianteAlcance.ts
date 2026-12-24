@@ -76,3 +76,28 @@ export async function horariosDelAlumno(alumnoId: number, periodoId?: number) {
   );
   return rows;
 }
+export async function pagosDelAlumno(alumnoId: number, periodoId: number) {
+  const [matricula] = await pool.query<RowDataPacket[]>(
+    `SELECT id,monto,estado,TO_CHAR(fecha_pago,'YYYY-MM-DD') fecha_pago
+    FROM pagos_matricula WHERE alumno_id = ? AND periodo_academico_id = ?`,
+    [alumnoId, periodoId]
+  );
+  const [mensualidades] = await pool.query<RowDataPacket[]>(
+    `SELECT id,monto,mes,año,estado,
+    TO_CHAR(fecha_pago,'YYYY-MM-DD') fecha_pago,observaciones FROM mensualidades
+    WHERE alumno_id = ? AND periodo_academico_id = ? ORDER BY año,ARRAY_POSITION(ARRAY['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'], mes::text),id`,
+    [alumnoId, periodoId]
+  );
+  return { pago_matricula: matricula[0] || null, mensualidades };
+}
+// Alumnos que puede ver una familia: el propio alumno, o los vinculados al apoderado.
+export function familiaScope(alias: string, userId: number, rol: string) {
+  return {
+    sql:
+      rol === 'apoderado'
+        ? `EXISTS (SELECT 1 FROM apoderado_alumno aa JOIN apoderados ap ON ap.id = aa.apoderado_id
+             WHERE aa.alumno_id = ${alias}.id AND ap.usuario_id = ?)`
+        : `${alias}.usuario_id = ?`,
+    params: [userId]
+  };
+}

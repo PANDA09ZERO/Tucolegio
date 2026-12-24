@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, useRef, ReactNode } fro
 import { authApi } from '../api/endpoints';
 import type { User, AuthState } from '../types';
 import toast from 'react-hot-toast';
+import { apagarPush } from '../hooks/usePush';
 interface AuthContextType extends AuthState {
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
@@ -14,12 +15,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ ...empty, isLoading: true });
   const [sessionError, setSessionError] = useState('');
   const generation = useRef(0);
-  const logout = () => {
+  // Fin de sesión por token vencido: los avisos del celular siguen activos.
+  const clearSession = () => {
     generation.current++;
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setSessionError('');
     setState(empty);
+  };
+  const logout = () => {
+    void apagarPush();
+    clearSession();
   };
   const validUser = (u: any): u is User =>
     !!u &&
@@ -51,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error: any) {
       if (current !== generation.current) return;
       if (error.response?.status === 401) {
-        logout();
+        clearSession();
         return;
       }
       setState(empty);
@@ -60,7 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
   useEffect(() => {
     void refreshProfile();
-    const invalid = () => logout();
+    const invalid = () => clearSession();
     const changed = (e: StorageEvent) => {
       if (e.key === 'token') void refreshProfile();
     };

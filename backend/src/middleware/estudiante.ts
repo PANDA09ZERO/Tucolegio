@@ -9,6 +9,7 @@ export function limitarEstudiante(req: AuthRequest, res: Response, next: NextFun
   const read = req.method === 'GET' || req.method === 'HEAD';
   const reads = [
     /^\/auth\/profile$/,
+    /^\/(pendientes|tareas\/mias)$/,
     /^\/estudiante\/(contexto|periodo|cursos\/\d+)$/,
     /^\/alumnos\/\d+(?:\/horario)?$/,
     /^\/calificaciones\/alumno\/\d+$/,
@@ -16,14 +17,14 @@ export function limitarEstudiante(req: AuthRequest, res: Response, next: NextFun
     /^\/horarios\/calendario$/,
     /^\/documentos(?:\/.*)?$/,
     /^\/alertas(?:\/estadisticas)?$/,
-    /^\/notificaciones(?:\/(no-leidas|\d+(?:\/respuestas)?))?$/
+    /^\/notificaciones(?:\/(no-leidas|push|\d+(?:\/respuestas)?))?$/
   ];
   const permittedWrite =
     (req.method === 'PUT' &&
       (path === '/auth/change-password' ||
         /^\/notificaciones\/(\d+\/marcar-leida|marcar-todas-leidas)$/.test(path))) ||
     (req.method === 'DELETE' && /^\/notificaciones\/\d+$/.test(path)) ||
-    (req.method === 'POST' && /^\/notificaciones\/(\d+\/respuestas|eliminar)$/.test(path)) ||
+    (req.method === 'POST' && /^\/notificaciones\/(\d+\/respuestas|eliminar|push)$/.test(path)) ||
     (req.method === 'POST' && /^\/documentos\/formularios\/\d+\/envios$/.test(path));
   if ((read && reads.some((pattern) => pattern.test(path))) || permittedWrite) return next();
   return sendError(

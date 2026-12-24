@@ -1,5 +1,6 @@
 import { Pool, PoolConnection, RowDataPacket } from '../config/postgres';
 import { logError } from './logger';
+import { enviarPush } from './push';
 import { profesorAlumnoScope } from './profesorAlcance';
 
 type Db = Pool | PoolConnection;
@@ -66,6 +67,7 @@ export async function avisarFamilia(
         ])
       ]
     );
+    void enviarPush(filas);
     return filas.length;
   } catch (error) {
     logError('No se pudo avisar a la familia del alumno:', error);

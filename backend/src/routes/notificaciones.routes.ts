@@ -11,7 +11,9 @@ import {
   enviarNotificacionMasiva,
   getRespuestas,
   createRespuesta,
-  deleteNotificaciones
+  deleteNotificaciones,
+  getClavePush,
+  suscribirPush
 } from '../controllers/notificaciones.controller';
 import { authenticate, authorize } from '../middleware/auth';
 
@@ -21,6 +23,8 @@ router.use(authenticate);
 
 router.get('/', getAllNotificaciones);
 router.get('/no-leidas', getNotificacionesNoLeidas);
+router.get('/push', getClavePush);
+router.post('/push', suscribirPush);
 router.get('/:id', getNotificacionById);
 router.get('/:id/respuestas', getRespuestas);
 // Responden el destinatario y la administración; el controlador verifica el acceso.

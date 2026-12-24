@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { profesorPersonalApi, configuracionApi, horariosApi, notificacionesApi } from '../../api/endpoints';
 import { useAuth } from '../../context/AuthContext';
 import Badge from '../../components/ui/Badge';
+import PendientesCard from '../../components/ui/PendientesCard';
 export default function ProfesorPanelPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -96,6 +97,7 @@ export default function ProfesorPanelPage() {
           </Badge>
         )}
       </header>
+      <PendientesCard key={reload} />
       {loading ? (
         <div className="card animate-pulse h-48" />
       ) : (

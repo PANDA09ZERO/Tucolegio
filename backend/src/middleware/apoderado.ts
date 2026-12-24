@@ -11,13 +11,14 @@ export function limitarApoderado(req: AuthRequest, res: Response, next: NextFunc
     /^\/auth\/profile$/,
     /^\/apoderados\/me\/alumnos$/,
     /^\/apoderados\/me\/inicio$/,
-    /^\/apoderados\/me\/alumnos\/\d+\/resumen$/,
+    /^\/apoderados\/me\/alumnos\/\d+\/(resumen|libretas\/\d+)$/,
+    /^\/(pendientes|tareas\/mias)$/,
     /^\/alumnos\/\d+(?:\/horario)?$/,
     /^\/calificaciones\/alumno\/\d+$/,
     /^\/asistencias\/alumno\/\d+$/,
     /^\/incidencias\/alumno\/\d+$/,
     /^\/documentos(?:\/.*)?$/,
-    /^\/notificaciones(?:\/(no-leidas|\d+(?:\/respuestas)?))?$/
+    /^\/notificaciones(?:\/(no-leidas|push|\d+(?:\/respuestas)?))?$/
   ];
 
   const allowedFormSubmission =
@@ -26,7 +27,7 @@ export function limitarApoderado(req: AuthRequest, res: Response, next: NextFunc
   const allowedNotificationWrite =
     (req.method === 'PUT' && /^\/notificaciones\/(\d+\/marcar-leida|marcar-todas-leidas)$/.test(apiPath)) ||
     (req.method === 'DELETE' && /^\/notificaciones\/\d+$/.test(apiPath)) ||
-    (req.method === 'POST' && /^\/notificaciones\/(\d+\/respuestas|eliminar)$/.test(apiPath));
+    (req.method === 'POST' && /^\/notificaciones\/(\d+\/respuestas|eliminar|push)$/.test(apiPath));
 
   if (
     (isRead && allowedGuardianReads.some((pattern) => pattern.test(apiPath))) ||

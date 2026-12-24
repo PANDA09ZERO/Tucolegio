@@ -8,7 +8,6 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { NavigationContext } from '../../context/NavigationContext';
 import Sidebar from './Sidebar';
-import TaskPanel from './TaskPanel';
 import ContentHeader from './ContentHeader';
 
 import BottomNavigation from './BottomNavigation';
@@ -41,7 +40,6 @@ export default function AppLayout({ children, title }: AppLayoutProps) {
   const isCourseDetail = pathname.startsWith('/cursos/');
   const showHeader =
     !isCourseDetail && RUTAS_CON_HEADER.some((r) => pathname === r || pathname.startsWith(r + '/'));
-  const showTasks = pathname === '/cursos';
 
   return (
     <NavigationContext.Provider value={{ openModules, openProfile }}>
@@ -132,15 +130,12 @@ export default function AppLayout({ children, title }: AppLayoutProps) {
             )}
           </header>
           {showHeader && <ContentHeader title={title} />}
-          <div
-            className={`flex min-h-0 min-w-0 flex-1 overflow-hidden ${showTasks ? 'flex-col lg:flex-row' : ''}`}
-          >
+          <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
             <main className="app-surface min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-gray-50 dark:bg-slate-950 dark:lg:bg-gray-900 px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-6 lg:px-8 lg:pt-8 lg:pb-12">
               <div className="app-page">
                 <Suspense fallback={<PageLoader />}>{children}</Suspense>
               </div>
             </main>
-            {showTasks && <TaskPanel />}
           </div>
         </div>
         <BottomNavigation />

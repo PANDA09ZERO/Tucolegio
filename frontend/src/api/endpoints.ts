@@ -242,7 +242,21 @@ export const notificacionesApi = {
     client.post<ApiResponse<{ eliminadas: number }>>('/notificaciones/eliminar', { ids }),
   getRespuestas: (id: number) => client.get<ApiResponse<any>>(`/notificaciones/${id}/respuestas`),
   responder: (id: number, mensaje: string) =>
-    client.post<ApiResponse>(`/notificaciones/${id}/respuestas`, { mensaje })
+    client.post<ApiResponse>(`/notificaciones/${id}/respuestas`, { mensaje }),
+  clavePush: () => client.get<ApiResponse<{ clave: string | null }>>('/notificaciones/push'),
+  suscribirPush: (data: PushSubscriptionJSON) => client.post<ApiResponse>('/notificaciones/push', data)
+};
+
+export type Pendiente = { id: string; titulo: string; detalle: string; accion: string; link: string };
+export type TareaCursoItem = { id: number; texto: string; fecha_entrega: string };
+export type TareaFamilia = TareaCursoItem & { alumno_id: number; alumno: string; curso: string };
+export const tareasApi = {
+  pendientes: () => client.get<ApiResponse<Pendiente[]>>('/pendientes'),
+  mias: () => client.get<ApiResponse<TareaFamilia[]>>('/tareas/mias'),
+  deOferta: (ofertaId: number) => client.get<ApiResponse<TareaCursoItem[]>>(`/tareas/oferta/${ofertaId}`),
+  crear: (ofertaId: number, data: { texto: string; fecha_entrega: string; avisar: boolean }) =>
+    client.post<ApiResponse<{ id: number }>>(`/tareas/oferta/${ofertaId}`, data),
+  eliminar: (ofertaId: number, id: number) => client.delete<ApiResponse>(`/tareas/oferta/${ofertaId}/${id}`)
 };
 
 // Mensualidades
@@ -530,7 +544,9 @@ export const familiaApi = {
   getDetalle: (id: number, periodo_id?: string) =>
     client.get<ApiResponse<DetalleFamilia>>(`/apoderados/me/alumnos/${id}/resumen`, {
       params: periodo_id === undefined ? undefined : { periodo_id }
-    })
+    }),
+  getLibreta: (id: number, emisionId: number) =>
+    client.get<ApiResponse<IssuedReport>>(`/apoderados/me/alumnos/${id}/libretas/${emisionId}`)
 };
 
 export const libretasApi = {

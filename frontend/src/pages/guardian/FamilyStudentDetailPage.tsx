@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { familiaApi } from '../../api/endpoints';
 import DataTable from '../../components/ui/DataTable';
 import Badge from '../../components/ui/Badge';
 import IncidenciasAlumno from '../incidencias/IncidenciasAlumno';
+import PagosFamilia from './PagosFamilia';
+import LibretaFamilia from './LibretaFamilia';
 import { DetalleFamilia, VistaFamilia, vistasFamilia, fechaFamilia } from './familia';
 
 export default function FamilyStudentDetailPage() {
@@ -37,6 +39,11 @@ export default function FamilyStudentDetailPage() {
       active = false;
     };
   }, [id, periodo, reload]);
+  // En el celular las pestañas no entran completas: se acerca la elegida.
+  const secciones = useRef<HTMLElement>(null);
+  useEffect(() => {
+    secciones.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [tab, data]);
   function select(key: string, value: string) {
     const next = new URLSearchParams(params);
     next.set(key, value);
@@ -93,10 +100,14 @@ export default function FamilyStudentDetailPage() {
                 </select>
               </label>
               <p className="text-sm text-gray-500">
-                Consulta académica. Los cambios de datos y vínculos se solicitan a administración.
+                Solo consulta. Los cambios de datos y vínculos se solicitan a administración.
               </p>
             </header>
-            <nav className="flex gap-2 overflow-x-auto pb-2" aria-label="Secciones del estudiante">
+            <nav
+              ref={secciones}
+              className="flex gap-2 overflow-x-auto pb-2"
+              aria-label="Secciones del estudiante"
+            >
               {(Object.keys(vistasFamilia) as VistaFamilia[]).map((v) => (
                 <button
                   key={v}
@@ -239,6 +250,8 @@ export default function FamilyStudentDetailPage() {
                 />
               </section>
             )}
+            {tab === 'pagos' && <PagosFamilia data={data} />}
+            {tab === 'libreta' && <LibretaFamilia data={data} />}
             {tab === 'incidencias' && <IncidenciasAlumno alumnoId={Number(id)} vistaFamilia />}
           </>
         )

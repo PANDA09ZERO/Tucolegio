@@ -84,6 +84,9 @@ export function applicationSettings(env: Environment = process.env) {
     throw new Error('TRUST_PROXY debe identificar proxies/redes confiables, no todos los clientes');
   if (production && env.ALLOW_LEGACY_PASSWORDS === 'true')
     throw new Error('Las contraseñas legacy no están permitidas en producción');
+  const vapid = [env.VAPID_PUBLIC_KEY, env.VAPID_PRIVATE_KEY, env.VAPID_SUBJECT].filter(Boolean).length;
+  if (vapid && vapid < 3)
+    throw new Error('Los avisos al celular requieren VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY y VAPID_SUBJECT');
   return {
     production,
     origins,

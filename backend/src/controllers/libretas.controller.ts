@@ -8,6 +8,7 @@ import { positiveId } from '../utils/academicValidation';
 import { sendError, sendSuccess } from '../utils/response';
 import { logError } from '../utils/logger';
 import { defaultPolicy, validatePolicy, calculateReport, LibretaPolicy } from '../utils/libretaRules';
+import { avisarFamilia } from '../utils/avisos';
 import { getExpedienteData } from './expediente.controller';
 const decode = (value: any) => (typeof value === 'string' ? JSON.parse(value) : value);
 const validPair = (req: AuthRequest) => positiveId(req.params.periodoId) && positiveId(req.params.gradoId);
@@ -202,7 +203,8 @@ export async function emitLibreta(req: AuthRequest, res: Response) {
     const p = Number(req.params.periodoId),
       g = Number(req.params.gradoId),
       id = Number(req.params.id);
-    if (!(await pair(db, p, g, true))) return sendError(res, 'Grado y periodo no encontrados', 404);
+    const contexto = await pair(db, p, g, true);
+    if (!contexto) return sendError(res, 'Grado y periodo no encontrados', 404);
     const [previous] = await db.query<RowDataPacket[]>(
       'SELECT id, alumno_id, periodo_academico_id, grado_id FROM libreta_emisiones WHERE solicitud_id=?',
       [req.body.solicitud_id]
@@ -243,6 +245,17 @@ export async function emitLibreta(req: AuthRequest, res: Response) {
       [id, p, g, versions[0].version, req.body.solicitud_id, JSON.stringify(contenido), req.user!.userId]
     );
     await db.commit();
+    await avisarFamilia(
+      db,
+      id,
+      {
+        titulo: 'Libreta lista: {alumno}',
+        mensaje: `Ya puedes ver y descargar la libreta de ${contexto.periodo}.`,
+        tipo: 'info',
+        linkApoderado: `/alumnos/${id}?vista=libreta&periodo_id=${p}`
+      },
+      { apoderados: true }
+    );
     return sendSuccess(res, { id: result.insertId }, 'Libreta definitiva emitida', 201);
   } catch (error) {
     return handleError(res, error);

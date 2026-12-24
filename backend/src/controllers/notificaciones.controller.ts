@@ -7,6 +7,7 @@ import { getPagination } from '../utils/pagination';
 import { RowDataPacket, ResultSetHeader } from '../config/postgres';
 import { AuthRequest } from '../types';
 import { positiveId } from '../utils/academicValidation';
+import { clavePush, enviarPush, endpointPush } from '../utils/push';
 import { seccionesPendientes } from '../utils/avisos';
 
 const TIPOS_NOTIFICACION = ['info', 'warning', 'success', 'error', 'alerta'];
@@ -147,6 +148,7 @@ export async function createNotificacion(req: Request, res: Response) {
       [datos.titulo, datos.mensaje, datos.tipo, Number(usuarioId), datos.link, datos.prioridad]
     );
 
+    void enviarPush([[Number(usuarioId), datos.link]]);
     return sendSuccess(res, { id: result.insertId }, 'Notificación creada exitosamente', 201);
   } catch (error) {
     logError('Error al crear notificación:', error);
@@ -318,6 +320,7 @@ export async function enviarNotificacionMasiva(req: Request, res: Response) {
        VALUES ?`,
       [values]
     );
+    void enviarPush(usuarios.map((u) => [Number(u.id), datos.link]));
 
     return sendSuccess(
       res,
@@ -401,6 +404,7 @@ export async function createRespuesta(req: AuthRequest, res: Response) {
         'UPDATE notificaciones SET leida = 0, fecha_leida = NULL, respuesta_pendiente = 0 WHERE id = ?',
         [acceso.notificacion.id]
       );
+      void enviarPush([[Number(acceso.notificacion.usuario_id), acceso.notificacion.link]]);
     } else {
       await pool.query('UPDATE notificaciones SET respuesta_pendiente = 1 WHERE id = ?', [
         acceso.notificacion.id
@@ -410,5 +414,38 @@ export async function createRespuesta(req: AuthRequest, res: Response) {
   } catch (error) {
     logError('Error al responder notificación:', error);
     return sendError(res, 'Error al enviar la respuesta');
+  }
+}
+
+// Avisos con el celular bloqueado. Sin claves VAPID configuradas la función queda apagada.
+export function getClavePush(_req: AuthRequest, res: Response) {
+  return sendSuccess(res, { clave: clavePush() });
+}
+
+const MAX_EQUIPOS = 10;
+export async function suscribirPush(req: AuthRequest, res: Response) {
+  if (!clavePush()) return sendError(res, 'El colegio aún no activó los avisos al celular', 409);
+  const { endpoint, keys } = req.body || {};
+  // Tamaños fijos del estándar Web Push; con otros el envío fallaría siempre.
+  const claveValida = (v: unknown, bytes: number) =>
+    typeof v === 'string' && v.length <= 100 && Buffer.from(v, 'base64url').length === bytes;
+  if (!endpointPush(endpoint) || !claveValida(keys?.p256dh, 65) || !claveValida(keys?.auth, 16))
+    return sendError(res, 'Este navegador envió datos de aviso inválidos', 400);
+  try {
+    // Un celular compartido pertenece a la última cuenta que entró.
+    await pool.query(
+      `INSERT INTO push_suscripciones (usuario_id, endpoint, p256dh, auth) VALUES (?, ?, ?, ?)
+       ON CONFLICT (endpoint) DO UPDATE SET usuario_id = EXCLUDED.usuario_id, p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth`,
+      [req.user!.userId, endpoint, keys.p256dh, keys.auth]
+    );
+    await pool.query(
+      `DELETE FROM push_suscripciones WHERE usuario_id = ? AND id NOT IN (
+         SELECT id FROM push_suscripciones WHERE usuario_id = ? ORDER BY id DESC LIMIT ${MAX_EQUIPOS})`,
+      [req.user!.userId, req.user!.userId]
+    );
+    return sendSuccess(res, null, 'Avisos activados en este equipo', 201);
+  } catch (error) {
+    logError('Error al activar avisos:', error);
+    return sendError(res, 'No se pudieron activar los avisos');
   }
 }

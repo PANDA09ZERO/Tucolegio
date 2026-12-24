@@ -37,6 +37,8 @@ import reportesRoutes from './routes/reportes.routes';
 import seedRoutes from './routes/seed.routes';
 import configuracionRoutes from './routes/configuracion.routes';
 import evaluacionesRoutes from './routes/evaluaciones.routes';
+import tareasRoutes from './routes/tareas.routes';
+import { getPendientes } from './controllers/pendientes.controller';
 import { limitarEstudiante } from './middleware/estudiante';
 import { authenticate } from './middleware/auth';
 import { AuthRequest } from './types';
@@ -109,9 +111,10 @@ for (const router of [
   pagosMatriculaRoutes,
   reportesRoutes,
   configuracionRoutes,
-  estudianteRoutes
+  estudianteRoutes,
+  tareasRoutes
 ])
-  for (const param of ['id', 'alumnoId', 'alumno_id', 'curso_id', 'periodoId', 'gradoId', 'matriculaId', 'evaluacionId'])
+  for (const param of ['id', 'alumnoId', 'alumno_id', 'curso_id', 'periodoId', 'gradoId', 'matriculaId', 'evaluacionId', 'emisionId', 'ofertaId'])
     router.param(param, (_req, res, next, value) =>
       /^-?\d{1,9}$/.test(value) ? next() : sendError(res, 'Registro no encontrado', 404)
     );
@@ -125,6 +128,8 @@ app.use('/api/profesores', profesoresRoutes);
 app.use('/api/cursos', cursosRoutes);
 app.use('/api/calificaciones', calificacionesRoutes);
 app.use('/api/evaluaciones', evaluacionesRoutes);
+app.use('/api/tareas', tareasRoutes);
+app.get('/api/pendientes', authenticate, getPendientes);
 app.use('/api/asistencias', asistenciasRoutes);
 app.use('/api/documentos', documentosRoutes);
 app.use('/api/horarios', horariosRoutes);

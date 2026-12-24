@@ -4,6 +4,9 @@ import { Users } from 'lucide-react';
 import { familiaApi } from '../../api/endpoints';
 import Badge from '../../components/ui/Badge';
 import InstallAppCard from '../../components/ui/InstallAppCard';
+import AvisosCelularCard from '../../components/ui/AvisosCelularCard';
+import ParaMananaCard from '../../components/ui/ParaMananaCard';
+import PendientesCard from '../../components/ui/PendientesCard';
 import { ResumenFamilia, vistasFamilia, VistaFamilia } from './familia';
 export default function FamilyStudentsPage() {
   const [data, setData] = useState<ResumenFamilia[]>([]),
@@ -35,6 +38,7 @@ export default function FamilyStudentsPage() {
   return (
     <div className="space-y-4">
       <InstallAppCard />
+      <AvisosCelularCard soloInvitar />
       <header className="card flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold">Estudiantes a mi cargo</h1>
@@ -44,6 +48,8 @@ export default function FamilyStudentsPage() {
           Actualizar
         </button>
       </header>
+      <ParaMananaCard key={`tareas-${reload}`} conNombre />
+      {!loading && data.length > 0 && <PendientesCard key={`pendientes-${reload}`} />}
       {loading ? (
         <div className="card" role="status">
           <p>Cargando estudiantes y sus resúmenes…</p>

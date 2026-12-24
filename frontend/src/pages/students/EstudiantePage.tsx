@@ -3,6 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { estudianteApi, notificacionesApi } from '../../api/endpoints';
 import { useAuth } from '../../context/AuthContext';
 import DataTable from '../../components/ui/DataTable';
+import ParaMananaCard from '../../components/ui/ParaMananaCard';
+import PendientesCard from '../../components/ui/PendientesCard';
 import Badge from '../../components/ui/Badge';
 import WeeklySchedule from '../../components/academics/WeeklySchedule';
 
@@ -223,6 +225,12 @@ export default function EstudiantePage({ vista = 'inicio' }: { vista?: Vista }) 
           </Badge>
         )}
       </header>
+      {vista === 'inicio' && (
+        <>
+          <ParaMananaCard key={`tareas-${reload}`} />
+          <PendientesCard key={`pendientes-${reload}`} />
+        </>
+      )}
       {vista === 'inicio' && (
         <section className="card">
           <h2 className="mb-3 font-semibold">Avisos personales</h2>

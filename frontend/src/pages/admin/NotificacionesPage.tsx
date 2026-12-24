@@ -1,3 +1,4 @@
+import AvisosCelularCard from '../../components/ui/AvisosCelularCard';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, Check, Trash2, Plus, Send, MessageSquare, Volume2, VolumeX } from 'lucide-react';
 import DataTable from '../../components/ui/DataTable';
@@ -360,6 +361,8 @@ export default function NotificacionesPage() {
           </button>
         </div>
       </div>
+
+      <AvisosCelularCard />
 
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3 flex-wrap">

@@ -97,3 +97,36 @@ self.addEventListener('fetch', (event) => {
     })()
   );
 });
+
+// Avisos con el celular bloqueado. Texto general: la pantalla bloqueada la puede ver cualquiera.
+self.addEventListener('push', (event) => {
+  let link = '/';
+  try {
+    link = event.data.json().link || '/';
+  } catch {
+    // aviso sin contenido: abre el inicio
+  }
+  event.waitUntil(
+    self.registration.showNotification('Tienes un aviso del colegio', {
+      body: 'Toca para verlo.',
+      icon: '/assets/pwa-192.png',
+      data: { link }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.link || '/', self.location.origin);
+  event.waitUntil(
+    (async () => {
+      const abiertas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const ventana = url.origin === self.location.origin && abiertas[0];
+      if (ventana) {
+        await ventana.focus();
+        return ventana.navigate(url.href).catch(() => self.clients.openWindow(url.href));
+      }
+      return self.clients.openWindow(url.href);
+    })()
+  );
+});

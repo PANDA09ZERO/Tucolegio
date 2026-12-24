@@ -38,6 +38,10 @@ npm run dev
 
 El instalador rechaza tablas existentes. No reinstalar sobre datos.
 
+Una base ya instalada se actualiza con los archivos de `database/migrations/`, en orden y con un respaldo previo. Después se registra la versión con `npm run db:baseline -- --backup-confirmed --schema-reviewed`.
+
+**Avisos con el celular bloqueado (opcional).** Genera las claves una sola vez con `npx web-push generate-vapid-keys` y ponlas en `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT` del backend. Sin ellas la opción no aparece. Necesita HTTPS y la versión compilada del frontend; en iPhone hay que instalar la app primero.
+
 Con Supabase usar los datos de **Connect → Session pooler** (puerto 5432), `DB_SSL=true` y `DB_SSL_CA_FILE` con el certificado de **Database → Settings**. Todas las tablas tienen RLS activo sin políticas: solo el backend puede leerlas, nunca la clave pública de Supabase. El backend de producción arranca con `npm start` después de compilar, utilizando `dist/server.js`.
 
 Los seeds son opcionales y exclusivos de una base de desarrollo desechable. Requieren `ENABLE_DEMO_SEED=true` explícito; se bloquean en producción. No importar `database/seed.sql` ni ejecutar seeds en una base institucional.

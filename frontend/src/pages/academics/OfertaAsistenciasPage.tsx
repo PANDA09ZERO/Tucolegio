@@ -6,6 +6,7 @@ import { asistenciasApi, configuracionApi } from '../../api/endpoints';
 import type { Asistencia, OfertaAcademica } from '../../types';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
+import TareaCurso from './TareaCurso';
 
 type AttendanceState = Asistencia['estado'];
 type AttendanceMark = { estado: AttendanceState; minutos_tardanza: number; observaciones: string };
@@ -289,6 +290,7 @@ export default function OfertaAsistenciasPage() {
       </div>
 
       {!esHistorial ? (
+        <>
         <section className="card overflow-hidden p-0">
           <div className="flex flex-col gap-3 border-b border-gray-200 p-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -433,6 +435,8 @@ export default function OfertaAsistenciasPage() {
             </div>
           )}
         </section>
+        <TareaCurso ofertaId={Number(ofertaId)} fin={oferta.fecha_fin} soloLectura={soloLectura} />
+        </>
       ) : (
         <section className="space-y-4">
           <div className="card flex flex-wrap items-end gap-3">

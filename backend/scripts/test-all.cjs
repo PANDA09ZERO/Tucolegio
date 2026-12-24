@@ -19,6 +19,7 @@ for (const file of [
   'operations.test.cjs',
   'asignaciones.integration.test.cjs',
   'familia.test.cjs',
+  'tareas-avisos.integration.test.cjs',
   'incidencias.test.cjs',
   'alertas-reglas.test.cjs',
   'integral.test.cjs',

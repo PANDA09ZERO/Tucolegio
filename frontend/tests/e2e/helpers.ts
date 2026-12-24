@@ -10,8 +10,10 @@ const cards = (page: Page) => page.getByRole('main').locator('details.mobile-ben
 /** Abre todas las tarjetas visibles que estén cerradas. No falla si la vista no tiene tarjetas. */
 export async function openCards(page: Page) {
   await cards(page).first().waitFor({ timeout: 5000 }).catch(() => {});
-  for (const summary of await cards(page).locator(':scope:not([open]) > summary').all()) {
-    if (await summary.isVisible()) await summary.click();
+  // De la última a la primera: al abrir una, las posiciones de las anteriores no cambian.
+  for (const summary of (await cards(page).locator(':scope:not([open]) > summary').all()).reverse()) {
+    // Si el buscador filtró la tarjeta mientras tanto, se sigue con las demás.
+    if (await summary.isVisible()) await summary.click({ timeout: 2000 }).catch(() => {});
   }
 }
 

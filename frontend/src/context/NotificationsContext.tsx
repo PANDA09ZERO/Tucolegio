@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { useLocation } from 'react-router-dom';
 import { notificacionesApi } from '../api/endpoints';
 import { useAuth } from './AuthContext';
+import { sincronizarPush } from '../hooks/usePush';
 
 const POLL_MS = 30_000;
 const SOUND_KEY = 'notificaciones-sonido';
@@ -87,6 +88,9 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const soundRef = useRef(soundEnabled);
   soundRef.current = soundEnabled;
   const active = isAuthenticated && !!user && !user.debe_cambiar_password;
+  useEffect(() => {
+    if (active) void sincronizarPush();
+  }, [active, user?.id]);
 
   const refresh = useCallback(async () => {
     if (!active) return;

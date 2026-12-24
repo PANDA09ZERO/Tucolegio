@@ -12,7 +12,7 @@ import {
   getAlumnosByApoderado
 } from '../controllers/apoderados.controller';
 import { authenticate, authorize } from '../middleware/auth';
-import { getInicioFamilia, getDetalleFamilia } from '../controllers/familia.controller';
+import { getInicioFamilia, getDetalleFamilia, getLibretaFamilia } from '../controllers/familia.controller';
 
 const router = Router();
 
@@ -20,6 +20,7 @@ router.use(authenticate);
 router.get('/me/alumnos', authorize('apoderado'), getMisAlumnos);
 router.get('/me/inicio', authorize('apoderado'), getInicioFamilia);
 router.get('/me/alumnos/:alumnoId/resumen', authorize('apoderado'), getDetalleFamilia);
+router.get('/me/alumnos/:alumnoId/libretas/:emisionId', authorize('apoderado'), getLibretaFamilia);
 router.use(authorize('administrador'));
 
 router.get('/', getAllApoderados);

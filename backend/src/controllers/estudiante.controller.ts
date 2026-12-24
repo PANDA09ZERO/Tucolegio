@@ -10,6 +10,7 @@ import {
   periodosDelAlumno,
   periodoDelAlumno,
   horariosDelAlumno,
+  pagosDelAlumno,
   idEstudiante,
   ErrorEstudiante
 } from '../utils/estudianteAlcance';
@@ -84,17 +85,7 @@ async function datosPeriodo(alumnoId: number, periodoId: number) {
     ORDER BY attendance.fecha DESC,cu.nombre,attendance.id`,
     [periodoId, alumnoId]
   );
-  const [matricula] = await pool.query<RowDataPacket[]>(
-    `SELECT id,monto,estado,TO_CHAR(fecha_pago,'YYYY-MM-DD') fecha_pago
-    FROM pagos_matricula WHERE alumno_id = ? AND periodo_academico_id = ?`,
-    [alumnoId, periodoId]
-  );
-  const [mensualidades] = await pool.query<RowDataPacket[]>(
-    `SELECT id,monto,mes,año,estado,
-    TO_CHAR(fecha_pago,'YYYY-MM-DD') fecha_pago,observaciones FROM mensualidades
-    WHERE alumno_id = ? AND periodo_academico_id = ? ORDER BY año,ARRAY_POSITION(ARRAY['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'], mes::text),id`,
-    [alumnoId, periodoId]
-  );
+  const pagos = await pagosDelAlumno(alumnoId, periodoId);
   const horarios = await horariosDelAlumno(alumnoId, periodoId);
   return {
     cursos,
@@ -102,8 +93,7 @@ async function datosPeriodo(alumnoId: number, periodoId: number) {
     evaluaciones,
     asistencias,
     horarios,
-    pago_matricula: matricula[0] || null,
-    mensualidades
+    ...pagos
   };
 }
 export async function getPeriodoEstudiante(req: AuthRequest, res: Response) {

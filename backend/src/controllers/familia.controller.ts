@@ -6,7 +6,8 @@ import { AuthRequest } from '../types';
 import { positiveId } from '../utils/academicValidation';
 import { obtenerMatriculasAlumno } from '../utils/matriculasAlumno';
 import { asistenciaSourceSql, rendimientoSourceSql } from '../utils/reporteAcademico';
-import { horariosDelAlumno } from '../utils/estudianteAlcance';
+import { horariosDelAlumno, pagosDelAlumno } from '../utils/estudianteAlcance';
+import { getIssuedLibreta } from './libretas.controller';
 import { sendError, sendSuccess } from '../utils/response';
 import { logError } from '../utils/logger';
 
@@ -84,15 +85,27 @@ async function resumen(alumno: RowDataPacket, selected?: number, detalle = false
     },
     pendientes: { inasistencias: ausencias }
   };
-  return detalle
-    ? {
-        ...result,
-        matriculas,
-        calificaciones: notas,
-        asistencias: asistencia,
-        horarios: periodo ? await horariosDelAlumno(alumno.id, Number(periodo.id)) : []
-      }
-    : result;
+  if (!detalle) return result;
+  // Solo la última versión de cada libreta: las anteriores quedaron reemplazadas.
+  const [libretas] = periodo
+    ? await pool.query<RowDataPacket[]>(
+        `SELECT DISTINCT ON (l.grado_id) l.id,l.version,g.nombre grado,l.contenido->>'emitida_en' emitida_en
+    FROM libreta_emisiones l JOIN grados g ON g.id=l.grado_id
+    WHERE l.alumno_id=? AND l.periodo_academico_id=? ORDER BY l.grado_id,l.version DESC`,
+        [alumno.id, periodo.id]
+      )
+    : [[]];
+  return {
+    ...result,
+    ...(periodo
+      ? await pagosDelAlumno(alumno.id, Number(periodo.id))
+      : { pago_matricula: null, mensualidades: [] }),
+    libretas,
+    matriculas,
+    calificaciones: notas,
+    asistencias: asistencia,
+    horarios: periodo ? await horariosDelAlumno(alumno.id, Number(periodo.id)) : []
+  };
 }
 
 export async function getInicioFamilia(req: AuthRequest, res: Response) {
@@ -126,4 +139,17 @@ export async function getDetalleFamilia(req: AuthRequest, res: Response) {
     logError('Error al consultar detalle familiar', error);
     return sendError(res, 'No se pudo cargar el detalle del estudiante. Intente nuevamente');
   }
+}
+export async function getLibretaFamilia(req: AuthRequest, res: Response) {
+  if (!positiveId(req.params.alumnoId) || !positiveId(req.params.emisionId))
+    return sendError(res, 'Libreta inválida', 400);
+  try {
+    if (!(await vinculados(req.user!.userId, Number(req.params.alumnoId))).length)
+      return sendError(res, 'Estudiante no encontrado entre sus vínculos', 404);
+  } catch (error) {
+    logError('Error al consultar la libreta de la familia', error);
+    return sendError(res, 'No se pudo cargar la libreta. Intente nuevamente');
+  }
+  req.params.id = req.params.alumnoId;
+  return getIssuedLibreta(req, res);
 }

@@ -4,7 +4,7 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const postgres = require('../dist/config/postgres');
 const { databaseSettings } = require('../dist/config/environment');
-const version = '20261223_postgresql';
+const version = '20261224_tareas_y_avisos';
 const schemaPath = path.resolve(__dirname, '../../database/schema.sql');
 const identifier = (value) => {
   if (!/^[a-zA-Z0-9_]+$/.test(value || '')) throw new Error('Identificador de base inválido');
