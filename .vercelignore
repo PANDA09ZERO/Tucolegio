@@ -1,0 +1,15 @@
+docs
+deploy
+video-guia
+.claude
+.github
+backend/tests
+backend/uploads
+backend/var
+backend/dist
+frontend/tests
+frontend/dist
+frontend/dist-e2e
+frontend/test-results
+node_modules
+.env*

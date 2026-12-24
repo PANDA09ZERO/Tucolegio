@@ -4,7 +4,7 @@ async function login(page: Page) {
   await page.goto('/login');
   await page.locator('input[type=email]').fill('user1@test.local');
   await page.locator('input[type=password]').fill('originalTest');
-  await page.getByRole('button', { name: 'Iniciar Sesión', exact: true }).click();
+  await page.getByRole('button', { name: 'Ingresar', exact: true }).click();
   await expect(page).not.toHaveURL(/login$/);
 }
 

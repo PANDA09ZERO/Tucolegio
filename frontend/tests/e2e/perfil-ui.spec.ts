@@ -4,7 +4,7 @@ async function login(page: Page, id: number) {
   await page.locator('input[type=email]').fill(`user${id}@test.local`);
   await page.locator('input[type=password]').fill('originalTest');
   const response = page.waitForResponse(r => r.url().endsWith('/api/auth/login') && r.request().method() === 'POST');
-  await page.getByRole('button', { name: 'Iniciar Sesión', exact: true }).click();
+  await page.getByRole('button', { name: 'Ingresar', exact: true }).click();
   expect((await response).status()).toBe(200);
   await expect(page).not.toHaveURL(/login$/);
 }
@@ -23,10 +23,10 @@ const profiles = [
 for (const account of profiles) {
   test(`perfil: datos propios y vista adaptable de ${account.role}`, async ({ page }, info) => {
     await login(page, account.id);
-    await page.getByRole('button', { name: 'Ver mi perfil', exact: true }).click();
+    await page.getByRole('button', { name: /Ver mi perfil|^Perfil$/ }).click();
     await expect(page).toHaveURL(new RegExp(account.path + '$'));
     const profile = page.locator('.profile-page');
-    await expect(profile.getByRole('heading', { name: 'Mi perfil', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Mi perfil', exact: true, level: 1 })).toBeVisible();
     const summary = page.getByRole('region', { name: 'Resumen de mi cuenta' });
     await expect(summary).toContainText(`Usuario ${account.id}`);
     await expect(summary).toContainText(`user${account.id}@test.local`);
@@ -61,7 +61,7 @@ for (const account of profiles) {
 
 test('perfil: cada usuario puede guardar su fecha de nacimiento y género', async ({ page }) => {
   await login(page, 2);
-  await page.getByRole('button', { name: 'Ver mi perfil', exact: true }).click();
+  await page.getByRole('button', { name: /Ver mi perfil|^Perfil$/ }).click();
   await expect(page.getByRole('heading', { name: 'Completa tus datos personales', exact: true })).toBeVisible();
   await page.getByLabel('Fecha de nacimiento', { exact: true }).fill('1995-06-14');
   await page.getByLabel('Género', { exact: true }).selectOption('F');
@@ -77,7 +77,7 @@ test('perfil: cada usuario puede guardar su fecha de nacimiento y género', asyn
 
 test('perfil: validación, visibilidad, error de servidor y envío único', async ({ page }) => {
   await login(page, 1);
-  await page.getByRole('button', { name: 'Ver mi perfil', exact: true }).click();
+  await page.getByRole('button', { name: /Ver mi perfil|^Perfil$/ }).click();
   await security(page);
   const current = page.getByLabel('Contraseña actual', { exact: true });
   const next = page.getByLabel('Nueva contraseña', { exact: true });
@@ -116,7 +116,7 @@ test('perfil: errores de carga y respuesta inválida permiten reintentar sin dat
   await login(page, 2);
   const path = '**/api/profesores/me/perfil';
   await page.route(path, route => route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ success: false, message: 'Fallo sintético de perfil' }) }));
-  await page.getByRole('button', { name: 'Ver mi perfil', exact: true }).click();
+  await page.getByRole('button', { name: /Ver mi perfil|^Perfil$/ }).click();
   await expect(page.getByRole('alert')).toContainText('Fallo sintético de perfil');
   await expect(page.getByRole('heading', { name: 'Datos personales', exact: true })).toHaveCount(0);
   await page.unroute(path);
@@ -130,7 +130,7 @@ test('perfil: errores de carga y respuesta inválida permiten reintentar sin dat
 
 test('perfil: cambiar contraseña persiste y revoca sesiones anteriores', async ({ page }) => {
   await login(page, 23);
-  await page.getByRole('button', { name: 'Ver mi perfil', exact: true }).click();
+  await page.getByRole('button', { name: /Ver mi perfil|^Perfil$/ }).click();
   const oldToken = await page.evaluate(() => localStorage.getItem('token'));
   await security(page);
   const nextPassword = 'SyntheticNewPass123'; let changed = false;

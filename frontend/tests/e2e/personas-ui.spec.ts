@@ -1,14 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
-async function login(page:Page,id=1){await page.goto('/login');await page.locator('input[type=email]').fill(`user${id}@test.local`);await page.locator('input[type=password]').fill('originalTest');await page.getByRole('button',{name:'Iniciar Sesión',exact:true}).click();await expect(page).not.toHaveURL(/login$/);}
-// DataTable muestra cada persona como tarjeta desplegable (<details>) en todas las pantallas;
-// las acciones y los datos secundarios aparecen al abrirla.
-const esc=(t:string)=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-const card=(page:Page,name:string)=>page.getByRole('main').locator('details.mobile-bento-card').filter({has:page.locator('.mobile-bento-title',{hasText:new RegExp('^'+esc(name)+'$')})});
+import { abrirRegistro, registro } from './helpers';
+async function login(page:Page,id=1){await page.goto('/login');await page.locator('input[type=email]').fill(`user${id}@test.local`);await page.locator('input[type=password]').fill('originalTest');await page.getByRole('button',{name:'Ingresar',exact:true}).click();await expect(page).not.toHaveURL(/login$/);}
+const card=registro;
 // La lista se recarga tras escribir en el buscador y vuelve a dibujar las tarjetas cerradas: reintenta abrir y pulsar.
-async function clickInCard(page:Page,name:string,button:string){await expect(async()=>{const c=card(page,name);if(!await c.evaluate(d=>(d as HTMLDetailsElement).open))await c.locator('summary').click();await c.getByRole('button',{name:button,exact:true}).click({timeout:2000});}).toPass({timeout:15000});}
-// Comprueba un dato dentro de la tarjeta; reabre si la lista se redibujó tras guardar.
-async function expectInCard(page:Page,name:string,text:string){await expect(async()=>{const c=card(page,name);if(!await c.evaluate(d=>(d as HTMLDetailsElement).open))await c.locator('summary').click();await expect(c.getByText(text,{exact:true})).toBeVisible({timeout:1000});}).toPass({timeout:15000});}
-async function openCard(page:Page,name:string){const c=card(page,name);await expect(c).toBeVisible();if(!await c.evaluate(d=>(d as HTMLDetailsElement).open))await c.locator('summary').click();return c;}
+async function clickInCard(page:Page,name:string,button:string){await expect(async()=>{const c=await abrirRegistro(page,card(page,name));await c.getByRole('button',{name:button,exact:true}).click({timeout:2000});}).toPass({timeout:15000});}
+// Comprueba un dato del registro; en celular reabre si la lista se redibujó tras guardar.
+async function expectInCard(page:Page,name:string,text:string){await expect(async()=>{const c=await abrirRegistro(page,card(page,name));await expect(c.getByText(text,{exact:true})).toBeVisible({timeout:1000});}).toPass({timeout:15000});}
 for(const section of [{path:'/profesores',title:'Profesores',person:'profesor',sample:'Usuario 2',search:'Buscar profesor...',endpoint:'profesores',account:'Usuario de acceso'}, {path:'/admin/apoderados',title:'Apoderados',person:'apoderado',sample:'Usuario 21',search:'Buscar apoderado o alumno...',endpoint:'apoderados',account:'Email'}]){
  test(`personas: listado adaptable y errores de ${section.endpoint}`,async({page},info)=>{
   await login(page);await page.goto(section.path);
@@ -45,10 +42,10 @@ test('personas: profesor se registra, edita y desactiva con persistencia',async(
  await page.route(`**/api/profesores/${id}`,r=>r.request().method()==='PUT'?r.fulfill({status:500,json:{success:false,message:'No se pudo guardar el perfil sintético'}}):r.continue());
  await page.getByRole('button',{name:'Actualizar',exact:true}).click();await expect(page.getByRole('alert')).toContainText('No se pudo guardar el perfil sintético');await expect(page.getByLabel('Especialidad',{exact:true})).toHaveValue('Matemática');
  await page.unroute(`**/api/profesores/${id}`);await page.getByRole('button',{name:'Actualizar',exact:true}).click();await expectInCard(page,name+' Prueba','Matemática');
- await clickInCard(page,`${name} Prueba`,`Ver profesor ${name} Prueba`);await expect(page.getByRole('heading',{name:'Asignaciones por periodo y grado',exact:true})).toBeVisible();await expect(page.getByText('Matemática',{exact:true})).toBeVisible();await page.screenshot({path:info.outputPath('profesor-detalle.png'),fullPage:true,animations:'disabled'});
+ await clickInCard(page,`${name} Prueba`,`Ver profesor ${name} Prueba`);await expect(page.getByRole('heading',{name:'Asignaciones por periodo y grado',exact:true})).toBeVisible();await expect(page.getByText('Profesor, Matemática',{exact:true})).toBeVisible();await page.screenshot({path:info.outputPath('profesor-detalle.png'),fullPage:true,animations:'disabled'});
  await page.getByRole('button',{name:'Volver a profesores',exact:true}).click();await page.getByRole('textbox',{name:'Buscar profesor...',exact:true}).fill(name);
  // Espera a que la búsqueda (con retardo) filtre la lista antes de actuar.
- await expect(page.getByRole('main').locator('details.mobile-bento-card')).toHaveCount(1);
+ await expect(page.getByRole('main').locator(info.project.name==='mobile'?'details.mobile-bento-card':'tbody tr')).toHaveCount(1);
  await clickInCard(page,`${name} Prueba`,`Desactivar profesor ${name} Prueba`);await page.getByRole('button',{name:'Desactivar',exact:true}).click();await expect(page.getByText('No se encontraron profesores',{exact:true})).toBeVisible();
 });
 test('personas: apoderado conserva perfil completo y vincula alumnos sin duplicar',async({page},info)=>{
@@ -64,7 +61,7 @@ test('personas: apoderado conserva perfil completo y vincula alumnos sin duplica
  await clickInCard(page,`${name} Prueba`,`Vincular alumnos a ${name} Prueba`);await expect(page.getByRole('region',{name:'Alumnos vinculados',exact:true})).toContainText('Sin alumnos vinculados.');
  await page.getByRole('combobox',{name:'Alumno',exact:true}).selectOption('3');await page.getByLabel('Parentesco',{exact:true}).selectOption('Tutor');
  const assigned=page.waitForResponse(r=>r.url().endsWith(`/api/apoderados/${id}/asignar-alumno`));await page.getByRole('button',{name:'Asignar',exact:true}).click();expect((await assigned).status()).toBe(201);
- await expect(page.getByRole('region',{name:'Alumnos vinculados',exact:true})).toContainText('Usuario 13 · A3 · Tutor');await expect(page.getByRole('combobox',{name:'Alumno',exact:true}).locator('option[value="3"]')).toHaveCount(0);
+ await expect(page.getByRole('region',{name:'Alumnos vinculados',exact:true})).toContainText('Usuario 13, A3, Tutor');await expect(page.getByRole('combobox',{name:'Alumno',exact:true}).locator('option[value="3"]')).toHaveCount(0);
  const duplicate=await page.request.post(`/api/apoderados/${id}/asignar-alumno`,{headers,data:{alumno_id:3,parentesco:'Tutor'}});expect(duplicate.status()).toBe(409);
  await page.screenshot({path:info.outputPath('apoderado-vinculos.png'),fullPage:true,animations:'disabled'});await page.getByRole('button',{name:'Cerrar',exact:true}).click();
  await clickInCard(page,`${name} Prueba`,`Eliminar apoderado ${name} Prueba`);await page.getByRole('button',{name:'Eliminar',exact:true}).click();await expect(page.getByText('No se encontraron apoderados',{exact:true})).toBeVisible();id=undefined;

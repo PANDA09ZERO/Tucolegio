@@ -1,95 +1,173 @@
 @import 'tailwindcss';
 @import './styles/application.css';
+@import './styles/movimiento.css';
 @config "../tailwind.config.js";
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Sistema visual "Tinta y pizarra"
- * - Tinta (primary): acciones y marca institucional.
- * - Pizarra (gray/slate): neutros fríos para superficies, líneas y texto.
- * - Granate del escudo (--app-pencil): único acento; solo marca la sección activa.
- * Superficies planas: la estructura se expresa con líneas finas, no con sombras.
+ * Sistema visual Aulakipu
+ * - Vino (primary): acciones, sección activa y paneles del kipu.
+ * - Petróleo (blue): enlaces y todo lo que está bien; ocre (amber): avisos; rojo: lo que falta o se borra.
+ * - Los neutros tiran al vino. Las secciones se separan con líneas, sin tarjetas ni sombras.
+ * Aquí viven todos los colores; el tema oscuro redefine los neutros en application.css.
  */
 @theme {
   --font-sans:
     'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', ui-sans-serif, system-ui, 'Segoe UI', Roboto,
     sans-serif;
+  /* Ningún texto por debajo de 14 px. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
+  --font-display: 'Outfit', 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif;
 
-  /* Neutros pizarra (tema claro). El tema oscuro los redefine en application.css. */
-  --color-gray-50: #f4f6f9;
-  --color-gray-100: #eceff3;
-  --color-gray-200: #e1e5ec;
-  --color-gray-300: #cbd1da;
-  --color-gray-400: #97a0ad;
-  --color-gray-500: #5f6877;
-  --color-gray-600: #4a5260;
-  --color-gray-700: #363d49;
-  --color-gray-800: #242a33;
-  --color-gray-900: #1a1f29;
-  --color-slate-50: #f4f6f9;
-  --color-slate-100: #eceff3;
-  --color-slate-200: #e1e5ec;
-  --color-slate-300: #cbd1da;
-  --color-slate-400: #97a0ad;
-  --color-slate-500: #5f6877;
-  --color-slate-600: #4a5260;
-  --color-slate-700: #363d49;
-  --color-slate-800: #242a33;
-  --color-slate-900: #1a1f29;
+  --color-primary-50: #fbe9ea;
+  --color-primary-100: #f7d5da;
+  --color-primary-200: #eba9b4;
+  --color-primary-300: #d97f90;
+  --color-primary-400: #c24d66;
+  --color-primary-500: #ad3350;
+  --color-primary-600: #9c1c3b;
+  --color-primary-700: #84152f;
+  --color-primary-800: #6d1029;
+  --color-primary-900: #4f0a1d;
 
-  /* El azul genérico usado en páginas se alinea con la tinta institucional. */
-  --color-blue-50: #eef2fb;
-  --color-blue-100: #dce4f7;
-  --color-blue-200: #b9c8ee;
-  --color-blue-300: #8fa6e0;
-  --color-blue-400: #5f7fcf;
-  --color-blue-500: #3a5fbf;
-  --color-blue-600: #23408e;
-  --color-blue-700: #1d3577;
-  --color-blue-800: #182c62;
-  --color-blue-900: #13234d;
+  --color-gray-50: #f8f0f1;
+  --color-gray-100: #f3e9eb;
+  --color-gray-200: #e8dcdf;
+  --color-gray-300: #cdb9be;
+  --color-gray-400: #a58d93;
+  --color-gray-500: #6b555b;
+  --color-gray-600: #5c474d;
+  --color-gray-700: #4d383e;
+  --color-gray-800: #3a232a;
+  --color-gray-900: #2a1218;
+  --color-gray-950: #1c0c11;
+  --color-slate-50: #f8f0f1;
+  --color-slate-100: #f3e9eb;
+  --color-slate-200: #e8dcdf;
+  --color-slate-300: #cdb9be;
+  --color-slate-400: #a58d93;
+  --color-slate-500: #6b555b;
+  --color-slate-600: #5c474d;
+  --color-slate-700: #4d383e;
+  --color-slate-800: #3a232a;
+  --color-slate-900: #2a1218;
+  --color-slate-950: #1c0c11;
 
-  /* Superficies planas: sombras mínimas solo para capas flotantes. */
+  --color-blue-50: #e6f4f8;
+  --color-blue-100: #d9eff6;
+  --color-blue-200: #a9dcea;
+  --color-blue-300: #7fbfd1;
+  --color-blue-400: #4f9fb6;
+  --color-blue-500: #1f7f9b;
+  --color-blue-600: #176b84;
+  --color-blue-700: #125a70;
+  --color-blue-800: #0f4c60;
+  --color-blue-900: #0b3a49;
+  --color-blue-950: #1d3a45;
+  --color-green-50: #e6f4f8;
+  --color-green-100: #d9eff6;
+  --color-green-200: #a9dcea;
+  --color-green-300: #7fbfd1;
+  --color-green-400: #4f9fb6;
+  --color-green-500: #1f7f9b;
+  --color-green-600: #176b84;
+  --color-green-700: #125a70;
+  --color-green-800: #0f4c60;
+  --color-green-900: #0b3a49;
+  --color-green-950: #1d3a45;
+  --color-emerald-50: #e6f4f8;
+  --color-emerald-100: #d9eff6;
+  --color-emerald-200: #a9dcea;
+  --color-emerald-300: #7fbfd1;
+  --color-emerald-400: #4f9fb6;
+  --color-emerald-500: #1f7f9b;
+  --color-emerald-600: #176b84;
+  --color-emerald-700: #125a70;
+  --color-emerald-800: #0f4c60;
+  --color-emerald-900: #0b3a49;
+  --color-emerald-950: #1d3a45;
+  --color-sky-50: #e6f4f8;
+  --color-sky-100: #d9eff6;
+  --color-sky-200: #a9dcea;
+  --color-sky-300: #7fbfd1;
+  --color-sky-400: #4f9fb6;
+  --color-sky-500: #1f7f9b;
+  --color-sky-600: #176b84;
+  --color-sky-700: #125a70;
+  --color-sky-800: #0f4c60;
+  --color-sky-900: #0b3a49;
+  --color-sky-950: #1d3a45;
+
+  --color-amber-50: #fff3dd;
+  --color-amber-100: #ffe5b8;
+  --color-amber-200: #ffd48a;
+  --color-amber-300: #ffc46b;
+  --color-amber-400: #f0ad45;
+  --color-amber-500: #c47a12;
+  --color-amber-600: #8f5b00;
+  --color-amber-700: #7d4e00;
+  --color-amber-800: #6b4200;
+  --color-amber-900: #4f3100;
+  --color-amber-950: #46300f;
+  --color-yellow-50: #fff3dd;
+  --color-yellow-100: #ffe5b8;
+  --color-yellow-200: #ffd48a;
+  --color-yellow-300: #ffc46b;
+  --color-yellow-400: #f0ad45;
+  --color-yellow-500: #c47a12;
+  --color-yellow-600: #8f5b00;
+  --color-yellow-700: #7d4e00;
+  --color-yellow-800: #6b4200;
+  --color-yellow-900: #4f3100;
+  --color-yellow-950: #46300f;
+
+  --color-red-50: #fdeced;
+  --color-red-100: #fbdadd;
+  --color-red-200: #f0b9c0;
+  --color-red-300: #f5a9b4;
+  --color-red-400: #e8798a;
+  --color-red-500: #cc4256;
+  --color-red-600: #b3202f;
+  --color-red-700: #a11a2a;
+  --color-red-800: #8a1026;
+  --color-red-900: #650b1b;
+  --color-red-950: #4d1220;
+
   --shadow-sm: 0 0 #0000;
   --shadow: 0 0 #0000;
-  --shadow-md: 0 1px 2px rgb(26 31 41 / 0.06);
-  --shadow-lg: 0 8px 24px -12px rgb(26 31 41 / 0.18);
-  --shadow-xl: 0 24px 48px -20px rgb(26 31 41 / 0.28);
+  --shadow-md: 0 1px 2px rgb(42 18 24 / 0.06);
+  --shadow-lg: 0 8px 24px -12px rgb(42 18 24 / 0.18);
+  --shadow-xl: 0 24px 48px -20px rgb(42 18 24 / 0.3);
 
-  /* Jerarquía de radios: control 10px · tarjeta 14px · diálogo 20px. */
+  /* Radios: etiqueta 6px, control 9px, panel 12px. */
   --radius-sm: 0.25rem;
   --radius: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.625rem;
-  --radius-xl: 0.75rem;
-  --radius-2xl: 0.875rem;
-  --radius-3xl: 1.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5625rem;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 0.875rem;
 }
 
-/* Colores de marca como variables CSS. Si cambia el azul institucional, actualizar también tailwind.config.js. */
 :root {
-  /* Tinta institucional como variables CSS: el config JS compila literales y Tailwind no emite estas variables. */
-  --color-primary-50: #eef2fb;
-  --color-primary-100: #dce4f7;
-  --color-primary-200: #b9c8ee;
-  --color-primary-300: #8fa6e0;
-  --color-primary-400: #5f7fcf;
-  --color-primary-500: #3a5fbf;
-  --color-primary-600: #23408e;
-  --color-primary-700: #1d3577;
-  --color-primary-800: #182c62;
-  --color-primary-900: #13234d;
-  /* Corrección: el foco del teclado usaba --app-primary-500, que solo existía en tema oscuro. */
-  --app-primary-500: #23408e;
-  --app-pencil: #8c2f2b;
+  --app-foco: #176b84;
   --app-line: var(--color-gray-200);
-  --app-canvas: var(--color-gray-50);
+  --app-suave: var(--color-gray-50);
+  --app-activo: #fbe9ea;
+  --app-activo-texto: #6d1029;
+  --app-enlace: #176b84;
   color-scheme: light;
 }
 .dark {
-  --app-pencil: #d98a82;
+  --app-foco: #a9dcea;
   --app-line: var(--color-gray-700);
-  --app-canvas: var(--color-gray-900);
+  --app-suave: #351b23;
+  --app-activo: #4d1c29;
+  --app-activo-texto: #ffd3da;
+  --app-enlace: #a9dcea;
   color-scheme: dark;
 }
 
@@ -107,6 +185,10 @@
   h2,
   h3 {
     text-wrap: balance;
+    font-family: var(--font-display);
+  }
+  h1 {
+    letter-spacing: -0.025em;
   }
   p {
     text-wrap: pretty;
@@ -119,7 +201,7 @@ html {
 }
 
 body {
-  @apply bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100;
+  @apply bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100;
   min-width: 320px;
   font-family: var(--font-sans);
   font-size: 1rem;
@@ -154,57 +236,61 @@ input[type='number'] {
 }
 
 @layer components {
-  /* Botones: 48px en móvil, 44px en escritorio; una sola forma para todas las variantes. */
   .btn-primary,
   .btn-secondary,
   .btn-danger,
   .btn-success {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 py-3 text-[0.9375rem] font-semibold leading-tight transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-11 sm:px-4 sm:py-2;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border px-5 py-2.5 text-base font-bold leading-tight transition-colors disabled:cursor-not-allowed disabled:opacity-50 lg:min-h-[2.875rem] lg:py-2;
   }
-  .btn-primary {
-    @apply bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800 dark:bg-primary-600 dark:hover:bg-primary-700;
+  .btn-primary,
+  .btn-success {
+    @apply border-primary-600 bg-primary-600 text-white hover:border-primary-700 hover:bg-primary-700 active:bg-primary-800 dark:border-[#b52a4a] dark:bg-[#b52a4a] dark:hover:border-primary-600 dark:hover:bg-primary-600;
   }
   .btn-secondary {
-    @apply border border-gray-300 bg-white text-gray-800 hover:border-gray-400 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700;
+    @apply border-gray-400 bg-white text-gray-900 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700;
   }
+  /* Borrar nunca compite con la acción principal: solo contorno. */
   .btn-danger {
-    @apply bg-red-700 text-white hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-700;
-  }
-  .btn-success {
-    @apply bg-green-700 text-white hover:bg-green-800 dark:bg-green-600 dark:hover:bg-green-700;
+    @apply border-[#d99aa2] bg-white text-red-600 hover:bg-red-50 dark:border-red-400 dark:bg-gray-800 dark:text-red-300 dark:hover:bg-red-950;
   }
 
   .input-field {
-    @apply min-h-12 w-full min-w-0 rounded-lg border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 transition-colors placeholder:text-gray-400 hover:border-gray-400 focus:border-primary-600 focus:outline-hidden focus:ring-3 focus:ring-primary-600/15 sm:min-h-11 sm:px-3 sm:py-2 sm:text-[0.9375rem] dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-gray-400 dark:focus:ring-gray-400/20;
+    @apply min-h-12 w-full min-w-0 rounded-lg border border-gray-400 bg-white px-3.5 py-2.5 text-base text-gray-900 transition-colors placeholder:text-gray-500 hover:border-gray-500 focus:border-blue-600 focus:outline-hidden focus:ring-3 focus:ring-blue-600/20 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-blue-200 dark:focus:ring-blue-200/20;
   }
 
-  /* Tarjeta: superficie blanca y línea fina, sin sombra. */
+  /* Sección: una línea arriba, sin caja. Con color de fondo es un aviso y sí lleva caja. */
   .card {
-    @apply min-w-0 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 dark:border-gray-700 dark:bg-gray-800;
+    @apply min-w-0 border-t border-gray-200 pt-5 dark:border-gray-700;
   }
 
-  /* Encabezados de tabla en minúscula natural, sin mayúsculas espaciadas. */
   .table-header {
-    @apply bg-gray-50 text-left text-[0.8125rem] font-semibold text-gray-600 dark:bg-gray-700 dark:text-gray-300;
+    @apply text-left text-[0.90625rem] font-bold text-gray-500 dark:text-gray-400;
   }
 
+  /* Las etiquetas de estado son iguales en claro y en oscuro. */
   .badge-success,
   .badge-warning,
   .badge-danger,
-  .badge-info {
-    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-[0.8125rem] font-semibold leading-5;
+  .badge-info,
+  .badge-default {
+    @apply inline-flex items-center whitespace-nowrap rounded-md px-2.5 py-0.5 text-sm font-bold leading-[1.375rem];
   }
-  .badge-success {
-    @apply bg-green-50 text-green-800 dark:bg-green-900 dark:text-green-200;
+  .badge-success,
+  .badge-info {
+    background: #d9eff6;
+    color: #0f4c60;
   }
   .badge-warning {
-    @apply bg-amber-50 text-amber-800 dark:bg-yellow-900 dark:text-yellow-200;
+    background: #ffe5b8;
+    color: #6b4200;
   }
   .badge-danger {
-    @apply bg-red-50 text-red-800 dark:bg-red-900 dark:text-red-200;
+    background: #fbdadd;
+    color: #8a1026;
   }
-  .badge-info {
-    @apply bg-blue-50 text-blue-800 dark:bg-blue-900 dark:text-blue-200;
+  .badge-default {
+    background: #ece3e5;
+    color: #4d383e;
   }
 
   .form-actions {
@@ -217,59 +303,30 @@ input[type='number'] {
     @apply w-full min-w-0 sm:w-auto;
   }
 }
-/* Superficies neutras en tema oscuro; la paleta clara y los colores de estado no cambian. */
+/* Neutros del tema oscuro. */
 .dark {
-  --color-slate-50: #fafafa;
-  --color-gray-50: #fafafa;
-  --color-slate-100: #f5f5f5;
-  --color-gray-100: #f5f5f5;
-  --color-slate-200: #e5e5e5;
-  --color-gray-200: #e5e5e5;
-  --color-slate-300: #d4d4d4;
-  --color-gray-300: #d4d4d4;
-  --color-slate-400: #a3a3a3;
-  --color-gray-400: #a3a3a3;
-  --color-slate-500: #737373;
-  --color-gray-500: #737373;
-  --color-slate-600: #525252;
-  --color-gray-600: #525252;
-  --color-slate-700: #3a3a3a;
-  --color-gray-700: #3a3a3a;
-  --color-slate-800: #262626;
-  --color-gray-800: #262626;
-  --color-slate-900: #1b1b1b;
-  --color-gray-900: #1b1b1b;
-  --color-slate-950: #101010;
-  --color-gray-950: #101010;
-}
-
-/* Colores neutros de botones, incluido hover y foco, solo en tema oscuro. */
-.dark {
-  --color-blue-50: #fafafa;
-  --app-primary-50: #fafafa;
-  --color-blue-100: #f5f5f5;
-  --app-primary-100: #f5f5f5;
-  --color-blue-200: #e5e5e5;
-  --app-primary-200: #e5e5e5;
-  --color-blue-300: #d4d4d4;
-  --app-primary-300: #d4d4d4;
-  --color-blue-400: #bdbdbd;
-  --app-primary-400: #bdbdbd;
-  --color-blue-500: #8a8a8a;
-  --app-primary-500: #8a8a8a;
-  --color-blue-600: #454545;
-  --app-primary-600: #454545;
-  --color-blue-700: #555555;
-  --app-primary-700: #555555;
-  --color-blue-800: #303030;
-  --app-primary-800: #303030;
-  --color-blue-900: #242424;
-  --app-primary-900: #242424;
-  --color-blue-950: #141414;
-}
-.dark .text-primary-600,
-.dark .text-primary-700 {
-  color: #e5e5e5;
+  --color-gray-50: #fff6f0;
+  --color-gray-100: #fbeee6;
+  --color-gray-200: #efdcd9;
+  --color-gray-300: #e0cbd0;
+  --color-gray-400: #d3b9bf;
+  --color-gray-500: #a98791;
+  --color-gray-600: #8f6a74;
+  --color-gray-700: #4a2a33;
+  --color-gray-800: #2a141b;
+  --color-gray-900: #1c0c11;
+  --color-gray-950: #14080b;
+  --color-slate-50: #fff6f0;
+  --color-slate-100: #fbeee6;
+  --color-slate-200: #efdcd9;
+  --color-slate-300: #e0cbd0;
+  --color-slate-400: #d3b9bf;
+  --color-slate-500: #a98791;
+  --color-slate-600: #8f6a74;
+  --color-slate-700: #4a2a33;
+  --color-slate-800: #2a141b;
+  --color-slate-900: #1c0c11;
+  --color-slate-950: #14080b;
 }
 
 @media (prefers-reduced-motion: reduce) {

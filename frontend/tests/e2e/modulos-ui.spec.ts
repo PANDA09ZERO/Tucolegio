@@ -5,7 +5,7 @@ async function login(page: Page, id = 1) {
   await page.locator('input[type=email]').fill(`user${id}@test.local`);
   await page.locator('input[type=password]').fill('originalTest');
   const response = page.waitForResponse(r => r.url().endsWith('/api/auth/login') && r.request().method() === 'POST');
-  await page.getByRole('button', { name: 'Iniciar Sesión', exact: true }).click();
+  await page.getByRole('button', { name: 'Ingresar', exact: true }).click();
   expect((await response).status()).toBe(200);
   await expect(page).not.toHaveURL(/login$/);
 }
@@ -17,13 +17,13 @@ test('módulos: catálogo adaptable, búsqueda sin tildes y tema neutro', async 
     await expect(page.getByRole('navigation', { name: 'Navegación inferior' }).getByRole('button', { name: 'Módulos', exact: true })).toHaveAttribute('aria-current', 'page');
   } else {
     await expect(page.getByRole('complementary', { name: 'Navegación principal' }).getByRole('link', { name: 'Módulos', exact: true })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Ver todos', exact: true }).click();
+    await page.goto('/modulos');
   }
   await expect(page).toHaveURL(/modulos$/);
-  const catalog = page.locator('.modules-catalog');
+  const catalog = page.getByRole('main');
   await expect(catalog.getByRole('heading', { name: 'Módulos', exact: true })).toBeVisible();
-  await expect(catalog.getByRole('heading', { name: 'Institución', exact: true })).toBeVisible();
-  await expect(catalog.getByRole('heading', { name: 'Académico', exact: true })).toBeVisible();
+  await expect(catalog.getByRole('heading', { name: 'Personas y trámites', exact: true })).toBeVisible();
+  await expect(catalog.getByRole('heading', { name: 'Organización del año', exact: true })).toBeVisible();
   if (info.project.name === 'mobile') await expect(catalog.locator('a[href="/dashboard"]')).toHaveCount(0);
   await expect(catalog.locator('a[href="/documentos"]')).toBeVisible();
   await expect(catalog.getByRole('link', { name: 'Control del sistema', exact: true })).toHaveCount(0);
@@ -71,7 +71,7 @@ for (const account of [
     await login(page, account.id);
     await page.goto('/modulos');
     await expect(page).toHaveURL(/modulos$/);
-    const catalog = page.locator('.modules-catalog');
+    const catalog = page.getByRole('main');
     await expect(catalog).toBeVisible();
     for (const path of account.required) await expect(catalog.locator(`a[href="${path}"]`)).toBeVisible();
     for (const path of account.forbidden) await expect(catalog.locator(`a[href="${path}"]`)).toHaveCount(0);

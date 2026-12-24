@@ -11,10 +11,12 @@ test('perspectiva de profesores: HTTP con esquema PostgreSQL real aislado',async
  const settings={host:process.env.DB_HOST || 'localhost',port:Number(process.env.DB_PORT || 5432),user:process.env.DB_USER || 'postgres',password:process.env.DB_PASSWORD || '',dateStrings:true};
  const admin=await postgres.createConnection(settings);
  let db,server;
- try {  await admin.query('CREATE DATABASE '+name);
+ try {
+  await admin.query('CREATE DATABASE '+name);
   db=postgres.createPool({...settings,database:name});
   // Esquema real sin filas.
-  await require('./base-temporal.cjs').instalar(db,{referencias:false});  for(const sql of [
+  await require('./base-temporal.cjs').instalar(db,{referencias:false});
+  for(const sql of [
    "INSERT INTO roles(id,nombre) VALUES(1,'administrador'),(2,'profesor'),(3,'alumno'),(4,'apoderado')",
    "INSERT INTO usuarios(id,email,password_hash,nombre,apellido,rol_id) VALUES(1,'admin@test.local','hash','Admin','Prueba',1),(2,'p1@test.local','hash','Profesor','Uno',2),(3,'p2@test.local','hash','Profesor','Dos',2),(4,'p3@test.local','hash','Profesor','Sin asignación',2),(21,'apo1@test.local','hash','Apoderado','Uno',4),(22,'apo2@test.local','hash','Apoderado','Dos',4)",
    "INSERT INTO profesores(id,usuario_id) VALUES(1,2),(2,3),(3,4)",
@@ -67,6 +69,15 @@ test('perspectiva de profesores: HTTP con esquema PostgreSQL real aislado',async
    const historic=await call('/profesores/me/resumen?periodo_id=2');assert.equal(historic.status,200);assert.equal(historic.data.periodo.activo,0);assert.equal(Number(historic.data.totalAlumnos),1);assert.equal(Number(historic.data.totalCursos),1);
    assert.equal((await call('/profesores/me/resumen?periodo_id=999')).status,404);assert.equal((await call('/profesores/me/resumen?periodo_id=invalid')).status,400);assert.equal((await call('/profesores/me/resumen?periodo_id=1&periodo_id=2')).status,400);
    const empty=await call('/profesores/me/resumen','GET',undefined,'none');assert.equal(empty.status,200);assert.deepEqual(empty.data.periodos,[]);assert.equal(empty.data.periodo,null);assert.equal(empty.data.totalAlumnos,0);assert.deepEqual(empty.data.evaluaciones,[]);
+  });
+  await t.test('asistencia por grado: solo administrador, último día con lista y un alumno por día',async()=>{
+   assert.equal((await call('/dashboard/asistencia-por-grado')).status,403);
+   const [[hoy]]=await db.query('SELECT fecha_hoy()::text AS f');
+   await db.query("INSERT INTO asistencias(id,alumno_id,curso_id,periodo_grado_curso_id,fecha,estado) VALUES(901,1,1,1,fecha_hoy(),'ausente'),(902,1,1,NULL,fecha_hoy(),'tardanza'),(903,2,1,2,fecha_hoy(),'ausente')");
+   const r=await call('/dashboard/asistencia-por-grado','GET',undefined,'admin');assert.equal(r.status,200);
+   assert.deepEqual(r.data.map(g=>[g.grado_id,Number(g.total),Number(g.vinieron)]),[[1,1,1],[2,1,0]]);
+   assert.ok(r.data.every(g=>g.es_hoy&&String(g.fecha).slice(0,10)===hoy.f));
+   await db.query('DELETE FROM asistencias WHERE id IN(901,902,903)');
   });
   await t.test('próximas evaluaciones aisladas por grupo aun compartiendo curso',async()=>{
    await db.query("INSERT INTO evaluaciones(id,periodo_grado_curso_id,nombre,fecha_evaluacion,nota_maxima,estado) VALUES(5,1,'Próxima propia',(fecha_hoy() + 1),20,'activa'),(6,2,'Próxima ajena',(fecha_hoy() + 1),20,'activa'),(7,1,'Próxima cerrada',(fecha_hoy() + 1),20,'cerrada')");

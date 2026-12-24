@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { EsqueletoLineas } from '../../components/ui/Esqueletos';
+import { useAcomodar } from '../../hooks/useMovimiento';
+import { ErrorCarga, Guardando } from '../../components/ui/KipuCargando';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { tareasApi, type TareaCursoItem } from '../../api/endpoints';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
@@ -30,6 +32,8 @@ export default function TareaCurso({
   const [avisar, setAvisar] = useState(true);
   const [guardando, setGuardando] = useState(false);
   const [borrar, setBorrar] = useState<TareaCursoItem | null>(null);
+  const lista = useRef<HTMLUListElement>(null);
+  useAcomodar(lista);
   const cargar = useCallback(() => {
     setError('');
     return tareasApi
@@ -74,16 +78,16 @@ export default function TareaCurso({
   return (
     <section className="card space-y-4" aria-labelledby="tarea-titulo">
       <div>
-        <h2 id="tarea-titulo" className="font-semibold">
+        <h2 id="tarea-titulo">
           Para mañana
         </h2>
-        <p className="text-sm text-gray-500">
+        <p className="text-gray-500">
           Los alumnos y sus familias lo verán en su inicio hasta el día de la entrega.
         </p>
       </div>
       {!soloLectura && (
         <form onSubmit={publicar} className="space-y-3">
-          <label className="block text-sm font-medium">
+          <label className="block font-semibold">
             ¿Qué deben traer o hacer?
             <textarea
               className="input-field mt-1"
@@ -94,7 +98,7 @@ export default function TareaCurso({
               onChange={(e) => setTexto(e.target.value)}
             />
           </label>
-          <label className="block text-sm font-medium sm:max-w-xs">
+          <label className="block font-semibold sm:max-w-xs">
             Para el
             <input
               type="date"
@@ -106,7 +110,7 @@ export default function TareaCurso({
               onChange={(e) => setFecha(e.target.value)}
             />
           </label>
-          <label className="flex min-h-11 items-center gap-3 text-sm">
+          <label className="flex min-h-11 items-center gap-3">
             <input
               type="checkbox"
               className="h-5 w-5"
@@ -115,40 +119,33 @@ export default function TareaCurso({
             />
             Avisar también con una notificación a alumnos y familias
           </label>
-          <button type="submit" className="btn-primary" disabled={guardando || !texto.trim()}>
-            {guardando && !borrar ? 'Publicando…' : 'Publicar tarea'}
+          <button type="submit" className="btn-secondary" disabled={guardando || !texto.trim()}>
+            {guardando && !borrar ? <Guardando texto="Publicando…" /> : 'Publicar tarea'}
           </button>
         </form>
       )}
       {error ? (
-        <p role="alert" className="text-red-700 dark:text-red-300">
-          {error}
-          <button type="button" className="btn-secondary ml-3" onClick={() => void cargar()}>
-            Reintentar
-          </button>
-        </p>
+        <ErrorCarga dentro detalle={error} onReintentar={() => void cargar()} />
       ) : !tareas ? (
-        <p role="status" className="text-sm text-gray-500">
-          Cargando tareas…
-        </p>
+        <EsqueletoLineas texto="Cargando tareas" />
       ) : !tareas.length ? (
-        <p className="text-sm text-gray-500">Este curso no tiene tareas publicadas.</p>
+        <p className="text-gray-500">Este curso no tiene tareas publicadas.</p>
       ) : (
-        <ul className="divide-y divide-gray-200 dark:divide-gray-700" aria-label="Tareas publicadas">
+        <ul ref={lista} className="relative divide-y divide-gray-200 dark:divide-gray-700" aria-label="Tareas publicadas">
           {tareas.map((t) => (
-            <li key={t.id} className="flex items-start justify-between gap-3 py-3">
+            <li key={t.id} data-fila={t.id} className="flex items-start justify-between gap-3 py-3">
               <div className="min-w-0">
-                <p className="text-sm font-semibold">Para el {fechaCorta(t.fecha_entrega)}</p>
+                <p className="font-semibold">Para el {fechaCorta(t.fecha_entrega)}</p>
                 <p className="whitespace-pre-line break-words">{t.texto}</p>
               </div>
               {!soloLectura && (
                 <button
                   type="button"
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-950"
+                  className="enlace enlace-rojo shrink-0"
                   aria-label={`Eliminar la tarea: ${t.texto}`}
                   onClick={() => setBorrar(t)}
                 >
-                  <Trash2 className="h-5 w-5" aria-hidden="true" />
+                  Eliminar
                 </button>
               )}
             </li>

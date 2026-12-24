@@ -13,20 +13,22 @@ export function ReportOutcomes({ calculation }: { calculation: CalculatedReport 
   return (
     <section className="space-y-3" aria-label="Resultados automáticos">
       <h3 className="font-semibold">
-        Notas finales ·{' '}
-        {calculation.reglas.escala === 'literal' ? 'Escala literal' : `Escala 0–${calculation.reglas.maxima}`}
+        Notas finales,{' '}
+        {calculation.reglas.escala === 'literal' ? 'escala literal' : `escala de 0 a ${calculation.reglas.maxima}`}
       </h3>
       {calculation.cursos.map((course) => (
         <article key={course.id} className="record-course">
           <div className="flex flex-wrap justify-between gap-3">
             <h4 className="font-semibold">{course.nombre}</h4>
-            <p className="text-sm">
-              <strong>{course.valor ?? (course.condicion === 'No aplica' ? '—' : 'Pendiente')}</strong> ·{' '}
+            <p>
+              <strong className="mr-3 text-lg tabular-nums">
+                {course.valor ?? (course.condicion === 'No aplica' ? 'Sin nota' : 'Pendiente')}
+              </strong>
               {course.condicion}
             </p>
           </div>
           {course.pendientes.length > 0 && (
-            <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-gray-500">
+            <ul className="mt-2 list-disc space-y-1 pl-4 text-gray-500">
               {course.pendientes.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -42,28 +44,28 @@ export function CourseResults({ course }: { course: ReportCourse }) {
     <section className="record-course">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold">{course.nombre}</h3>
-        {course.estado && <span className="text-xs text-gray-500">Matrícula {course.estado}</span>}
+        {course.estado && <span className="text-gray-500">Matrícula {course.estado}</span>}
       </header>
       {!course.rows.length ? (
-        <p className="mt-3 text-sm text-gray-500">Sin evaluaciones registradas.</p>
+        <p className="mt-3 text-gray-500">Sin evaluaciones registradas.</p>
       ) : (
         <div className="mt-3 space-y-3">
           {course.rows.map((row) => (
             <div key={row.key} className="record-evaluation">
               <div className="min-w-0">
-                <p className="break-words text-sm font-medium">{row.evaluacion}</p>
-                <p className="mt-1 text-xs text-gray-500">{recordDate(row.fecha)}</p>
+                <p className="break-words font-semibold">{row.evaluacion}</p>
+                <p className="mt-1 text-gray-500">{recordDate(row.fecha)}</p>
                 {row.observaciones && (
-                  <p className="mt-1 break-words text-xs text-gray-500">{row.observaciones}</p>
+                  <p className="mt-1 break-words text-gray-500">{row.observaciones}</p>
                 )}
               </div>
               <div className="record-score">
                 {row.nota === null ? (
-                  <span className="text-xs">Sin registrar</span>
+                  <span>Sin registrar</span>
                 ) : (
                   <strong>{recordNumber(row.nota)}</strong>
                 )}
-                <span className="text-xs font-normal">
+                <span className="text-sm font-normal">
                   {row.maxima == null ? 'Escala no registrada' : `de ${recordNumber(row.maxima)}`}
                 </span>
               </div>

@@ -23,5 +23,5 @@ export const estadoVariant = (e: EstadoIncidencia) =>
   e === 'cerrada' ? 'success' : e === 'en_seguimiento' ? 'info' : 'warning';
 export const fechaIncidencia = (fecha: string, hora?: string | null) => {
   const [y, m, d] = fecha.slice(0, 10).split('-');
-  return `${d}/${m}/${y}${hora ? ' · ' + hora : ''}`;
+  return `${d}/${m}/${y}${hora ? ', ' + hora : ''}`;
 };

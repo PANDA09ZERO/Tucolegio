@@ -1,6 +1,9 @@
+import PageHeading from '../../components/ui/PageHeading';
+import { EsqueletoRegistros, EsqueletoPagina } from '../../components/ui/Esqueletos';
+import { useActualizar, usePrimeraCarga } from '../../hooks/useMovimiento';
+import { ErrorCarga, MarcaPestana } from '../../components/ui/KipuCargando';
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { BookOpen, Calendar, GraduationCap, Users, ClipboardList } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import {
   periodosApi,
@@ -27,7 +30,7 @@ const labels: Record<Tab, string> = {
   pagos_matricula: 'Pagos de matrícula',
   mensualidades: 'Mensualidades'
 };
-const date = (value?: string) => (value ? value.slice(0, 10).split('-').reverse().join('/') : '—');
+const date = (value?: string) => (value ? value.slice(0, 10).split('-').reverse().join('/') : 'Sin fecha');
 const money = (value: unknown) => `S/ ${Number(value || 0).toFixed(2)}`;
 const message = (error: any) =>
   error.response?.data?.message || error.message || 'No se pudo completar la consulta';
@@ -51,7 +54,6 @@ export default function PeriodoDetailPage() {
     let active = true;
     setLoading(true);
     setError('');
-    setDetail(null);
     if (!/^[1-9][0-9]*$/.test(id) || !Number.isSafeInteger(Number(id))) {
       setError('Periodo inválido');
       setLoading(false);
@@ -75,55 +77,43 @@ export default function PeriodoDetailPage() {
       active = false;
     };
   }, [id, reload]);
+  useActualizar(() => setReload((n) => n + 1));
   if (error)
     return (
       <div className="space-y-3">
-        <Link className="btn-secondary inline-block" to="/periodos">
+        <Link className="btn-secondary" to="/periodos">
           Volver a Periodos
         </Link>
-        <div className="card text-red-600" role="alert">
-          {error}
-          <button className="btn-secondary ml-3" onClick={() => setReload((value) => value + 1)}>
-            Reintentar detalle
-          </button>
-        </div>
+        <ErrorCarga detalle={error} onReintentar={() => setReload((value) => value + 1)} boton="Reintentar detalle" />
       </div>
     );
-  if (loading || !detail || loadedId !== id)
+  if (!detail || loadedId !== id)
     return (
-      <div className="card animate-pulse h-40" role="status">
-        Cargando detalle del periodo…
-      </div>
+      <EsqueletoPagina texto="Cargando detalle del periodo" />
     );
   const { periodo, resumen } = detail;
   return (
     <div className="space-y-5">
-      <Link className="inline-block text-sm text-primary-600" to="/periodos">
-        ← Volver a Periodos
-      </Link>
-      <header className="card space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-xl font-semibold">Detalle del periodo: {periodo.nombre}</h1>
-          <Badge variant={periodo.activo ? 'success' : 'default'}>
-            {periodo.activo ? 'Activo' : 'Inactivo'}
-          </Badge>
-        </div>
-        <p className="text-sm text-gray-600">
-          {date(periodo.fecha_inicio)} al {date(periodo.fecha_fin)}
-        </p>
-        {!isAdmin && (
-          <p className="text-sm text-gray-600">
-            Solo se muestra información de tus asignaciones.
-            {!periodo.activo && ' Periodo histórico: solo consulta.'}
-          </p>
-        )}
-      </header>
-      <nav className="flex flex-wrap gap-2" aria-label="Secciones del periodo">
+      <PageHeading
+        title={`Detalle del periodo: ${periodo.nombre}`}
+        description={
+          <>
+            {date(periodo.fecha_inicio)} al {date(periodo.fecha_fin)},{' '}
+            {periodo.activo ? 'periodo vigente' : 'periodo histórico, solo consulta'}.
+            {!isAdmin && ' Solo se muestra información de tus asignaciones.'}
+          </>
+        }
+      >
+        <Link className="btn-secondary" to="/periodos">
+          Volver a Periodos
+        </Link>
+      </PageHeading>
+      <nav className="mov-pestanas" aria-label="Secciones del periodo">
+        <MarcaPestana />
         {allowed.map((value) => (
           <button
             key={value}
             aria-pressed={tab === value}
-            className={tab === value ? 'btn-primary' : 'btn-secondary'}
             onClick={() => setSearch({ seccion: value })}
           >
             {value === 'matriculas' && !isAdmin ? 'Mis alumnos por curso' : labels[value]}
@@ -132,13 +122,13 @@ export default function PeriodoDetailPage() {
       </nav>
       {tab === 'resumen' ? (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            <StatCard title="Grados" value={resumen.grados} icon={GraduationCap} />
-            <StatCard title="Cursos distintos" value={resumen.cursos} icon={BookOpen} />
-            <StatCard title="Profesores asignados" value={resumen.profesores} icon={Users} />
-            <StatCard title="Alumnos con matrícula activa" value={resumen.alumnos_activos} icon={Users} />
-            <StatCard title="Inscripciones por curso" value={resumen.inscripciones} icon={ClipboardList} />
-            <StatCard title="Bloques de horario" value={resumen.horarios} icon={Calendar} />
+          <div>
+            <StatCard title="Grados" value={resumen.grados} />
+            <StatCard title="Cursos distintos" value={resumen.cursos} />
+            <StatCard title="Profesores asignados" value={resumen.profesores} />
+            <StatCard title="Alumnos con matrícula activa" value={resumen.alumnos_activos} />
+            <StatCard title="Inscripciones por curso" value={resumen.inscripciones} />
+            <StatCard title="Bloques de horario" value={resumen.horarios} />
           </div>
           <p className="text-sm text-gray-500">
             {resumen.ofertas} ofertas de grado y curso. Los alumnos se cuentan una sola vez; las inscripciones
@@ -162,12 +152,12 @@ function PeriodPanel({ periodId, tab, isAdmin }: { periodId: number; tab: Tab; i
   const [total, setTotal] = useState(0);
   const [reload, setReload] = useState(0);
   const payment = tab === 'pagos_matricula' || tab === 'mensualidades';
+  const primera = usePrimeraCarga(loading, rows.length > 0);
+  useActualizar(() => setReload((n) => n + 1));
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError('');
-    setRows([]);
-    setSummary([]);
     async function load() {
       if (payment) {
         if (!isAdmin) throw new Error('No tiene acceso a pagos');
@@ -221,20 +211,13 @@ function PeriodPanel({ periodId, tab, isAdmin }: { periodId: number; tab: Tab; i
       active = false;
     };
   }, [periodId, tab, isAdmin, page, reload, payment]);
-  if (loading)
+  if (primera)
     return (
-      <div className="card animate-pulse h-40" role="status">
-        Cargando {labels[tab].toLowerCase()}…
-      </div>
+      <EsqueletoRegistros texto={`Cargando ${labels[tab].toLowerCase()}`} />
     );
   if (error)
     return (
-      <div className="card text-red-600" role="alert">
-        {error}
-        <button className="btn-secondary ml-3" onClick={() => setReload((value) => value + 1)}>
-          Reintentar sección
-        </button>
-      </div>
+      <ErrorCarga detalle={error} onReintentar={() => setReload((value) => value + 1)} boton="Reintentar sección" />
     );
   const state = (row: Row) => (
     <Badge
@@ -255,22 +238,22 @@ function PeriodPanel({ periodId, tab, isAdmin }: { periodId: number; tab: Tab; i
     { key: 'alumnos_count', label: 'Alumnos con matrícula activa' },
     {
       key: 'actions',
-      label: 'Consultar',
+      label: '',
       render: (row: Row) => (
         <div className="flex flex-wrap gap-3">
-          <Link className="text-primary-600 underline" to={`/cursos/oferta/${row.periodo_grado_curso_id}`}>
+          <Link className="enlace" to={`/cursos/oferta/${row.periodo_grado_curso_id}`}>
             Alumnos y curso
           </Link>
           {tab === 'academico' && (
             <>
               <Link
-                className="text-primary-600 underline"
+                className="enlace"
                 to={`/calificaciones/oferta/${row.periodo_grado_curso_id}`}
               >
                 Calificaciones
               </Link>
               <Link
-                className="text-primary-600 underline"
+                className="enlace"
                 to={`/asistencias/oferta/${row.periodo_grado_curso_id}?vista=historial`}
               >
                 Asistencia
@@ -286,7 +269,7 @@ function PeriodPanel({ periodId, tab, isAdmin }: { periodId: number; tab: Tab; i
       <section className="space-y-4">
         {isAdmin && (
           <Link
-            className="btn-secondary inline-block"
+            className="btn-secondary"
             to={`/admin/configuracion-academica?periodo_id=${periodId}`}
           >
             Gestionar estructura de este periodo
@@ -296,7 +279,7 @@ function PeriodPanel({ periodId, tab, isAdmin }: { periodId: number; tab: Tab; i
         {rows.map((grade) => (
           <section key={grade.grado_id} className="space-y-2">
             <h2 className="font-semibold">
-              {grade.nivel} · {grade.grado}
+              {grade.nivel}, {grade.grado}
             </h2>
             <DataTable
               data={grade.cursos}
@@ -316,10 +299,10 @@ function PeriodPanel({ periodId, tab, isAdmin }: { periodId: number; tab: Tab; i
                       .join(', ') || 'Sin docente asignado'
                 },
                 {
-                  key: 'detail',
-                  label: 'Detalle',
+                  key: 'acciones',
+                  label: '',
                   render: (row: Row) => (
-                    <Link className="text-primary-600 underline" to={`/cursos/oferta/${row.id}`}>
+                    <Link className="enlace" to={`/cursos/oferta/${row.id}`}>
                       Ver curso
                     </Link>
                   )
@@ -379,13 +362,12 @@ function PeriodPanel({ periodId, tab, isAdmin }: { periodId: number; tab: Tab; i
       </h2>
       {payment && (
         <div className="grid gap-3 sm:grid-cols-3">
-          <StatCard title="Total registrado" value={money(sum('total_mes'))} icon={ClipboardList} />
-          <StatCard title="Pagado" value={money(sum('total_pagado'))} icon={ClipboardList} color="green" />
+          <StatCard title="Total registrado" value={money(sum('total_mes'))} />
+          <StatCard title="Pagado" value={money(sum('total_pagado'))} tono="bien" />
           <StatCard
             title="Pendiente / vencido"
             value={money(sum('total_pendiente'))}
-            icon={ClipboardList}
-            color="yellow"
+            tono="alerta"
           />
         </div>
       )}

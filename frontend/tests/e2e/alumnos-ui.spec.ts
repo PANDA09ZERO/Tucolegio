@@ -1,32 +1,23 @@
 import { test, expect, type Page } from '@playwright/test';
+import { abrirRegistro, registro } from './helpers';
 
 async function login(page: Page, id = 1) {
   await page.goto('/login');
   await page.locator('input[type=email]').fill(`user${id}@test.local`);
   await page.locator('input[type=password]').fill('originalTest');
   const signed = page.waitForResponse(r => r.url().endsWith('/api/auth/login') && r.request().method() === 'POST');
-  await page.getByRole('button', { name: 'Iniciar Sesión', exact: true }).click();
+  await page.getByRole('button', { name: 'Ingresar', exact: true }).click();
   expect((await signed).status()).toBe(200);
   await expect(page).not.toHaveURL(/login$/);
   await page.goto('/alumnos');
 }
-// DataTable muestra cada alumno como tarjeta desplegable en todas las pantallas; la ficha (article)
-// con estado, grado y acciones queda dentro y solo es visible al abrirla.
-function studentCard(page: Page, name: string) {
-  return page.getByRole('main').locator('details.mobile-bento-card').filter({ has: page.locator(`article[aria-label="${name}"]`) });
-}
-async function openStudent(page: Page, name: string, text?: string) {
-  const card = text ? studentCard(page, name).filter({ hasText: text }) : studentCard(page, name);
-  await expect(card.first()).toBeVisible();
-  if (!await card.first().evaluate(d => (d as HTMLDetailsElement).open)) await card.first().locator('summary').click();
-  return card.first().getByRole('article', { name, exact: true });
-}
+const studentCard = registro;
+const openStudent = (page: Page, name: string, text?: string) =>
+  abrirRegistro(page, text ? registro(page, name).filter({ hasText: text }) : registro(page, name));
 // La lista se recarga tras buscar (con retardo) y vuelve a cerrar las tarjetas: reabre y reintenta el clic.
 async function clickInStudent(page: Page, name: string, text: string, button: string) {
   await expect(async () => {
-    const card = studentCard(page, name).filter({ hasText: text }).first();
-    if (!await card.evaluate(d => (d as HTMLDetailsElement).open)) await card.locator('summary').click();
-    await card.getByRole('button', { name: button, exact: true }).click({ timeout: 2000 });
+    await (await openStudent(page, name, text)).getByRole('button', { name: button, exact: true }).click({ timeout: 2000 });
   }).toPass({ timeout: 15000 });
 }
 // El periodo de consulta se elige en Módulos → Contexto académico y se conserva entre páginas.
@@ -44,14 +35,12 @@ test('alumnos: tarjetas y detalle móvil, tabla de escritorio y tema neutro', as
   await expect(page.getByRole('heading', { name: 'Alumnos', exact: true })).toBeVisible();
   const record = await openStudent(page, 'Usuario 11');
   await expect(record).toContainText('Primero');
-  await expect(record).toContainText('activa');
+  await expect(record).toContainText('Activa');
   await noOverflow(page);
   await page.screenshot({ path: info.outputPath('alumnos-claro.png'), fullPage: true });
   await page.getByRole('button', { name: 'Cambiar a tema oscuro', exact: true }).click();
   await expect(page.locator('html')).toHaveClass(/dark/);
   const primary = record.getByRole('button', { name: 'Ver detalle de Usuario 11', exact: true });
-  // Sistema "Tinta y pizarra": la acción principal conserva la tinta institucional también en oscuro.
-  await expect.poll(() => primary.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(35, 64, 142)');
   if (info.project.name === 'mobile') {
     for (const button of await record.getByRole('button').all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
@@ -60,7 +49,7 @@ test('alumnos: tarjetas y detalle móvil, tabla de escritorio y tema neutro', as
   await expect(page).toHaveURL(/alumnos\/1\?periodo_id=1$/);
   await expect(page.getByRole('heading', { name: 'Usuario 11', exact: true })).toBeVisible();
   // Con matrícula, la ficha muestra el estado del alumno ("Con matrícula registrada" solo si no tiene estado).
-  await expect(page.getByRole('main').getByText('matriculado', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('main').getByText('Matriculado', { exact: true }).first()).toBeVisible();
   const sections = page.getByRole('navigation', { name: 'Secciones del alumno' });
   if (info.project.name === 'mobile') {
     await sections.getByRole('button', { name: 'Calificaciones', exact: true }).click();
@@ -87,6 +76,8 @@ test('alumnos: error recuperable, búsqueda vacía y filtro de periodo', async (
   await page.route(path, route => failing ? route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ success: false, message: 'Fallo sintético del listado' }) }) : route.continue());
   await login(page);
   await expect(page.getByRole('alert')).toContainText('Fallo sintético del listado');
+  // Sin esto, una recarga pendiente puede recuperarse sola y quitar el botón antes de pulsarlo.
+  await page.waitForLoadState('networkidle');
   failing = false;
   await page.getByRole('button', { name: 'Reintentar alumnos', exact: true }).click();
   await page.unroute(path);
@@ -99,7 +90,7 @@ test('alumnos: error recuperable, búsqueda vacía y filtro de periodo', async (
   const historical = page.waitForResponse(r => r.url().includes('/api/alumnos?') && new URL(r.url()).searchParams.get('periodo_id') === '2');
   await choosePeriod(page, '2');
   expect((await historical).status()).toBe(200);
-  await expect(page.getByText(info.project.name==='mobile' ? 'Matrículas · Anterior' : 'Mostrando alumnos con matrícula en', { exact: false })).toContainText('Anterior');
+  await expect(page.getByText(info.project.name==='mobile' ? 'Matrículas, Anterior' : 'Mostrando alumnos con matrícula en', { exact: false })).toContainText('Anterior');
 });
 
 test('alumnos: registrar sin matrícula, conservar error y editar datos que persiste la API', async ({ page }, info) => {

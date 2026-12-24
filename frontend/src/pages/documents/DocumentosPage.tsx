@@ -1,8 +1,11 @@
+import { mayuscula } from '../../utils/saludo';
+import { EsqueletoLineas } from '../../components/ui/Esqueletos';
+import { useActualizar } from '../../hooks/useMovimiento';
+import KipuCargando, { Guardando, ErrorCarga, KipuAvance, MarcaPestana } from '../../components/ui/KipuCargando';
 import StudentRecordsPanel from './StudentRecordsPanel';
 import PageHeading from '../../components/ui/PageHeading';
 import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
-import { Archive, Download, Eye, FileText, FileUp, FormInput, Plus, Send, Trash2 } from 'lucide-react';
 import Badge from '../../components/ui/Badge';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import DataTable from '../../components/ui/DataTable';
@@ -112,9 +115,12 @@ export default function DocumentosPage() {
   const [submissionsPage, setSubmissionsPage] = useState(1);
   const [submissionsTotalPages, setSubmissionsTotalPages] = useState(1);
   const [submissionsTotal, setSubmissionsTotal] = useState(0);
+  const [subida, setSubida] = useState<{ hecho: number; total: number } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const previewRequestId = useRef(0);
 
+  const [recarga, setRecarga] = useState(0);
+  useActualizar(() => setRecarga((n) => n + 1));
   useEffect(() => {
     return () => {
       if (previewUrl) window.URL.revokeObjectURL(previewUrl);
@@ -156,7 +162,7 @@ export default function DocumentosPage() {
         })
         .finally(() => setLoading(false));
     }
-  }, [page, debouncedSearch, categoryFilter, statusFilter, section, isAdmin, updateFromResponse]);
+  }, [page, debouncedSearch, categoryFilter, statusFilter, section, isAdmin, updateFromResponse, recarga]);
 
   useEffect(() => {
     let active = true;
@@ -217,8 +223,8 @@ export default function DocumentosPage() {
       toast.error('Seleccione un archivo');
       return;
     }
-    if (selectedFile.size > 10 * 1024 * 1024) {
-      toast.error('El archivo supera el límite de 10 MB');
+    if (selectedFile.size > 4 * 1024 * 1024) {
+      toast.error('El archivo supera el límite de 4 MB');
       return;
     }
     setUploading(true);
@@ -230,7 +236,7 @@ export default function DocumentosPage() {
       body.append('descripcion', uploadData.descripcion);
       body.append('categoria_id', uploadData.categoria_id);
       body.append('obligatorio', String(uploadData.obligatorio));
-      await documentosApi.upload(body);
+      await documentosApi.upload(body, (hecho, total) => setSubida({ hecho, total }));
       toast.success('Documento subido');
       setRecordVersion((n) => n + 1);
       setUploadStudent(null);
@@ -243,6 +249,7 @@ export default function DocumentosPage() {
       toast.error(errorMessage(error));
     } finally {
       setUploading(false);
+      setSubida(null);
     }
   };
 
@@ -497,77 +504,57 @@ export default function DocumentosPage() {
       key: 'titulo',
       label: 'Archivo',
       render: (document: Documento) => (
-        <div className="flex items-center gap-2">
-          <FileText className="w-4 h-4 text-gray-400 shrink-0" />
-          <div className="min-w-0">
-            <p className="font-medium truncate">{document.titulo}</p>
-            <p className="text-xs text-gray-500">{bytesLabel(document.tamano_bytes || 0)}</p>
-          </div>
-        </div>
+        <>
+          <strong className="block break-words">{document.titulo}</strong>
+          <span className="text-sm text-gray-500">{bytesLabel(document.tamano_bytes || 0)}</span>
+        </>
       )
     },
     {
       key: 'categoria',
       label: 'Categoría',
       render: (document: Documento) =>
-        document.categoria ? <Badge variant="info">{document.categoria}</Badge> : '-'
+        document.categoria || 'Sin categoría'
     },
     {
       key: 'tipo_archivo',
       label: 'Tipo',
-      render: (document: Documento) => <Badge variant="default">{document.tipo_archivo.toUpperCase()}</Badge>
+      render: (document: Documento) => document.tipo_archivo.toUpperCase()
     },
     {
       key: 'estado',
       label: 'Estado',
+      summary: true,
       render: (document: Documento) => (
-        <Badge variant={document.estado === 'activo' ? 'success' : 'warning'}>{document.estado}</Badge>
+        <Badge variant={document.estado === 'activo' ? 'success' : 'warning'}>{mayuscula(document.estado)}</Badge>
       )
     },
     {
       key: 'acciones',
       label: '',
       render: (document: Documento) => (
-        <div className="flex gap-1">
+        <>
           {document.estado !== 'archivado' && (
             <>
-              <button
-                onClick={(event) => {
-                  event.stopPropagation();
-                  void handlePreview(document);
-                }}
-                className="p-1 text-blue-600 hover:bg-blue-50 rounded"
-                aria-label="Ver archivo"
-                title="Ver archivo"
-              >
-                <Eye className="w-4 h-4" />
+              <button type="button" onClick={() => void handlePreview(document)} className="enlace">
+                Ver archivo
               </button>
-              <button
-                onClick={(event) => {
-                  event.stopPropagation();
-                  void handleDownload(document);
-                }}
-                className="p-1 text-gray-600 hover:bg-gray-100 rounded"
-                aria-label="Descargar archivo"
-                title="Descargar archivo"
-              >
-                <Download className="w-4 h-4" />
+              <button type="button" onClick={() => void handleDownload(document)} className="enlace">
+                Descargar
               </button>
             </>
           )}
           {isAdmin && document.estado !== 'archivado' && (
             <button
-              onClick={(event) => {
-                event.stopPropagation();
-                setDeleteDocumentId(document.id);
-              }}
-              className="p-1 text-red-600 hover:bg-red-50 rounded"
-              aria-label="Archivar documento"
+              type="button"
+              onClick={() => setDeleteDocumentId(document.id)}
+              className="enlace enlace-rojo"
+              aria-label={`Archivar documento ${document.titulo}`}
             >
-              <Trash2 className="w-4 h-4" />
+              Archivar
             </button>
           )}
-        </div>
+        </>
       )
     }
   ];
@@ -577,31 +564,29 @@ export default function DocumentosPage() {
       key: 'titulo',
       label: 'Formulario',
       render: (form: FormularioDocumental) => (
-        <div className="flex items-center gap-2">
-          <FormInput className="w-4 h-4 text-gray-400 shrink-0" />
-          <div>
-            <p className="font-medium">{form.titulo}</p>
-            <p className="text-xs text-gray-500">{form.cantidad_campos || 0} campos</p>
-          </div>
-        </div>
+        <>
+          <strong className="block break-words">{form.titulo}</strong>
+          <span className="text-gray-500">{form.cantidad_campos || 0} campos</span>
+        </>
       )
     },
     {
       key: 'categoria',
       label: 'Categoría',
       render: (form: FormularioDocumental) =>
-        form.categoria ? <Badge variant="info">{form.categoria}</Badge> : '-'
+        form.categoria || 'Sin categoría'
     },
     {
       key: 'estado',
       label: 'Estado',
+      summary: true,
       render: (form: FormularioDocumental) => (
         <Badge
           variant={
             form.estado === 'publicada' ? 'success' : form.estado === 'borrador' ? 'warning' : 'default'
           }
         >
-          {form.estado}
+          {mayuscula(form.estado)}
         </Badge>
       )
     },
@@ -609,191 +594,134 @@ export default function DocumentosPage() {
       key: 'acciones',
       label: '',
       render: (form: FormularioDocumental) => (
-        <div className="flex flex-wrap gap-1">
+        <>
           {form.estado === 'publicada' && (
-            <button
-              onClick={(event) => {
-                event.stopPropagation();
-                void openForm(form);
-              }}
-              className="btn-secondary py-1 px-2 text-xs"
-            >
+            <button type="button" onClick={() => void openForm(form)} className="enlace">
               Completar
             </button>
           )}
           {isAdmin && form.estado === 'borrador' && (
             <>
-              <button
-                onClick={(event) => {
-                  event.stopPropagation();
-                  void openEditForm(form);
-                }}
-                className="btn-secondary py-1 px-2 text-xs"
-              >
+              <button type="button" onClick={() => void openEditForm(form)} className="enlace">
                 Editar
               </button>
-              <button
-                onClick={(event) => {
-                  event.stopPropagation();
-                  void publishForm(form);
-                }}
-                className="btn-primary py-1 px-2 text-xs"
-              >
+              <button type="button" onClick={() => void publishForm(form)} className="enlace">
                 Publicar
               </button>
             </>
           )}
-          {isAdmin && form.estado === 'publicada' && (
-            <button
-              onClick={(event) => {
-                event.stopPropagation();
-                void openSubmissions(form);
-              }}
-              className="btn-secondary py-1 px-2 text-xs"
-            >
-              Respuestas ({form.envios_count || 0})
+          {isAdmin && form.estado !== 'borrador' && (
+            <button type="button" onClick={() => void openSubmissions(form)} className="enlace">
+              Ver respuestas ({form.envios_count || 0})
             </button>
           )}
           {isAdmin && form.estado !== 'archivada' && (
             <button
-              onClick={(event) => {
-                event.stopPropagation();
-                void archiveForm(form);
-              }}
-              className="p-1 text-gray-500 hover:bg-gray-100 rounded"
-              aria-label="Archivar formulario"
+              type="button"
+              onClick={() => void archiveForm(form)}
+              className="enlace enlace-rojo"
+              aria-label={`Archivar formulario ${form.titulo}`}
             >
-              <Archive className="w-4 h-4" />
+              Archivar
             </button>
           )}
-          {isAdmin && form.estado === 'archivada' && (
-            <button
-              onClick={(event) => {
-                event.stopPropagation();
-                void openSubmissions(form);
-              }}
-              className="btn-secondary py-1 px-2 text-xs"
-            >
-              Ver respuestas
-            </button>
-          )}
-        </div>
+        </>
       )
     }
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <PageHeading
         title="Documentos y expedientes"
         description="Archivos, trayectoria estudiantil y libretas de notas por grado y periodo."
-      />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex min-w-0 flex-wrap rounded-lg bg-gray-100 p-1">
-            <button
-              onClick={() => setSection('archivos')}
-              className={`px-3 py-1.5 text-sm rounded-md ${section === 'archivos' ? 'bg-white shadow-sm text-primary-700' : 'text-gray-600'}`}
-            >
-              Archivos
-            </button>
+        principal={
+          section === 'archivos' && canUpload ? (
             <button
               type="button"
-              onClick={() => setSection('expedientes')}
-              aria-pressed={section === 'expedientes'}
-              className={`px-3 py-1.5 text-sm rounded-md ${section === 'expedientes' ? 'bg-white shadow-sm text-primary-700' : 'text-gray-600'}`}
+              onClick={() => {
+                setUploadStudent(null);
+                setShowUploadModal(true);
+              }}
+              className="btn-primary"
             >
-              Expediente estudiantil
+              Subir archivo
             </button>
-            <button
-              onClick={() => setSection('formularios')}
-              className={`px-3 py-1.5 text-sm rounded-md ${section === 'formularios' ? 'bg-white shadow-sm text-primary-700' : 'text-gray-600'}`}
-            >
-              Solicitudes
+          ) : section === 'formularios' && isAdmin ? (
+            <button type="button" onClick={openCreateForm} className="btn-primary">
+              Crear formulario
             </button>
-          </div>
-          {isAdmin && section !== 'expedientes' && (
-            <button onClick={() => setShowCategoryModal(true)} className="btn-secondary py-2 text-sm">
-              Categorías
-            </button>
-          )}
-        </div>
-        {section !== 'expedientes' && (
-          <div className="flex flex-wrap items-center gap-2">
-            <SearchInput
-              value={search}
-              onChange={setSearch}
-              placeholder="Buscar..."
-              className="w-full sm:w-52"
-            />
+          ) : null
+        }
+      >
+        {isAdmin && section !== 'expedientes' && (
+          <button type="button" onClick={() => setShowCategoryModal(true)} className="btn-secondary">
+            Categorías
+          </button>
+        )}
+      </PageHeading>
+      <div className="mov-pestanas">
+        <MarcaPestana />
+        {(
+          [
+            ['archivos', 'Archivos'],
+            ['expedientes', 'Expediente estudiantil'],
+            ['formularios', 'Solicitudes']
+          ] as const
+        ).map(([clave, texto]) => (
+          <button key={clave} type="button" onClick={() => setSection(clave)} aria-pressed={section === clave}>
+            {texto}
+          </button>
+        ))}
+      </div>
+      {section !== 'expedientes' && (
+        <div className="filtros">
+          <SearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder={section === 'archivos' ? 'Buscar archivo' : 'Buscar formulario'}
+          />
+          <select
+            value={categoryFilter}
+            onChange={(event) => setCategoryFilter(event.target.value)}
+            className="input-field"
+            aria-label="Filtrar por categoría"
+          >
+            <option value="">Todas las categorías</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.nombre}
+              </option>
+            ))}
+          </select>
+          {isAdmin && (
             <select
-              value={categoryFilter}
-              onChange={(event) => setCategoryFilter(event.target.value)}
-              className="input-field w-44"
-              aria-label="Filtrar por categoría"
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value)}
+              className="input-field"
+              aria-label="Filtrar por estado"
             >
-              <option value="">Todas las categorías</option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.nombre}
+              <option value="">{section === 'archivos' ? 'No archivados' : 'Todos los estados'}</option>
+              {(section === 'archivos'
+                ? ['activo', 'pendiente', 'vencido', 'archivado']
+                : ['borrador', 'publicada', 'archivada']
+              ).map((estado) => (
+                <option key={estado} value={estado}>
+                  {mayuscula(estado)}
                 </option>
               ))}
             </select>
-            {isAdmin && (
-              <select
-                value={statusFilter}
-                onChange={(event) => setStatusFilter(event.target.value)}
-                className="input-field w-36"
-              >
-                <option value="">{section === 'archivos' ? 'No archivados' : 'Todos'}</option>
-                {section === 'archivos' ? (
-                  <>
-                    <option value="activo">Activo</option>
-                    <option value="pendiente">Pendiente</option>
-                    <option value="vencido">Vencido</option>
-                    <option value="archivado">Archivado</option>
-                  </>
-                ) : (
-                  <>
-                    <option value="borrador">Borrador</option>
-                    <option value="publicada">Publicada</option>
-                    <option value="archivada">Archivada</option>
-                  </>
-                )}
-              </select>
-            )}
-            {canUpload && section === 'archivos' && (
-              <button
-                onClick={() => {
-                  setUploadStudent(null);
-                  setShowUploadModal(true);
-                }}
-                className="btn-primary flex items-center gap-2 whitespace-nowrap"
-              >
-                <FileUp className="w-4 h-4" /> Subir archivo
-              </button>
-            )}
-            {isAdmin && section === 'formularios' && (
-              <button
-                onClick={openCreateForm}
-                className="btn-primary flex items-center gap-2 whitespace-nowrap"
-              >
-                <Plus className="w-4 h-4" /> Crear formulario
-              </button>
-            )}
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
       {section !== 'expedientes' && categoryError && (
-        <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <div role="alert" className="aviso aviso-rojo">
           {categoryError}
         </div>
       )}
       {section !== 'expedientes' && listError && (
-        <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-          {listError}
-        </div>
+        <ErrorCarga detalle={listError} onReintentar={() => setRecarga((n) => n + 1)} />
       )}
 
       {section === 'expedientes' ? (
@@ -836,13 +764,14 @@ export default function DocumentosPage() {
       >
         <form onSubmit={handleUpload} className="space-y-4">
           {uploadStudent && (
-            <p className="rounded-xl bg-gray-100 p-3 text-sm dark:bg-gray-800">
+            <p className="aviso-suave">
               Se guardará en el expediente de <strong>{uploadStudent.name}</strong>.
             </p>
           )}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Archivo *</label>
+            <label htmlFor="doc-campo-1" className="mb-1 block font-semibold">Archivo *</label>
             <input
+              id="doc-campo-1"
               ref={fileRef}
               type="file"
               accept=".pdf,.jpg,.jpeg,.png,.gif,.doc,.docx"
@@ -850,7 +779,7 @@ export default function DocumentosPage() {
               className="input-field"
               required
             />
-            <p className="mt-1 text-xs text-gray-500">PDF, JPG, PNG, GIF, DOC o DOCX. Máximo 10 MB.</p>
+            <p className="mt-1 text-gray-500">PDF, JPG, PNG, GIF, DOC o DOCX. Máximo 4 MB.</p>
             {selectedFile && (
               <p className="text-sm text-gray-600 mt-1">
                 {selectedFile.name} ({bytesLabel(selectedFile.size)})
@@ -858,8 +787,9 @@ export default function DocumentosPage() {
             )}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Título *</label>
+            <label htmlFor="doc-campo-2" className="mb-1 block font-semibold">Título *</label>
             <input
+              id="doc-campo-2"
               value={uploadData.titulo}
               onChange={(event) => setUploadData((current) => ({ ...current, titulo: event.target.value }))}
               className="input-field"
@@ -868,8 +798,9 @@ export default function DocumentosPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
+            <label htmlFor="doc-campo-3" className="mb-1 block font-semibold">Descripción</label>
             <textarea
+              id="doc-campo-3"
               value={uploadData.descripcion}
               onChange={(event) =>
                 setUploadData((current) => ({ ...current, descripcion: event.target.value }))
@@ -880,8 +811,9 @@ export default function DocumentosPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Categoría *</label>
+            <label htmlFor="doc-campo-4" className="mb-1 block font-semibold">Categoría *</label>
             <select
+              id="doc-campo-4"
               value={uploadData.categoria_id}
               onChange={(event) =>
                 setUploadData((current) => ({ ...current, categoria_id: event.target.value }))
@@ -899,7 +831,7 @@ export default function DocumentosPage() {
                 ))}
             </select>
           </div>
-          <label className="flex items-center gap-2 text-sm text-gray-700">
+          <label className="flex min-h-11 items-center gap-2">
             <input
               type="checkbox"
               checked={uploadData.obligatorio}
@@ -909,6 +841,7 @@ export default function DocumentosPage() {
             />
             Marcar como documento obligatorio
           </label>
+          {subida && <KipuAvance {...subida} texto="Subido" formato={bytesLabel} />}
           <div className="form-actions">
             <button
               type="button"
@@ -919,7 +852,7 @@ export default function DocumentosPage() {
               Cancelar
             </button>
             <button type="submit" className="btn-primary" disabled={uploading}>
-              {uploading ? 'Subiendo...' : 'Subir archivo'}
+              {uploading ? <Guardando texto="Subiendo…" /> : 'Subir archivo'}
             </button>
           </div>
         </form>
@@ -932,7 +865,7 @@ export default function DocumentosPage() {
         size="xl"
       >
         {loadingPreview ? (
-          <p className="py-12 text-center text-sm text-gray-500">Cargando archivo...</p>
+          <KipuCargando texto="Cargando el archivo" />
         ) : previewUrl && previewType === 'application/pdf' ? (
           <iframe
             src={previewUrl}
@@ -949,16 +882,15 @@ export default function DocumentosPage() {
           </div>
         ) : previewDocument ? (
           <div className="py-8 text-center">
-            <FileText className="mx-auto mb-3 h-10 w-10 text-gray-400" />
-            <p className="text-sm text-gray-600">
+            <p className="text-gray-500">
               Este formato no admite vista previa en el navegador. Descarga el archivo para abrirlo.
             </p>
             <button
               type="button"
               onClick={() => void handleDownload(previewDocument)}
-              className="btn-primary mt-4 inline-flex items-center gap-2"
+              className="btn-primary mt-4"
             >
-              <Download className="h-4 w-4" /> Descargar archivo
+              Descargar archivo
             </button>
           </div>
         ) : null}
@@ -969,48 +901,51 @@ export default function DocumentosPage() {
         onClose={() => setShowCategoryModal(false)}
         title="Categorías de documentos"
       >
-        <form onSubmit={handleCreateCategory} className="flex gap-2 mb-5">
+        <form onSubmit={handleCreateCategory} className="mb-5 flex items-end gap-2">
+          <label className="flex-1 font-semibold">
+            Nueva categoría
           <input
             value={categoryName}
             onChange={(event) => setCategoryName(event.target.value)}
-            className="input-field"
-            placeholder="Nueva categoría"
+            className="input-field mt-1 font-normal"
             maxLength={100}
             required
           />
+          </label>
           <button type="submit" className="btn-primary whitespace-nowrap" disabled={savingCategory}>
-            {savingCategory ? 'Guardando...' : 'Crear'}
+            {savingCategory ? <Guardando /> : 'Crear categoría'}
           </button>
         </form>
-        <div className="space-y-2">
+        <div className="filas">
           {categories.length === 0 ? (
-            <p className="text-sm text-gray-500">
+            <p className="text-gray-500">
               No hay categorías. Crea una para clasificar documentos y formularios.
             </p>
           ) : (
             categories.map((category) => (
               <div
                 key={category.id}
-                className="flex items-center justify-between gap-2 border rounded-lg p-3"
+                className="fila justify-between"
               >
                 <div>
-                  <p className="text-sm font-medium">{category.nombre}</p>
-                  {category.estado === 'archivada' && <p className="text-xs text-gray-500">Archivada</p>}
+                  <p className="font-semibold">{category.nombre}</p>
+                  {category.estado === 'archivada' && <p className="text-gray-500">Archivada</p>}
                 </div>
                 {category.estado === 'activa' && (
                   <div className="flex gap-2">
                     <button
+                      type="button"
                       onClick={() => void renameCategory(category)}
-                      className="btn-secondary py-1 px-2 text-xs"
+                      className="enlace"
                     >
                       Renombrar
                     </button>
                     <button
                       onClick={() => void archiveCategory(category)}
-                      className="p-1 text-gray-500 hover:bg-gray-100 rounded"
-                      aria-label="Archivar categoría"
+                      className="enlace enlace-rojo"
+                      aria-label={`Archivar categoría ${category.nombre}`}
                     >
-                      <Archive className="w-4 h-4" />
+                      Archivar
                     </button>
                   </div>
                 )}
@@ -1028,8 +963,9 @@ export default function DocumentosPage() {
       >
         <form onSubmit={handleSaveForm} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Título *</label>
+            <label htmlFor="doc-campo-5" className="mb-1 block font-semibold">Título *</label>
             <input
+              id="doc-campo-5"
               value={formData.titulo}
               onChange={(event) => setFormData((current) => ({ ...current, titulo: event.target.value }))}
               className="input-field"
@@ -1038,8 +974,9 @@ export default function DocumentosPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
+            <label htmlFor="doc-campo-6" className="mb-1 block font-semibold">Descripción</label>
             <textarea
+              id="doc-campo-6"
               value={formData.descripcion}
               onChange={(event) =>
                 setFormData((current) => ({ ...current, descripcion: event.target.value }))
@@ -1050,8 +987,9 @@ export default function DocumentosPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Categoría</label>
+            <label htmlFor="doc-campo-7" className="mb-1 block font-semibold">Categoría</label>
             <select
+              id="doc-campo-7"
               value={formData.categoria_id}
               onChange={(event) =>
                 setFormData((current) => ({ ...current, categoria_id: event.target.value }))
@@ -1075,13 +1013,13 @@ export default function DocumentosPage() {
                 type="button"
                 onClick={() => setFieldDrafts((current) => [...current, emptyField(current.length + 1)])}
                 disabled={fieldDrafts.length >= 40}
-                className="btn-secondary py-1 px-2 text-sm"
+                className="btn-secondary"
               >
-                <Plus className="inline w-4 h-4 mr-1" /> Añadir campo
+                Añadir campo
               </button>
             </div>
             {fieldDrafts.map((field, index) => (
-              <div key={field.id} className="border rounded-lg p-3 space-y-3">
+              <div key={field.id} className="space-y-3 rounded-xl bg-(--app-suave) p-4">
                 <div className="grid sm:grid-cols-2 gap-3">
                   <input
                     value={field.etiqueta}
@@ -1093,6 +1031,7 @@ export default function DocumentosPage() {
                       )
                     }
                     className="input-field"
+                    aria-label={`Etiqueta del campo ${index + 1}`}
                     placeholder={`Etiqueta del campo ${index + 1}`}
                     maxLength={120}
                     required
@@ -1114,6 +1053,7 @@ export default function DocumentosPage() {
                       )
                     }
                     className="input-field"
+                    aria-label={`Tipo del campo ${index + 1}`}
                   >
                     {FIELD_TYPES.map((type) => (
                       <option key={type.value} value={type.value}>
@@ -1133,6 +1073,7 @@ export default function DocumentosPage() {
                       )
                     }
                     className="input-field"
+                    aria-label="Opciones, una por línea"
                     placeholder="Una opción por línea"
                     rows={3}
                     required
@@ -1156,6 +1097,7 @@ export default function DocumentosPage() {
                         )
                       }
                       className="input-field"
+                      aria-label="Mínimo"
                       placeholder="Mínimo (opcional)"
                     />
                     <input
@@ -1174,12 +1116,13 @@ export default function DocumentosPage() {
                         )
                       }
                       className="input-field"
+                      aria-label="Máximo"
                       placeholder="Máximo (opcional)"
                     />
                   </div>
                 )}
                 <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-2 text-sm text-gray-700">
+                  <label className="flex min-h-11 items-center gap-2">
                     <input
                       type="checkbox"
                       checked={field.requerido}
@@ -1199,7 +1142,7 @@ export default function DocumentosPage() {
                       onClick={() =>
                         setFieldDrafts((current) => current.filter((item) => item.id !== field.id))
                       }
-                      className="text-sm text-red-600"
+                      className="enlace enlace-rojo"
                     >
                       Quitar campo
                     </button>
@@ -1218,7 +1161,7 @@ export default function DocumentosPage() {
               Cancelar
             </button>
             <button type="submit" className="btn-primary" disabled={savingForm}>
-              {savingForm ? 'Guardando...' : 'Guardar borrador'}
+              {savingForm ? <Guardando /> : 'Guardar borrador'}
             </button>
           </div>
         </form>
@@ -1235,12 +1178,13 @@ export default function DocumentosPage() {
             {activeForm.descripcion && <p className="text-sm text-gray-600">{activeForm.descripcion}</p>}
             {(activeForm.campos || []).map((field) => (
               <div key={field.id}>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor={`respuesta-${field.id}`} className="mb-1 block font-semibold">
                   {field.etiqueta}
                   {field.requerido ? ' *' : ''}
                 </label>
                 {field.tipo === 'seleccion' ? (
                   <select
+                    id={`respuesta-${field.id}`}
                     value={String(answers[field.id] ?? '')}
                     onChange={(event) =>
                       setAnswers((current) => ({ ...current, [field.id]: event.target.value }))
@@ -1257,6 +1201,7 @@ export default function DocumentosPage() {
                   </select>
                 ) : field.tipo === 'casilla' ? (
                   <input
+                    id={`respuesta-${field.id}`}
                     type="checkbox"
                     checked={Boolean(answers[field.id])}
                     onChange={(event) =>
@@ -1266,6 +1211,7 @@ export default function DocumentosPage() {
                   />
                 ) : field.tipo === 'parrafo' ? (
                   <textarea
+                    id={`respuesta-${field.id}`}
                     value={String(answers[field.id] ?? '')}
                     onChange={(event) =>
                       setAnswers((current) => ({ ...current, [field.id]: event.target.value }))
@@ -1277,6 +1223,7 @@ export default function DocumentosPage() {
                   />
                 ) : (
                   <input
+                    id={`respuesta-${field.id}`}
                     type={field.tipo === 'texto' ? 'text' : field.tipo === 'correo' ? 'email' : field.tipo}
                     value={String(answers[field.id] ?? '')}
                     onChange={(event) =>
@@ -1307,8 +1254,7 @@ export default function DocumentosPage() {
                 Cancelar
               </button>
               <button type="submit" className="btn-primary" disabled={sendingAnswers}>
-                <Send className="inline w-4 h-4 mr-1" />
-                {sendingAnswers ? 'Enviando...' : 'Enviar respuestas'}
+                                {sendingAnswers ? <Guardando texto="Enviando…" /> : 'Enviar respuestas'}
               </button>
             </div>
           </form>
@@ -1322,28 +1268,28 @@ export default function DocumentosPage() {
         size="xl"
       >
         {loadingSubmissions ? (
-          <p className="text-sm text-gray-500">Cargando respuestas...</p>
+          <EsqueletoLineas lineas={5} texto="Cargando respuestas" />
         ) : submissions.length === 0 ? (
-          <p className="text-sm text-gray-500">Aún no hay respuestas.</p>
+          <p className="text-gray-500">Aún no hay respuestas.</p>
         ) : (
           <div className="space-y-4">
-            <p className="text-xs text-gray-500">{submissionsTotal} respuestas</p>
+            <p className="text-gray-500">{submissionsTotal} respuestas</p>
             {submissions.map((submission) => (
-              <article key={submission.id} className="border rounded-lg p-4">
-                <p className="text-xs text-gray-500 mb-3">
+              <article key={submission.id} className="fila block!">
+                <p className="text-gray-500 mb-3">
                   {submission.usuario_nombre} {submission.usuario_apellido}
                   {submission.alumno_nombre
-                    ? ` · ${submission.alumno_nombre} ${submission.alumno_apellido}`
+                    ? `, por ${submission.alumno_nombre} ${submission.alumno_apellido}`
                     : ''}
-                  {' · '}
+                  {'. '}
                   {formatDate(submission.created_at)}
                 </p>
                 <dl className="space-y-2">
                   {(activeForm?.campos || []).map((field) => (
-                    <div key={field.id} className="grid sm:grid-cols-[12rem_1fr] gap-1 text-sm">
-                      <dt className="font-medium text-gray-700">{field.etiqueta}</dt>
-                      <dd className="text-gray-600 break-words">
-                        {String(submission.respuestas[field.id] ?? '—')}
+                    <div key={field.id} className="grid sm:grid-cols-[12rem_1fr] gap-1">
+                      <dt className="font-semibold">{field.etiqueta}</dt>
+                      <dd className="break-words">
+                        {String(submission.respuestas[field.id] ?? 'Sin responder')}
                       </dd>
                     </div>
                   ))}
@@ -1360,7 +1306,7 @@ export default function DocumentosPage() {
                 >
                   Anterior
                 </button>
-                <span className="text-sm text-gray-500">
+                <span className="text-gray-500">
                   Página {submissionsPage} de {submissionsTotalPages}
                 </span>
                 <button

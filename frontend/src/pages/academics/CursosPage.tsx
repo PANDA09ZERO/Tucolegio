@@ -1,16 +1,13 @@
+import { useDebounce } from '../../hooks/useDebounce';
+import SearchInput from '../../components/ui/SearchInput';
+import Badge from '../../components/ui/Badge';
+import DataTable from '../../components/ui/DataTable';
+import PageHeading from '../../components/ui/PageHeading';
+import { MarcaPestana } from '../../components/ui/KipuCargando';
+import { EsqueletoRegistros } from '../../components/ui/Esqueletos';
+import { usePrimeraCarga, useActualizar } from '../../hooks/useMovimiento';
 import React, { useEffect, useState, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  Star,
-  BookOpen,
-  Plus,
-  Edit,
-  Trash2,
-  Users,
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight
-} from 'lucide-react';
 import { configuracionApi, cursosApi, gradosApi } from '../../api/endpoints';
 import Modal from '../../components/ui/Modal';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
@@ -37,6 +34,22 @@ export default function CursosPage() {
   const nivel = searchParams.get('nivel') || '';
   const page = Math.max(1, Number(searchParams.get('page')) || 1);
   const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [busqueda, setBusqueda] = useState(search);
+  const buscado = useDebounce(busqueda.trim());
+  useEffect(() => {
+    setSearchParams(
+      (actual) => {
+        if ((actual.get('search') || '') === buscado) return actual;
+        const params = new URLSearchParams(actual);
+        if (buscado) params.set('search', buscado);
+        else params.delete('search');
+        params.set('page', '1');
+        return params;
+      },
+      { replace: true }
+    );
+  }, [buscado]);
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState<Curso | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
@@ -48,6 +61,12 @@ export default function CursosPage() {
     grado_id: ''
   });
 
+  const primeraOferta = usePrimeraCarga(loadingOfertas, ofertas.length > 0, periodoId);
+  const [recarga, setRecarga] = useState(0);
+  useActualizar(() => {
+    void loadData();
+    setRecarga((n) => n + 1);
+  });
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
@@ -58,6 +77,7 @@ export default function CursosPage() {
       const res = await cursosApi.getAll(params);
       setCursos(res.data?.data || []);
       setTotalPages(Math.max(1, res.data?.totalPages || 1));
+      setTotal(res.data?.total || 0);
     } catch (error) {
       console.error('Error loading courses:', error);
       setCursos([]);
@@ -97,7 +117,7 @@ export default function CursosPage() {
         toast.error('No se pudieron cargar las ofertas académicas');
       })
       .finally(() => setLoadingOfertas(false));
-  }, [periodoId, gradoId, nivel, search]);
+  }, [periodoId, gradoId, nivel, search, recarga]);
 
   const handleGradoChange = (newGradoId: string) => {
     const params: any = { page: '1' };
@@ -175,42 +195,66 @@ export default function CursosPage() {
     }
   };
 
-  const cursosToShow = cursos;
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600" />
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-4">
-      <div className="min-w-0 rounded-xl border border-gray-200 bg-white px-3 py-4 sm:px-6">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-          <div className="min-w-0">
-            <h1 className="text-lg font-bold text-gray-900">Cursos y ofertas académicas</h1>
-            <p className="text-sm text-gray-500 mt-1">
-              El catálogo define los cursos. Las ofertas y sus docentes se configuran una sola vez en
-              Estructura académica.
-            </p>
-          </div>
-          <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:items-center lg:gap-3">
-            {canManageCourses && (
-              <button
-                className="btn-secondary"
-                onClick={() =>
-                  navigate(
-                    `/admin/configuracion-academica?periodo_id=${periodoId}${gradoId ? `&grado_id=${gradoId}` : ''}`
-                  )
-                }
-              >
-                Gestionar estructura
-              </button>
-            )}
+      <PageHeading
+        title="Cursos"
+        description="El catálogo define los cursos. Las ofertas y sus docentes se configuran una sola vez en Estructura académica."
+        principal={
+          canManageCourses &&
+          vista === 'catalogo' && (
+            <button
+              type="button"
+              onClick={() => {
+                resetForm();
+                setEditing(null);
+                setShowModal(true);
+              }}
+              className="btn-primary"
+            >
+              Nuevo Curso
+            </button>
+          )
+        }
+      >
+        {canManageCourses && (
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() =>
+              navigate(
+                `/admin/configuracion-academica?periodo_id=${periodoId}${gradoId ? `&grado_id=${gradoId}` : ''}`
+              )
+            }
+          >
+            Gestionar estructura
+          </button>
+        )}
+      </PageHeading>
+      <div className="mov-pestanas">
+        <MarcaPestana />
+        <button
+          onClick={() => setVista('ofertas')}
+          aria-pressed={vista === 'ofertas'}
+        >
+          Ofertas académicas
+        </button>
+        <button
+          onClick={() => setVista('catalogo')}
+          aria-pressed={vista === 'catalogo'}
+        >
+          Catálogo de cursos
+        </button>
+      </div>
+      <div className="filtros">
+        <SearchInput
+          value={busqueda}
+          onChange={setBusqueda}
+          placeholder="Buscar curso..."
+        />
             <select
-              className="input-field lg:w-auto"
+              aria-label="Nivel"
+              className="input-field"
               onChange={(e) => handleNivelChange(e.target.value)}
               value={nivel}
             >
@@ -220,7 +264,8 @@ export default function CursosPage() {
               <option value="Secundaria">Secundaria</option>
             </select>
             <select
-              className="input-field lg:w-auto"
+              aria-label="Grado"
+              className="input-field"
               onChange={(e) => handleGradoChange(e.target.value)}
               value={gradoId}
             >
@@ -231,171 +276,116 @@ export default function CursosPage() {
                 </option>
               ))}
             </select>
-            {canManageCourses && vista === 'catalogo' && (
-              <button
-                onClick={() => {
-                  resetForm();
-                  setEditing(null);
-                  setShowModal(true);
-                }}
-                className="btn-primary col-span-full flex items-center gap-2 lg:col-span-1"
-              >
-                <Plus className="w-4 h-4" /> Nuevo Curso
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-1 border-b border-gray-200">
-        <button
-          onClick={() => setVista('ofertas')}
-          className={`px-4 py-2 text-sm font-medium ${vista === 'ofertas' ? 'border-b-2 border-primary-600 text-primary-700' : 'text-gray-500'}`}
-        >
-          Ofertas académicas
-        </button>
-        <button
-          onClick={() => setVista('catalogo')}
-          className={`px-4 py-2 text-sm font-medium ${vista === 'catalogo' ? 'border-b-2 border-primary-600 text-primary-700' : 'text-gray-500'}`}
-        >
-          Catálogo de cursos
-        </button>
       </div>
       {vista === 'ofertas' &&
-        (loadingOfertas ? (
-          <div className="card animate-pulse h-40" />
+        (primeraOferta ? (
+          <EsqueletoRegistros resumen={2} texto="Cargando ofertas" />
         ) : ofertas.length === 0 ? (
           <div className="card py-10 text-center text-gray-500">
             No hay ofertas configuradas para este periodo y filtros.
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {ofertas.map((oferta) => (
-              <button
-                key={oferta.periodo_grado_curso_id}
-                onClick={() => navigate(`/cursos/oferta/${oferta.periodo_grado_curso_id}`)}
-                className="card text-left hover:border-primary-400 hover:shadow-md transition-all"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-xs font-mono text-gray-500">
-                      {oferta.codigo || `CUR-${oferta.curso_id}`}
-                    </p>
-                    <h3 className="mt-1 font-semibold text-gray-900">{oferta.curso}</h3>
-                    <p className="mt-1 text-sm text-gray-600">
-                      {oferta.nivel} · {oferta.grado}
-                    </p>
-                    <p className="mt-1 text-xs text-gray-500">{oferta.periodo}</p>
-                  </div>
-                  <BookOpen className="h-5 w-5 shrink-0 text-primary-600" />
-                </div>
-                <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-xs text-gray-500">
-                  <span className="inline-flex items-center gap-1">
-                    <Users className="h-3.5 w-3.5" /> {oferta.alumnos_count || 0} alumnos
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <CalendarDays className="h-3.5 w-3.5" /> Ver oferta
-                  </span>
-                </div>
-              </button>
-            ))}
-          </div>
+          <DataTable
+            data={ofertas.map((o) => ({ ...o, id: o.periodo_grado_curso_id }))}
+            sinAbrir
+            onRowClick={(o) => navigate(`/cursos/oferta/${o.periodo_grado_curso_id}`)}
+            columns={[
+              { key: 'curso', label: 'Curso' },
+              { key: 'codigo', label: 'Código', render: (o) => o.codigo || `CUR-${o.curso_id}` },
+              { key: 'grado', label: 'Grado', summary: true, render: (o) => `${o.grado}, ${o.nivel}` },
+              { key: 'alumnos_count', label: 'Alumnos', summary: true, render: (o) => o.alumnos_count || 0 },
+              { key: 'periodo', label: 'Periodo' },
+              {
+                key: 'acciones',
+                label: '',
+                render: (o) => (
+                  <button
+                    type="button"
+                    className="enlace"
+                    aria-label={`Ver oferta de ${o.curso}, ${o.grado}`}
+                    onClick={() => navigate(`/cursos/oferta/${o.periodo_grado_curso_id}`)}
+                  >
+                    Ver curso
+                  </button>
+                )
+              }
+            ]}
+          />
         ))}
       {vista === 'catalogo' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {cursosToShow.map((curso) => (
-            <div
-              key={curso.id}
-              className="bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow group"
-            >
-              <div
-                className="h-36 overflow-hidden relative bg-gray-200 flex items-center justify-center cursor-pointer"
-                onClick={() => navigate(`/cursos/${curso.id}`)}
-              >
-                <span className="text-6xl">📚</span>
-                <span
-                  className={`absolute top-2 right-2 text-xs font-medium px-2 py-1 rounded-full ${
-                    curso.estado === 'Abierto' ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'
-                  }`}
-                >
-                  {curso.estado || 'Abierto'}
-                </span>
-              </div>
-              <div className="p-4">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xs font-mono text-gray-400">{curso.codigo || `CUR-${curso.id}`}</span>
-                </div>
-                <h3
-                  className="font-bold text-sm text-gray-900 uppercase mb-2 line-clamp-2 cursor-pointer hover:text-primary-600"
-                  onClick={() => navigate(`/cursos/${curso.id}`)}
-                >
-                  {curso.nombre}
-                </h3>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-gray-500">
-                    Grado {curso.grado_nombre || curso.grado_id || '?'}
-                  </span>
-                  <div className="flex items-center gap-1 text-yellow-500">
-                    <Star className="w-3.5 h-3.5 fill-current" />
-                    <span className="text-xs text-gray-500">Favorito</span>
-                  </div>
-                </div>
-                <p className="text-xs text-gray-600 mt-2 flex items-center gap-1">
-                  <BookOpen className="w-3 h-3" />
-                  {(curso as any).profesores && (curso as any).profesores.length > 0
-                    ? `Prof. ${(curso as any).profesores[0].nombre} ${(curso as any).profesores[0].apellido}`
-                    : curso.descripcion || 'Sin profesor asignado'}
-                </p>
-                {canManageCourses && (
-                  <div className="flex gap-2 mt-3 pt-3 border-t border-gray-100">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openEdit(curso);
-                      }}
-                      className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 text-xs text-gray-600 hover:bg-gray-100 rounded transition-colors"
-                    >
-                      <Edit className="w-3 h-3" /> Editar
-                    </button>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setDeleteId(curso.id);
-                      }}
-                      className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 text-xs text-red-600 hover:bg-red-50 rounded transition-colors"
-                    >
-                      <Trash2 className="w-3 h-3" /> Eliminar
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-      {vista === 'catalogo' && totalPages > 1 && (
-        <nav className="flex items-center justify-center gap-2" aria-label="Páginas del catálogo">
-          <button
-            type="button"
-            onClick={() => goToPage(page - 1)}
-            disabled={page <= 1}
-            aria-label="Página anterior"
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-100 disabled:opacity-40"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-          <span className="text-sm tabular-nums text-gray-600">
-            Página {page} de {totalPages}
-          </span>
-          <button
-            type="button"
-            onClick={() => goToPage(page + 1)}
-            disabled={page >= totalPages}
-            aria-label="Página siguiente"
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-100 disabled:opacity-40"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
-        </nav>
+        <DataTable
+          data={cursos}
+          page={page}
+          totalPages={totalPages}
+          total={total}
+          onPageChange={goToPage}
+          emptyMessage="No hay cursos con estos filtros"
+          sinAbrir
+          onRowClick={(c) => navigate(`/cursos/${c.id}`)}
+          columns={[
+            { key: 'nombre', label: 'Curso' },
+            { key: 'codigo', label: 'Código', render: (c) => c.codigo || `CUR-${c.id}` },
+            {
+              key: 'grado',
+              label: 'Grado',
+              summary: true,
+              render: (c) => c.grado_nombre || c.grado_id || 'Sin grado'
+            },
+            {
+              key: 'profesor',
+              label: 'Profesor',
+              render: (c) => {
+                const p = (c as any).profesores?.[0];
+                return p ? `${p.nombre} ${p.apellido}` : c.descripcion || 'Sin profesor asignado';
+              }
+            },
+            {
+              key: 'estado',
+              label: 'Estado',
+              render: (c) => (
+                <Badge variant={(c.estado || 'Abierto') === 'Abierto' ? 'success' : 'default'}>
+                  {c.estado || 'Abierto'}
+                </Badge>
+              )
+            },
+            {
+              key: 'acciones',
+              label: '',
+              render: (c) => (
+                <>
+                  <button
+                    type="button"
+                    className="enlace"
+                    aria-label={`Ver detalle de ${c.nombre}`}
+                    onClick={() => navigate(`/cursos/${c.id}`)}
+                  >
+                    Ver detalle
+                  </button>
+                  {canManageCourses && (
+                    <>
+                      <button
+                        type="button"
+                        className="enlace"
+                        aria-label={`Editar ${c.nombre}`}
+                        onClick={() => openEdit(c)}
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        className="enlace enlace-rojo"
+                        aria-label={`Eliminar ${c.nombre}`}
+                        onClick={() => setDeleteId(c.id)}
+                      >
+                        Eliminar
+                      </button>
+                    </>
+                  )}
+                </>
+              )
+            }
+          ]}
+        />
       )}
 
       {canManageCourses && (
@@ -410,7 +400,7 @@ export default function CursosPage() {
         >
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Nombre *</label>
+              <label className="mb-1 block font-semibold">Nombre *</label>
               <input
                 type="text"
                 value={formData.nombre}
@@ -420,7 +410,7 @@ export default function CursosPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Código</label>
+              <label className="mb-1 block font-semibold">Código</label>
               <input
                 type="text"
                 value={formData.codigo}
@@ -430,7 +420,7 @@ export default function CursosPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
+              <label className="mb-1 block font-semibold">Descripción</label>
               <textarea
                 value={formData.descripcion}
                 onChange={(e) => setFormData({ ...formData, descripcion: e.target.value })}
@@ -440,7 +430,7 @@ export default function CursosPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Nivel</label>
+              <label className="mb-1 block font-semibold">Nivel</label>
               <select
                 value={formData.nivel}
                 onChange={(e) => setFormData({ ...formData, nivel: e.target.value, grado_id: '' })}
@@ -453,7 +443,7 @@ export default function CursosPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Grado</label>
+              <label className="mb-1 block font-semibold">Grado</label>
               <select
                 value={formData.grado_id}
                 onChange={(e) => setFormData({ ...formData, grado_id: e.target.value })}

@@ -7,7 +7,7 @@ async function login(page: Page, id: number) {
   await page.goto('/login');
   await page.locator('input[type=email]').fill(`user${id}@test.local`);
   await page.locator('input[type=password]').fill('originalTest');
-  await page.getByRole('button', { name: 'Iniciar Sesión', exact: true }).click();
+  await page.getByRole('button', { name: 'Ingresar', exact: true }).click();
   await expect(page).not.toHaveURL(/login$/);
 }
 
@@ -19,8 +19,8 @@ test('notificaciones: se envía a una persona concreta y solo ella la recibe', a
   const token = await page.evaluate(() => localStorage.getItem('token'));
   try {
     await page.goto('/admin/notificaciones');
-    await page.getByRole('button', { name: 'Nueva', exact: true }).click();
-    const dialog = page.getByRole('dialog', { name: 'Nueva Notificación' });
+    await page.getByRole('button', { name: 'Escribir a una persona', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Escribir a una persona' });
     await dialog.locator('input[type=text]').first().fill(title);
     await dialog.locator('textarea').fill('Reunión de padres el viernes a las 6 p. m.');
 
@@ -30,7 +30,7 @@ test('notificaciones: se envía a una persona concreta y solo ella la recibe', a
 
     await dialog.getByRole('searchbox', { name: 'Buscar destinatario' }).fill('user21');
     await dialog.getByRole('button', { name: 'Elegir a Usuario 21', exact: true }).click();
-    await expect(dialog.getByRole('group', { name: 'Destinatario *' })).toContainText('Apoderado · user21@test.local');
+    await expect(dialog.getByRole('group', { name: 'Destinatario *' })).toContainText('Apoderado, user21@test.local');
     await page.screenshot({ path: info.outputPath('notificacion-destinatario.png'), fullPage: true, animations: 'disabled' });
 
     const created = page.waitForResponse(r => r.url().endsWith('/api/notificaciones') && r.request().method() === 'POST');
@@ -57,7 +57,7 @@ test('notificaciones: se envía a una persona concreta y solo ella la recibe', a
     await thread.getByLabel('Tu respuesta', { exact: true }).fill('Ahí estaré, gracias.');
     await thread.getByRole('button', { name: 'Enviar respuesta', exact: true }).click();
     await expect(thread.getByRole('region', { name: 'Respuestas' })).toContainText('Ahí estaré, gracias.');
-    await expect(thread.getByRole('region', { name: 'Respuestas' })).toContainText('Tú · Apoderado');
+    await expect(thread.getByRole('region', { name: 'Respuestas' })).toContainText('Tú, apoderado');
     await page.screenshot({ path: info.outputPath('notificacion-respuesta.png'), fullPage: true, animations: 'disabled' });
     await page.keyboard.press('Escape');
 
@@ -69,7 +69,7 @@ test('notificaciones: se envía a una persona concreta y solo ella la recibe', a
     await expect(async () => { await openCards(page); await expect(page.getByText('Respuesta nueva', { exact: true }).first()).toBeVisible({ timeout: 1000 }); }).toPass({ timeout: 15000 });
     await expect(async () => { await openCards(page); await reply(title).click({ timeout: 2000 }); }).toPass({ timeout: 15000 });
     const adminThread = page.getByRole('dialog', { name: title });
-    await expect(adminThread.getByRole('region', { name: 'Respuestas' })).toContainText('Usuario 21 · Apoderado');
+    await expect(adminThread.getByRole('region', { name: 'Respuestas' })).toContainText('Usuario 21, apoderado');
     await adminThread.getByLabel('Tu respuesta', { exact: true }).fill('Perfecto, lo esperamos.');
     await adminThread.getByRole('button', { name: 'Enviar respuesta', exact: true }).click();
     await expect(adminThread.getByRole('region', { name: 'Respuestas' })).toContainText('Perfecto, lo esperamos.');
@@ -81,7 +81,7 @@ test('notificaciones: se envía a una persona concreta y solo ella la recibe', a
     // Otra persona no la ve.
     await login(page, 11);
     await page.goto('/estudiante/notificaciones');
-    await expect(page.getByRole('heading', { name: 'Centro de Notificaciones' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Centro de notificaciones' })).toBeVisible();
     await expect(page.getByText(title, { exact: true })).toHaveCount(0);
   } finally {
     if (id) expect((await page.request.delete(`/api/notificaciones/${id}`, { headers: { Authorization: 'Bearer ' + token } })).status()).toBe(200);
@@ -108,7 +108,7 @@ test('avisos: una incidencia nueva suma al contador de la sección y avisa al ap
       const modules = page.getByRole('navigation', { name: 'Navegación inferior' }).getByRole('button', { name: 'Módulos', exact: true });
       await expect(modules).toHaveAccessibleDescription(/\d+ pendientes?/);
       await modules.click();
-      await expect(page.locator('.modules-catalog a[href="/incidencias"]')).toHaveAccessibleName(`Incidencias: ${pendientes} ${pendientes === 1 ? 'pendiente' : 'pendientes'}`);
+      await expect(page.locator('main .modulos a[href="/incidencias"]')).toHaveAccessibleName(`Incidencias: ${pendientes} ${pendientes === 1 ? 'pendiente' : 'pendientes'}`);
     } else {
       const sidebar = page.getByRole('complementary', { name: 'Navegación principal' });
       await expect(sidebar.locator('a[href="/incidencias"]')).toContainText(String(pendientes));

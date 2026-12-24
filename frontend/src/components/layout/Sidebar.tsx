@@ -1,13 +1,16 @@
 import React, { useEffect } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { ChevronDown, ChevronRight, LogOut } from 'lucide-react';
+import { ChevronDown, LogOut } from 'lucide-react';
 import { getNavigationMenu } from './navigation';
 import { useNotifications } from '../../context/NotificationsContext';
+import { useAppNavigation } from '../../context/NavigationContext';
 import NotificationBadge from '../ui/NotificationBadge';
+import FuncionaConAulakipu from '../ui/Aulakipu';
 
 export default function Sidebar() {
   const { user, logout } = useAuth();
+  const { openProfile } = useAppNavigation();
   const { countFor } = useNotifications();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -36,107 +39,71 @@ export default function Sidebar() {
     }
   }, [pathname, user?.rol]);
 
+  const fila = 'flex min-h-10 items-center gap-3 rounded-lg px-3 py-1.5 transition-colors';
+  const activa = 'bg-(--app-activo) font-bold text-(--app-activo-texto)';
+  const inactiva = 'hover:bg-gray-50 dark:hover:bg-gray-800';
+
   return (
     <aside
       id="app-sidebar"
       aria-label="Navegación principal"
-      className="hidden h-dvh w-64 shrink-0 flex-col border-r border-gray-200 bg-white dark:border-slate-700 dark:bg-slate-900 lg:flex xl:w-72"
+      className="hidden h-dvh w-[16.375rem] shrink-0 flex-col border-r border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 lg:flex"
     >
-      {/* Logo */}
-      <div className="relative flex h-16 items-center border-b border-gray-200 px-5 dark:border-slate-700">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg dark:bg-gray-800">
-            <img src="/assets/logo.png" alt="Ciencias e Ingeniería" className="w-8 h-8 object-contain" />
-          </div>
-          <div className="text-left">
-            <h1 className="text-[0.9375rem] font-bold leading-tight text-gray-900 dark:text-slate-100">
-              Ciencias e Ingeniería
-            </h1>
-            <p className="text-[0.8125rem] leading-snug text-gray-500 dark:text-slate-400">
-              Gestión académica
-            </p>
-          </div>
-        </div>
+      <div className="flex items-center gap-3 px-5 pb-4 pt-5">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg dark:bg-white">
+          <img src="/assets/logo.png" alt="" className="h-10 w-10 object-contain" />
+        </span>
+        <p className="font-(family-name:--font-display) text-[1.0625rem] font-bold leading-tight">
+          Ciencias e Ingeniería
+        </p>
       </div>
 
-      {/* Perfil del usuario */}
-      <div className="mx-3 mt-3 flex items-center gap-3 rounded-xl bg-gray-50 px-3 py-3 dark:bg-slate-800">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-600 dark:bg-slate-700">
-          <span className="text-sm font-bold text-white">
-            {user?.nombre?.[0]}
-            {user?.apellido?.[0]}
-          </span>
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="truncate text-sm font-semibold text-gray-900 dark:text-slate-100">
-            {user?.nombre} {user?.apellido}
-          </p>
-          <p className="text-[0.8125rem] capitalize text-gray-500 dark:text-slate-400">
-            {user?.rolSistema || user?.rol}
-          </p>
-        </div>
-      </div>
-
-      {/* Navigation */}
-      <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
+      <nav className="flex-1 overflow-y-auto px-4 pb-4">
         {menu.map((item) =>
           'children' in item ? (
             <div key={item.label}>
               <button
                 type="button"
                 onClick={() => toggleSection(item.label)}
-                className="flex min-h-11 w-full items-center rounded-lg px-3 py-2.5 text-[0.9375rem] font-medium text-gray-700 transition-colors hover:bg-gray-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                className={`w-full ${fila} ${inactiva}`}
                 aria-expanded={openSections.includes(item.label)}
               >
-                <item.icon className="w-5 h-5 mr-3 text-gray-400 shrink-0" />
+                <item.icon className="h-5 w-5 shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
                 <span className="flex-1 text-left">{item.label}</span>
                 {!openSections.includes(item.label) && (
-                  <NotificationBadge
-                    count={item.children.reduce((sum, child) => sum + countFor(child.to), 0)}
-                    className="mr-2"
-                  />
+                  <NotificationBadge count={item.children.reduce((sum, child) => sum + countFor(child.to), 0)} />
                 )}
-                {openSections.includes(item.label) ? (
-                  <ChevronDown className="w-4 h-4 text-gray-400" />
-                ) : (
-                  <ChevronRight className="w-4 h-4 text-gray-400" />
-                )}
+                <ChevronDown className="mov-flecha h-4 w-4 text-gray-500 dark:text-gray-400" />
               </button>
-              {openSections.includes(item.label) && (
-                <div className="mb-1 ml-5 mt-0.5 space-y-0.5 border-l border-gray-200 pl-2 dark:border-slate-700">
+              <div className="mov-despliega" data-abierto={openSections.includes(item.label)}>
+                {/* El submenú cuelga de una cuerda: cada opción es un nudo. */}
+                <div className="mb-1 ml-[1.375rem] border-l-[3px] border-gray-200 dark:border-gray-700">
                   {item.children.map((child) => (
                     <NavLink
                       key={child.to}
                       to={child.to}
                       className={({ isActive }) =>
-                        `nav-pencil flex min-h-11 items-center rounded-lg px-3 py-2 text-[0.9375rem] transition-colors ${
+                        `menu-nudo relative ml-1 flex min-h-9 items-center rounded-lg px-3 py-1 text-[0.96875rem] transition-colors ${
                           isActive
-                            ? 'bg-primary-50 font-semibold text-primary-700 dark:bg-slate-800 dark:text-blue-300'
-                            : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                            ? 'font-bold text-(--app-activo-texto)'
+                            : `text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 ${inactiva}`
                         }`
                       }
                     >
-                      <child.icon className="mr-3 h-4 w-4 shrink-0" aria-hidden="true" />
                       <span className="flex-1">{child.label}</span>
                       <NotificationBadge count={countFor(child.to)} />
                     </NavLink>
                   ))}
                 </div>
-              )}
+              </div>
             </div>
           ) : (
             <NavLink
               key={item.to}
               to={item.to}
-              className={({ isActive }) =>
-                `nav-pencil flex min-h-11 items-center rounded-lg px-3 py-2.5 text-[0.9375rem] font-medium transition-colors ${
-                  isActive
-                    ? 'bg-primary-50 font-semibold text-primary-700 dark:bg-slate-800 dark:text-blue-300'
-                    : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800'
-                }`
-              }
+              className={({ isActive }) => `${fila} ${isActive ? activa : inactiva}`}
             >
-              <item.icon className="mr-3 h-5 w-5 shrink-0" aria-hidden="true" />
+              <item.icon className="h-5 w-5 shrink-0 opacity-75" aria-hidden="true" />
               <span className="flex-1">{item.label}</span>
               <NotificationBadge count={countFor(item.to)} />
             </NavLink>
@@ -144,15 +111,31 @@ export default function Sidebar() {
         )}
       </nav>
 
-      {/* Logout */}
-      <div className="border-t border-gray-200 dark:border-slate-700 p-3">
-        <button
-          onClick={handleLogout}
-          className="flex min-h-11 w-full items-center rounded-lg px-3 py-2.5 text-[0.9375rem] font-medium text-gray-600 transition-colors hover:bg-red-50 hover:text-red-700 dark:text-slate-300 dark:hover:bg-slate-800"
-        >
-          <LogOut className="w-5 h-5 mr-3" />
-          Cerrar Sesión
-        </button>
+      <div className="px-5 pb-4 pt-2">
+        <div className="flex items-end justify-between gap-2">
+          <button
+            type="button"
+            onClick={openProfile}
+            className="-ml-2 min-w-0 rounded-lg px-2 py-1 text-left transition-colors hover:bg-gray-50 dark:hover:bg-gray-700"
+          >
+            <span className="block truncate font-bold leading-snug">
+              {user?.nombre} {user?.apellido}
+            </span>
+            <span className="block truncate text-[0.9375rem] capitalize leading-snug text-gray-500 dark:text-gray-400">
+              {user?.rolSistema || user?.rol}
+            </span>
+            <span className="sr-only">Ver mi perfil</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-[0.9375rem] font-bold text-(--app-enlace) transition-colors hover:bg-gray-50 dark:hover:bg-gray-700"
+          >
+            <LogOut className="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
+            Salir
+          </button>
+        </div>
+        <FuncionaConAulakipu className="mt-3" />
       </div>
     </aside>
   );

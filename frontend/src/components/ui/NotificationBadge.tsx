@@ -15,7 +15,7 @@ export default function NotificationBadge({
   if (count <= 0) return null;
   const label = count === 1 ? '1 pendiente' : `${count} pendientes`;
   const badge =
-    'inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[0.75rem] font-bold leading-5 text-white tabular-nums';
+    'inline-flex min-w-5 items-center justify-center rounded-full bg-primary-600 px-1.5 dark:bg-[#b52a4a] text-[0.75rem] font-bold leading-5 text-white tabular-nums';
   if (describes) {
     return (
       <>

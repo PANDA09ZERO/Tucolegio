@@ -7,6 +7,7 @@ import { AuthProvider } from './context/AuthContext';
 import { PeriodoProvider } from './context/PeriodoContext';
 import { NotificationsProvider } from './context/NotificationsContext';
 import './index.css';
+import { NudoGuardado } from './components/ui/KipuCargando';
 import { captureInstallPrompt } from './hooks/useInstallApp';
 
 // Entrada del frontend. Guarda el aviso de instalación de la app (PWA) para mostrarlo después.
@@ -46,7 +47,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <PeriodoProvider>
           <NotificationsProvider>
             <App />
-            <Toaster position="top-right" toastOptions={{ className: 'app-toast' }} />
+            <Toaster position="top-right" toastOptions={{ className: 'app-toast', success: { icon: <NudoGuardado /> } }} />
           </NotificationsProvider>
         </PeriodoProvider>
       </AuthProvider>

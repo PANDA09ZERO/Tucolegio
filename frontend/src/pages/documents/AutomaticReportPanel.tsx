@@ -1,5 +1,7 @@
+import { KipuDatos } from '../../components/ui/kipu';
+import { EsqueletoLineas } from '../../components/ui/Esqueletos';
+import { Guardando } from '../../components/ui/KipuCargando';
 import { useEffect, useRef, useState } from 'react';
-import { Printer } from 'lucide-react';
 import { libretasApi } from '../../api/endpoints';
 import Modal from '../../components/ui/Modal';
 import ReportRulesEditor from './ReportRulesEditor';
@@ -120,9 +122,15 @@ export default function AutomaticReportPanel({
   const selectedRecord = edition?.contenido.detalle || data?.detalle || record;
   const selectedCalculation = edition?.contenido.calculo || data?.calculo;
   const selectedCourses = data || edition ? reportCourses(selectedRecord, group) : courses;
+  const enNudos =
+    selectedCalculation?.reglas.escala === 'literal'
+      ? []
+      : (selectedCalculation?.cursos || [])
+          .filter((c) => c.valor != null && Number.isFinite(Number(c.valor)))
+          .map((c) => ({ valor: Number(c.valor), texto: c.nombre }));
   return (
-    <div className="space-y-4">
-      <div className="card space-y-3">
+    <div className="space-y-5">
+      <div className="space-y-3">
         <div className="flex flex-wrap gap-2">
           {group.grado_id && (
             <button
@@ -136,11 +144,10 @@ export default function AutomaticReportPanel({
           )}
           <button
             type="button"
-            className="btn-primary gap-2"
+            className="btn-primary"
             disabled={busy || loading || !courses.length || (!!group.grado_id && !data)}
             onClick={() => window.print()}
           >
-            <Printer aria-hidden="true" className="h-4 w-4" />
             Imprimir libreta seleccionada
           </button>
           {data && (
@@ -158,12 +165,10 @@ export default function AutomaticReportPanel({
           )}
         </div>
         {loading && (
-          <p role="status" className="text-sm">
-            Calculando libreta…
-          </p>
+          <EsqueletoLineas texto="Calculando la libreta" />
         )}
         {error && (
-          <div role="alert" className="text-sm text-red-600">
+          <div role="alert" className="aviso aviso-rojo">
             {error}
             <button
               type="button"
@@ -176,25 +181,25 @@ export default function AutomaticReportPanel({
           </div>
         )}
         {!group.grado_id && (
-          <p className="text-sm text-gray-500">
+          <p className="text-gray-500">
             Se puede imprimir el detalle histórico; la nota final requiere un grado atribuible.
           </p>
         )}
         {data && (
           <>
-            <p className="text-sm text-gray-500">
+            <p className="text-gray-500">
               {!data.guardado
                 ? 'Configuración inicial sin confirmar. Guarda las reglas antes de emitir.'
                 : data.cerrado
                   ? 'Reglas cerradas. La emisión definitiva requiere todas las notas completas.'
                   : 'Revisión abierta. Puedes imprimir una libreta preliminar.'}
             </p>
-            <p className="text-xs text-gray-500">
-              Prácticas {data.configuracion.pesos.practica} % · Trabajos {data.configuracion.pesos.trabajo} %
-              · Exámenes {data.configuracion.pesos.examen} %. Mínimo aprobatorio: {data.configuracion.minima}.
+            <p className="text-gray-500">
+              Prácticas {data.configuracion.pesos.practica} %, trabajos {data.configuracion.pesos.trabajo} %, exámenes{' '}
+              {data.configuracion.pesos.examen} %. Mínimo aprobatorio: {data.configuracion.minima}.{' '}
               Redondeo final: {data.configuracion.decimales} decimales.
             </p>
-            <label className="block text-sm font-medium">
+            <label className="block max-w-xl font-semibold">
               Versión para consultar e imprimir
               <select
                 className="input-field mt-1"
@@ -205,7 +210,7 @@ export default function AutomaticReportPanel({
                 <option value="">Preliminar actual</option>
                 {data.emisiones.map((item) => (
                   <option key={item.id} value={item.id}>
-                    Definitiva v{item.version} ·{' '}
+                    Definitiva {item.version}, del{' '}
                     {new Date(item.created_at).toLocaleString('es-PE', { timeZone: 'America/Lima' })}
                   </option>
                 ))}
@@ -216,12 +221,22 @@ export default function AutomaticReportPanel({
       </div>
       {selectedCalculation && (
         <>
-          <h3 className="font-semibold">
+          <h3 className="text-lg font-bold">
             {edition
-              ? `Versión definitiva ${edition.version} · Contenido conservado`
+              ? `Versión definitiva ${edition.version}, ya no cambia`
               : 'Cálculo preliminar actual'}
           </h3>
-          <ReportOutcomes calculation={selectedCalculation} />
+          <div className="con-kipu">
+            {enNudos.length > 0 && (
+              <section
+                className="panel-kipu"
+                aria-label={edition ? 'Libreta definitiva en nudos' : 'Libreta preliminar en nudos'}
+              >
+                <KipuDatos dibujar datos={enNudos} />
+              </section>
+            )}
+            <ReportOutcomes calculation={selectedCalculation} />
+          </div>
         </>
       )}
       {edition && (
@@ -236,7 +251,7 @@ export default function AutomaticReportPanel({
           </div>
         </details>
       )}
-      <h3 className="font-semibold">Notas actuales registradas</h3>
+      <h3 className="text-lg font-bold">Notas actuales registradas</h3>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         {(data ? reportCourses(data.detalle, group) : courses).map((course) => (
           <CourseResults key={course.id} course={course} />
@@ -271,11 +286,11 @@ export default function AutomaticReportPanel({
         title="Emitir libreta definitiva"
       >
         <div className="space-y-4">
-          <p className="text-sm">
+          <p>
             Se guardará una nueva versión de la libreta de {record.alumno.nombre} {record.alumno.apellido},{' '}
             {group.grado}, periodo {group.periodo}. Las versiones anteriores se conservan.
           </p>
-          <label className="flex items-start gap-3 text-sm">
+          <label className="flex items-start gap-3">
             <input
               type="checkbox"
               checked={reviewed}
@@ -285,7 +300,7 @@ export default function AutomaticReportPanel({
             <span>He revisado las notas, escalas y reglas de esta libreta.</span>
           </label>
           {error && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="aviso aviso-rojo">
               {error}
             </p>
           )}
@@ -299,7 +314,7 @@ export default function AutomaticReportPanel({
               disabled={busy || !reviewed}
               onClick={() => void emit()}
             >
-              {busy ? 'Emitiendo…' : 'Confirmar emisión'}
+              {busy ? <Guardando texto="Emitiendo…" /> : 'Confirmar emisión'}
             </button>
           </div>
         </div>

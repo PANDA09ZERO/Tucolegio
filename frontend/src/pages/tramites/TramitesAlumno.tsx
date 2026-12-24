@@ -1,5 +1,7 @@
+import { EsqueletoLineas } from '../../components/ui/Esqueletos';
+import { usePrimeraCarga, useActualizar } from '../../hooks/useMovimiento';
+import { ErrorCarga, Guardando } from '../../components/ui/KipuCargando';
 import React, { useEffect, useRef, useState } from 'react';
-import { FileCheck, Plus, Printer, Upload, Download, Ban } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Modal from '../../components/ui/Modal';
 import Badge from '../../components/ui/Badge';
@@ -46,6 +48,8 @@ export default function TramitesAlumno({ alumnoId, nombre }: { alumnoId: number;
       setLoading(false);
     }
   };
+  const primera = usePrimeraCarga(loading, tramites.length > 0, String(alumnoId));
+  useActualizar(() => void cargar());
   useEffect(() => {
     void cargar(); /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [alumnoId]);
@@ -96,7 +100,7 @@ export default function TramitesAlumno({ alumnoId, nombre }: { alumnoId: number;
       fd.append('titulo', `${tipoTramiteLabel(t.tipo)} - ${nombre}`.slice(0, 255));
       fd.append(
         'descripcion',
-        `Documento del trámite #${t.id}${t.destino ? ' · Destino: ' + t.destino : ''}`
+        `Documento del trámite #${t.id}${t.destino ? '. Destino: ' + t.destino : ''}`
       );
       fd.append('alumno_id', String(alumnoId));
       const subido = await documentosApi.upload(fd);
@@ -145,23 +149,23 @@ export default function TramitesAlumno({ alumnoId, nombre }: { alumnoId: number;
   return (
     <section className="card space-y-4" aria-labelledby="tramites-alumno-titulo">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 id="tramites-alumno-titulo" className="flex items-center gap-2 text-lg font-semibold">
-          <FileCheck className="h-5 w-5 text-primary-600" /> Trámites y certificados
-        </h3>
+        <h2 id="tramites-alumno-titulo">
+          Trámites y certificados
+        </h2>
         <button
           type="button"
-          className="btn-primary flex items-center gap-2"
+          className="btn-secondary"
           onClick={() => {
             setForm(VACIO);
             setNuevo(true);
           }}
         >
-          <Plus className="h-4 w-4" /> Nuevo trámite
+          Nuevo trámite
         </button>
       </div>
 
-      <div className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
-        <p className="mb-2 text-sm font-medium text-gray-700 dark:text-gray-200">
+      <div className="rounded-xl bg-(--app-suave) p-4">
+        <p className="mb-2 font-semibold">
           Generar constancia para imprimir
         </p>
         <div className="flex flex-wrap gap-2">
@@ -171,13 +175,13 @@ export default function TramitesAlumno({ alumnoId, nombre }: { alumnoId: number;
               type="button"
               disabled={generando}
               onClick={() => void generar(c.value)}
-              className="btn-secondary flex items-center gap-2 text-sm"
+              className="btn-secondary"
             >
-              <Printer className="h-4 w-4" /> {c.label}
+              {c.label}
             </button>
           ))}
         </div>
-        <p className="mt-2 text-xs text-gray-500">
+        <p className="mt-2 text-gray-500">
           Se abre en una ventana nueva, donde puedes corregir el texto antes de imprimir. El certificado de
           estudios oficial se emite en SIAGIE.
         </p>
@@ -195,46 +199,41 @@ export default function TramitesAlumno({ alumnoId, nombre }: { alumnoId: number;
         }}
       />
 
-      {loading ? (
-        <div className="h-16 animate-pulse rounded-lg bg-gray-100 dark:bg-gray-800" />
+      {primera ? (
+        <EsqueletoLineas texto="Cargando trámites" />
       ) : error ? (
-        <div role="alert" className="text-sm text-red-600">
-          {error}{' '}
-          <button className="btn-secondary ml-2" onClick={() => void cargar()}>
-            Reintentar
-          </button>
-        </div>
+        <ErrorCarga dentro detalle={error} onReintentar={() => void cargar()} />
       ) : !tramites.length ? (
-        <p className="py-6 text-center text-sm text-gray-500">
+        <p className="text-gray-500">
           Sin trámites registrados. Registra uno cuando el alumno o su familia pidan un traslado, certificado
           o constancia.
         </p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="filas">
           {tramites.map((t) => {
             const estado = ESTADOS_TRAMITE[t.estado];
             const siguiente = SIGUIENTE_ESTADO[t.estado];
             const abierto = !['entregado', 'anulado'].includes(t.estado);
             return (
-              <li key={t.id} className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+              <li key={t.id} className="fila block!">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="font-medium">{tipoTramiteLabel(t.tipo)}</p>
-                    <p className="text-xs text-gray-500">
+                    <p className="font-bold">{tipoTramiteLabel(t.tipo)}</p>
+                    <p className="text-gray-500">
                       Pedido el {fechaCorta(t.created_at)}
                       {t.solicitante ? ` por ${t.solicitante}` : ''}
-                      {t.entregado_en ? ` · Entregado el ${fechaCorta(t.entregado_en)}` : ''}
+                      {t.entregado_en ? `. Entregado el ${fechaCorta(t.entregado_en)}` : ''}
                     </p>
                   </div>
                   <Badge variant={estado.variant}>{estado.label}</Badge>
                 </div>
                 {t.destino && (
-                  <p className="mt-2 text-sm">
+                  <p className="mt-2">
                     <span className="text-gray-500">Destino:</span> {t.destino}
                   </p>
                 )}
                 {t.observaciones && (
-                  <p className="mt-1 whitespace-pre-line text-sm text-gray-600 dark:text-gray-300">
+                  <p className="mt-1 max-w-prose whitespace-pre-line">
                     {t.observaciones}
                   </p>
                 )}
@@ -242,23 +241,22 @@ export default function TramitesAlumno({ alumnoId, nombre }: { alumnoId: number;
                   {t.documento_id && (
                     <button
                       type="button"
-                      className="btn-secondary flex items-center gap-1 text-sm"
+                      className="btn-secondary"
                       onClick={() => void descargar(t)}
                     >
-                      <Download className="h-4 w-4" /> Ver documento
+                      Ver documento
                     </button>
                   )}
                   {abierto && (
                     <button
                       type="button"
                       disabled={ocupado === t.id}
-                      className="btn-secondary flex items-center gap-1 text-sm"
+                      className="btn-secondary"
                       onClick={() => {
                         archivoPara.current = t;
                         inputArchivo.current?.click();
                       }}
                     >
-                      <Upload className="h-4 w-4" />{' '}
                       {t.documento_id ? 'Reemplazar archivo' : 'Adjuntar archivo'}
                     </button>
                   )}
@@ -266,7 +264,7 @@ export default function TramitesAlumno({ alumnoId, nombre }: { alumnoId: number;
                     <button
                       type="button"
                       disabled={ocupado === t.id}
-                      className="btn-primary text-sm"
+                      className="btn-secondary"
                       onClick={() =>
                         void actualizar(
                           t,
@@ -282,13 +280,13 @@ export default function TramitesAlumno({ alumnoId, nombre }: { alumnoId: number;
                     <button
                       type="button"
                       disabled={ocupado === t.id}
-                      className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-gray-800"
+                      className="enlace enlace-rojo"
                       onClick={() => {
                         if (window.confirm('¿Anular este trámite?'))
                           void actualizar(t, { estado: 'anulado' }, 'Trámite anulado');
                       }}
                     >
-                      <Ban className="h-4 w-4" /> Anular
+                      Anular
                     </button>
                   )}
                 </div>
@@ -305,12 +303,11 @@ export default function TramitesAlumno({ alumnoId, nombre }: { alumnoId: number;
         }}
         title="Nuevo trámite"
         size="md"
-        className="student-dialog"
       >
         <form onSubmit={crear} className="space-y-4">
-          <p className="text-sm text-gray-600 dark:text-gray-300">{nombre}</p>
+          <p className="text-gray-500">{nombre}</p>
           <div>
-            <label htmlFor="tramite-tipo" className="mb-1 block text-sm font-medium">
+            <label htmlFor="tramite-tipo" className="mb-1 block font-semibold">
               Tipo de trámite *
             </label>
             <select
@@ -325,10 +322,10 @@ export default function TramitesAlumno({ alumnoId, nombre }: { alumnoId: number;
                 </option>
               ))}
             </select>
-            {ayuda && <p className="mt-1 text-xs text-gray-500">{ayuda}</p>}
+            {ayuda && <p className="mt-1 text-gray-500">{ayuda}</p>}
           </div>
           <div>
-            <label htmlFor="tramite-solicitante" className="mb-1 block text-sm font-medium">
+            <label htmlFor="tramite-solicitante" className="mb-1 block font-semibold">
               Quién lo pide
             </label>
             <input
@@ -341,7 +338,7 @@ export default function TramitesAlumno({ alumnoId, nombre }: { alumnoId: number;
             />
           </div>
           <div>
-            <label htmlFor="tramite-destino" className="mb-1 block text-sm font-medium">
+            <label htmlFor="tramite-destino" className="mb-1 block font-semibold">
               {form.tipo === 'traslado' ? 'Colegio de destino' : 'Para qué institución'}
             </label>
             <input
@@ -354,7 +351,7 @@ export default function TramitesAlumno({ alumnoId, nombre }: { alumnoId: number;
             />
           </div>
           <div>
-            <label htmlFor="tramite-obs" className="mb-1 block text-sm font-medium">
+            <label htmlFor="tramite-obs" className="mb-1 block font-semibold">
               Observaciones{form.tipo === 'otro' ? ' *' : ''}
             </label>
             <textarea
@@ -372,7 +369,7 @@ export default function TramitesAlumno({ alumnoId, nombre }: { alumnoId: number;
               Cancelar
             </button>
             <button type="submit" className="btn-primary" disabled={saving}>
-              {saving ? 'Guardando…' : 'Registrar trámite'}
+              {saving ? <Guardando /> : 'Registrar trámite'}
             </button>
           </div>
         </form>

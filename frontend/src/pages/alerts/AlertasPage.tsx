@@ -1,7 +1,10 @@
+import StatCard from '../../components/ui/StatCard';
+import { EsqueletoPagina } from '../../components/ui/Esqueletos';
+import { usePrimeraCarga, useActualizar } from '../../hooks/useMovimiento';
+import { ErrorCarga, KipuPequeno } from '../../components/ui/KipuCargando';
 import PageHeading from '../../components/ui/PageHeading';
 import { useAuth } from '../../context/AuthContext';
 import { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle, Clock, Info, RefreshCw, RotateCcw } from 'lucide-react';
 import Badge from '../../components/ui/Badge';
 import { alertasApi } from '../../api/endpoints';
 import { usePagination } from '../../hooks/usePagination';
@@ -14,6 +17,10 @@ export default function AlertasPage() {
   const esAdmin = user?.rol === 'administrador';
   const [evaluando, setEvaluando] = useState(false);
   const [criterios, setCriterios] = useState<any>(null);
+  useActualizar(() => {
+    void loadAlertas();
+    void loadStats();
+  });
   useEffect(() => {
     if (canManage)
       alertasApi
@@ -67,6 +74,7 @@ export default function AlertasPage() {
   const [filtroRiesgo, setFiltroRiesgo] = useState('');
   const [stats, setStats] = useState<any>(null);
   const { page, totalPages, updateFromResponse, setPage } = usePagination();
+  const primera = usePrimeraCarga(loading, alertas.length > 0, `${filtroEstado}-${filtroRiesgo}-${page}`);
 
   useEffect(() => {
     loadAlertas();
@@ -121,93 +129,42 @@ export default function AlertasPage() {
     }
   };
 
-  const getRiesgoColor = (tipo: string) => {
-    switch (tipo) {
-      case 'alto':
-        return 'bg-red-50 border-red-200';
-      case 'medio':
-        return 'bg-yellow-50 border-yellow-200';
-      default:
-        return 'bg-green-50 border-green-200';
-    }
-  };
-
   return (
     <div className="space-y-4">
       <PageHeading
         title="Alertas"
         description="Alertas generadas automáticamente según faltas, tardanzas, notas e incidencias de conducta."
-      />
-      {canManage && (
-        <div className="card flex flex-wrap items-start justify-between gap-3 text-sm">
-          <div className="flex min-w-0 flex-1 gap-2 text-gray-600 dark:text-gray-300">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" />
-            {criterios ? (
-              <p>
-                El sistema revisa cada 6 horas a los alumnos del periodo vigente (últimos{' '}
-                {criterios.ventanaDias} días): <b>faltas</b> sin justificar desde {criterios.faltas.medio}{' '}
-                días (alto desde {criterios.faltas.alto}), <b>tardanzas</b> desde {criterios.tardanzas.bajo}{' '}
-                días, <b>cursos</b> con promedio menor a {criterios.notaAprobatoria} y <b>incidencias</b> de
-                conducta (una grave es riesgo alto). Si la situación mejora, la alerta pasa a "Superada".
-              </p>
-            ) : (
-              <p>
-                El sistema revisa periódicamente faltas, tardanzas, notas e incidencias del periodo vigente.
-              </p>
-            )}
-          </div>
-          {esAdmin && (
-            <button
-              className="btn-primary flex items-center gap-2"
-              disabled={evaluando}
-              onClick={evaluarAhora}
-            >
-              <RefreshCw className={`h-4 w-4 ${evaluando ? 'animate-spin' : ''}`} />
+        principal={
+          esAdmin && (
+            <button type="button" className="btn-primary" disabled={evaluando} onClick={evaluarAhora}>
+              {evaluando ? <KipuPequeno /> : null}
               {evaluando ? 'Revisando…' : 'Revisar ahora'}
             </button>
-          )}
-        </div>
-      )}
+          )
+        }
+      />
       {(loadError || statsError) && (
-        <div role="alert" className="card text-red-700">
-          {loadError || statsError}{' '}
-          <button
-            className="btn-secondary"
-            onClick={() => {
-              loadAlertas();
-              loadStats();
-            }}
-          >
-            Reintentar
-          </button>
-        </div>
+        <ErrorCarga detalle={loadError || statsError} onReintentar={() => { loadAlertas(); loadStats(); }} />
       )}
       {stats && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div className="card p-3 text-center">
-            <p className="text-2xl font-bold text-gray-900">{stats.activas || 0}</p>
-            <p className="text-xs text-gray-500">Alertas Activas</p>
-          </div>
-          <div className="card p-3 text-center">
-            <p className="text-2xl font-bold text-red-600">{stats.alto_riesgo || 0}</p>
-            <p className="text-xs text-gray-500">Alto Riesgo</p>
-          </div>
-          <div className="card p-3 text-center">
-            <p className="text-2xl font-bold text-yellow-600">{stats.medio_riesgo || 0}</p>
-            <p className="text-xs text-gray-500">Medio Riesgo</p>
-          </div>
-          <div className="card p-3 text-center">
-            <p className="text-2xl font-bold text-green-600">{stats.bajo_riesgo || 0}</p>
-            <p className="text-xs text-gray-500">Bajo Riesgo</p>
-          </div>
+        <div>
+          <StatCard title="Alertas activas" value={stats.activas || 0} />
+          <StatCard
+            title="Riesgo alto"
+            value={stats.alto_riesgo || 0}
+            tono={Number(stats.alto_riesgo) ? 'alerta' : undefined}
+          />
+          <StatCard title="Riesgo medio" value={stats.medio_riesgo || 0} />
+          <StatCard title="Riesgo bajo" value={stats.bajo_riesgo || 0} />
         </div>
       )}
 
-      <div className="flex items-center gap-3 flex-wrap">
+      <div className="filtros">
         <select
           value={filtroEstado}
           onChange={(e) => setFiltroEstado(e.target.value)}
-          className="input-field w-44"
+          aria-label="Estado"
+          className="input-field"
         >
           <option value="activa">Activas</option>
           <option value="atendida">Atendidas</option>
@@ -218,28 +175,27 @@ export default function AlertasPage() {
         <select
           value={filtroRiesgo}
           onChange={(e) => setFiltroRiesgo(e.target.value)}
-          className="input-field w-44"
+          aria-label="Nivel de riesgo"
+          className="input-field"
         >
           <option value="">Todos los niveles</option>
-          <option value="alto">Alto Riesgo</option>
-          <option value="medio">Medio Riesgo</option>
-          <option value="bajo">Bajo Riesgo</option>
+          <option value="alto">Riesgo alto</option>
+          <option value="medio">Riesgo medio</option>
+          <option value="bajo">Riesgo bajo</option>
         </select>
       </div>
 
-      <div className="space-y-3">
-        {loading ? (
-          [...Array(3)].map((_, i) => <div key={i} className="card animate-pulse h-32" />)
+      <div className="filas">
+        {primera ? (
+          <EsqueletoPagina texto="Cargando alertas" />
         ) : loadError ? null : alertas.length === 0 ? (
-          <div className="card text-center py-12">
-            <AlertTriangle className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-            <p className="text-gray-500">No hay alertas {filtroEstado === 'activa' ? 'activas' : ''}</p>
-          </div>
+          <p className="py-8 text-center text-gray-500">
+            No hay alertas{filtroEstado === 'activa' ? ' activas' : ' con estos filtros'}.
+          </p>
         ) : (
           alertas.map((alerta) => (
-            <div key={alerta.id} className={`card border-l-4 ${getRiesgoColor(alerta.tipo_riesgo)}`}>
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
+            <article key={alerta.id} className="fila items-start!">
+                <div className="min-w-0 flex-1 basis-80">
                   <div className="flex items-center gap-2 mb-1">
                     <Badge
                       variant={
@@ -247,18 +203,18 @@ export default function AlertasPage() {
                           ? 'danger'
                           : alerta.tipo_riesgo === 'medio'
                             ? 'warning'
-                            : 'success'
+                            : 'default'
                       }
                     >
-                      Riesgo {alerta.tipo_riesgo?.toUpperCase()}
+                      Riesgo {alerta.tipo_riesgo}
                     </Badge>
                     <Badge variant="default">{estadoTexto[alerta.estado] || alerta.estado}</Badge>
                   </div>
-                  <h4 className="font-semibold text-gray-900">
+                  <h2 className="text-lg!">
                     {alerta.alumno_nombre} {alerta.alumno_apellido}
-                  </h4>
+                  </h2>
                   <p className="text-sm text-gray-500">
-                    {alerta.codigo_alumno} - {alerta.grado}
+                    {[alerta.grado, alerta.codigo_alumno].filter(Boolean).join(', ')}
                   </p>
                   {items(alerta).length ? (
                     <ul className="mt-2 flex flex-wrap gap-2">
@@ -275,31 +231,30 @@ export default function AlertasPage() {
                       ))}
                     </ul>
                   ) : null}
-                  <p className="text-sm text-gray-600 mt-1">{alerta.descripcion}</p>
+                  <p className="mt-2 max-w-prose">{alerta.descripcion}</p>
                   {alerta.recomendacion && (
-                    <p className="text-sm text-blue-600 mt-1 italic">Recomendación: {alerta.recomendacion}</p>
+                    <p className="mt-1 max-w-prose text-gray-500">Recomendación: {alerta.recomendacion}</p>
                   )}
-                  <p className="text-xs text-gray-400 mt-2">{new Date(alerta.created_at).toLocaleString()}</p>
+                  <p className="mt-1 text-sm text-gray-500">{new Date(alerta.created_at).toLocaleString()}</p>
                 </div>
-                <div className="ml-4 flex flex-wrap justify-end gap-2">
+                <div className="flex flex-wrap gap-2">
                   {/* Activa → atender o resolver; atendida → resolver o volver a activa; resuelta → reabrir.
                       Las superadas las cierra la revisión automática y no tienen acciones. */}
                   {canManage && alerta.estado === 'activa' && (
                     <button
                       disabled={updating === alerta.id}
                       onClick={() => handleEstado(alerta.id, 'atendida')}
-                      className="btn-secondary min-h-11 text-xs flex items-center gap-1"
+                      className="btn-secondary"
                     >
-                      <Clock className="w-3 h-3" aria-hidden="true" /> Atender
+                      Atender
                     </button>
                   )}
                   {canManage && (alerta.estado === 'activa' || alerta.estado === 'atendida') && (
                     <button
                       disabled={updating === alerta.id}
                       onClick={() => handleEstado(alerta.id, 'resuelta')}
-                      className="btn-success min-h-11 text-xs flex items-center gap-1"
+                      className="btn-primary"
                     >
-                      <CheckCircle className="w-3 h-3" aria-hidden="true" />{' '}
                       {alerta.estado === 'atendida' ? 'Marcar como resuelta' : 'Resolver'}
                     </button>
                   )}
@@ -307,38 +262,64 @@ export default function AlertasPage() {
                     <button
                       disabled={updating === alerta.id}
                       onClick={() => handleEstado(alerta.id, 'activa')}
-                      className="btn-secondary min-h-11 text-xs flex items-center gap-1"
+                      className="btn-secondary"
                     >
-                      <RotateCcw className="w-3 h-3" aria-hidden="true" /> Volver a activa
+                      Volver a activa
                     </button>
                   )}
                   {canManage && alerta.estado === 'resuelta' && (
                     <button
                       disabled={updating === alerta.id}
                       onClick={() => handleEstado(alerta.id, 'activa')}
-                      className="btn-secondary min-h-11 text-xs flex items-center gap-1"
+                      className="btn-secondary"
                     >
-                      <RotateCcw className="w-3 h-3" aria-hidden="true" /> Reabrir
+                      Reabrir
                     </button>
                   )}
                 </div>
-              </div>
-            </div>
+            </article>
           ))
         )}
       </div>
 
       {totalPages > 1 && (
-        <div className="flex justify-center gap-2">
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-            <button
-              key={p}
-              onClick={() => setPage(p)}
-              className={`w-8 h-8 rounded text-sm ${p === page ? 'bg-primary-600 text-white' : 'hover:bg-gray-200'}`}
-            >
-              {p}
+        <nav className="flex items-center justify-between gap-3" aria-label="Páginas de alertas">
+          <span className="text-gray-500">
+            Página {page} de {totalPages}
+          </span>
+          <span className="flex gap-2">
+            <button type="button" className="btn-secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              Anterior
             </button>
-          ))}
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={page >= totalPages}
+              onClick={() => setPage(page + 1)}
+            >
+              Siguiente
+            </button>
+          </span>
+        </nav>
+      )}
+      {canManage && (
+        <div className="card">
+          <div className="max-w-prose text-gray-500">
+            <h2 className="mb-2">Cómo se generan las alertas</h2>
+            {criterios ? (
+              <p>
+                El sistema revisa cada 6 horas a los alumnos del periodo vigente (últimos{' '}
+                {criterios.ventanaDias} días): <b>faltas</b> sin justificar desde {criterios.faltas.medio}{' '}
+                días (alto desde {criterios.faltas.alto}), <b>tardanzas</b> desde {criterios.tardanzas.bajo}{' '}
+                días, <b>cursos</b> con promedio menor a {criterios.notaAprobatoria} y <b>incidencias</b> de
+                conducta (una grave es riesgo alto). Si la situación mejora, la alerta pasa a "Superada".
+              </p>
+            ) : (
+              <p>
+                El sistema revisa periódicamente faltas, tardanzas, notas e incidencias del periodo vigente.
+              </p>
+            )}
+          </div>
         </div>
       )}
     </div>

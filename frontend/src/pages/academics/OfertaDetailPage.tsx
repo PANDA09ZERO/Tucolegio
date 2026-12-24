@@ -1,16 +1,12 @@
+import Badge from '../../components/ui/Badge';
+import DataTable from '../../components/ui/DataTable';
+import PageHeading from '../../components/ui/PageHeading';
+import { EsqueletoPagina } from '../../components/ui/Esqueletos';
+import { useActualizar } from '../../hooks/useMovimiento';
+import { ErrorCarga, Guardando } from '../../components/ui/KipuCargando';
 import ResponsiveRecordTable from '../../components/ui/ResponsiveRecordTable';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import {
-  ArrowLeft,
-  BookOpen,
-  CalendarCheck,
-  ClipboardList,
-  GraduationCap,
-  UserPlus,
-  Users,
-  X
-} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { alumnosApi, configuracionApi, matriculasApi } from '../../api/endpoints';
 import type { Alumno, OfertaAcademica } from '../../types';
@@ -71,6 +67,7 @@ export default function OfertaDetailPage() {
     };
   }, [id, ofertaId, navigate]);
 
+  useActualizar(() => void refreshOferta());
   const refreshOferta = async () => {
     if (!oferta) return;
     try {
@@ -150,37 +147,31 @@ export default function OfertaDetailPage() {
 
   if (loadError)
     return (
-      <div className="card text-red-600" role="alert">
-        {loadError}
-        <button className="btn-secondary ml-3" onClick={() => window.location.reload()}>
-          Reintentar
-        </button>
-      </div>
+      <ErrorCarga detalle={loadError} onReintentar={() => window.location.reload()} />
     );
-  if (loading) return <div className="card animate-pulse h-48" />;
+  if (loading) return <EsqueletoPagina texto="Cargando el curso" />;
 
   if (ofertasCoincidentes.length > 0) {
     return (
       <div className="space-y-4">
-        <button
-          onClick={() => navigate('/cursos')}
-          className="flex items-center gap-2 text-sm text-primary-600"
-        >
-          <ArrowLeft className="h-4 w-4" /> Cursos
-        </button>
-        <h2 className="text-lg font-semibold">Selecciona la oferta académica</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <PageHeading title="Elige el grado y el periodo" description="Este curso se dicta en más de una oferta.">
+          <button type="button" onClick={() => navigate('/cursos')} className="btn-secondary">
+            Volver a cursos
+          </button>
+        </PageHeading>
+        <div className="filas">
           {ofertasCoincidentes.map((item) => (
             <button
               key={item.periodo_grado_curso_id}
               onClick={() => navigate(`/cursos/oferta/${item.periodo_grado_curso_id}`)}
-              className="card text-left hover:border-primary-400"
+              className="fila w-full text-left"
             >
-              <span className="font-semibold">{item.curso}</span>
-              <span className="mt-1 block text-sm text-gray-600">
-                {item.nivel} · {item.grado}
+              <span className="font-bold">{item.curso}</span>
+              <span className="flex-1 text-gray-500">
+                {item.grado}, {item.nivel}
               </span>
-              <span className="mt-1 block text-xs text-gray-500">{item.periodo}</span>
+              <span className="text-gray-500">{item.periodo}</span>
+              <span className="enlace">Ver curso</span>
             </button>
           ))}
         </div>
@@ -199,127 +190,92 @@ export default function OfertaDetailPage() {
   const alumnos = oferta.alumnos || [];
   return (
     <div className="space-y-5">
-      <button
-        onClick={() => navigate('/cursos')}
-        className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700"
+      <PageHeading
+        title={oferta.curso}
+        description={`${oferta.grado}, ${oferta.nivel}. Periodo ${oferta.periodo}. Código ${oferta.codigo || `CUR-${oferta.curso_id}`}.`}
+        principal={
+          esAdmin && (
+            <button type="button" onClick={abrirAsignacion} className="btn-primary">
+              Asignar alumnos
+            </button>
+          )
+        }
       >
-        <ArrowLeft className="h-4 w-4" /> Volver a cursos
-      </button>
+        <button type="button" onClick={() => navigate('/cursos')} className="btn-secondary">
+          Volver a cursos
+        </button>
+      </PageHeading>
+      {oferta.descripcion && <p className="max-w-prose text-gray-500">{oferta.descripcion}</p>}
 
-      <header className="card flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
-        <div>
-          <p className="font-mono text-xs text-gray-500">{oferta.codigo || `CUR-${oferta.curso_id}`}</p>
-          <h1 className="mt-1 text-2xl font-bold text-gray-900">{oferta.curso}</h1>
-          {oferta.descripcion && <p className="mt-2 max-w-2xl text-sm text-gray-600">{oferta.descripcion}</p>}
-          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-600">
-            <span className="inline-flex items-center gap-2">
-              <GraduationCap className="h-4 w-4" />
-              {oferta.nivel} · {oferta.grado}
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <CalendarCheck className="h-4 w-4" />
-              {oferta.periodo}
-            </span>
-          </div>
-        </div>
-        {esAdmin && (
-          <button onClick={abrirAsignacion} className="btn-primary inline-flex items-center gap-2 self-start">
-            <UserPlus className="h-4 w-4" /> Asignar alumnos
-          </button>
-        )}
-      </header>
-
-      <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="card overflow-hidden p-0">
-          <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
-            <h2 className="flex items-center gap-2 font-semibold text-gray-900">
-              <Users className="h-4 w-4 text-primary-600" /> Alumnos ({alumnos.length})
-            </h2>
-          </div>
-          {alumnos.length === 0 ? (
-            <p className="py-10 text-center text-sm text-gray-500">No hay alumnos activos en esta oferta.</p>
-          ) : (
-            <div
-              className="mobile-scroll-hint overflow-x-auto overscroll-x-contain"
-              role="region"
-              aria-label="Alumnos de la oferta"
-              tabIndex={0}
-            >
-              <ResponsiveRecordTable>
-                <table className="min-w-full divide-y divide-gray-100">
-                  <thead>
-                    <tr>
-                      <th className="table-header px-5 py-3 text-left">Alumno</th>
-                      <th className="table-header px-5 py-3 text-left">Código</th>
-                      <th className="table-header px-5 py-3 text-left">Estado</th>
-                      <th className="table-header px-5 py-3" />
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {alumnos.map((alumno) => (
-                      <tr key={alumno.matricula_id}>
-                        <td className="px-5 py-3 text-sm">
-                          <button
-                            onClick={() =>
-                              navigate(
-                                `/alumnos/${alumno.alumno_id}?periodo_id=${oferta.periodo_academico_id}`
-                              )
-                            }
-                            className="font-medium text-primary-700 hover:underline"
-                          >
-                            {alumno.apellido}, {alumno.nombre}
-                          </button>
-                        </td>
-                        <td className="px-5 py-3 font-mono text-xs text-gray-600">{alumno.codigo_alumno}</td>
-                        <td className="px-5 py-3 text-sm text-gray-600">{alumno.estado_matricula}</td>
-                        <td className="px-5 py-3 text-right">
-                          {esAdmin && (
-                            <button
-                              onClick={() => setQuitarMatriculaId(alumno.matricula_id)}
-                              title="Quitar alumno"
-                              className="rounded p-1 text-red-600 hover:bg-red-50"
-                            >
-                              <X className="h-4 w-4" />
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </ResponsiveRecordTable>
-            </div>
-          )}
+      <section className="con-lado">
+        <div className="space-y-3">
+          <h2>Alumnos ({alumnos.length})</h2>
+          <DataTable
+            data={alumnos.map((a) => ({ ...a, id: a.matricula_id }))}
+            emptyMessage="No hay alumnos activos en esta oferta."
+            onRowClick={(a) => navigate(`/alumnos/${a.alumno_id}?periodo_id=${oferta.periodo_academico_id}`)}
+            columns={[
+              { key: 'nombre', label: 'Alumno', render: (a) => `${a.apellido}, ${a.nombre}` },
+              { key: 'codigo_alumno', label: 'Código', summary: true },
+              {
+                key: 'estado_matricula',
+                label: 'Estado',
+                render: (a) => (
+                  <Badge variant={a.estado_matricula === 'activa' ? 'success' : 'default'}>
+                    {a.estado_matricula}
+                  </Badge>
+                )
+              },
+              ...(esAdmin
+                ? [
+                    {
+                      key: 'acciones',
+                      label: '',
+                      render: (a: any) => (
+                        <button
+                          type="button"
+                          onClick={() => setQuitarMatriculaId(a.matricula_id)}
+                          aria-label={`Quitar a ${a.nombre} ${a.apellido}`}
+                          className="enlace enlace-rojo"
+                        >
+                          Quitar
+                        </button>
+                      )
+                    }
+                  ]
+                : [])
+            ]}
+          />
         </div>
 
         <aside className="space-y-4">
-          <div className="card">
-            <h2 className="font-semibold text-gray-900">Acciones rápidas</h2>
+          <div>
+            <h2>Trabajar con este curso</h2>
             <div className="mt-3 grid gap-2">
               <button
                 onClick={() => navigate(`/asistencias/oferta/${oferta.periodo_grado_curso_id}`)}
-                className="btn-secondary inline-flex items-center justify-start gap-2"
+                className="btn-secondary justify-start!"
               >
-                <CalendarCheck className="h-4 w-4" /> Consultar asistencia
+                Pasar lista
               </button>
               <button
                 onClick={() =>
                   navigate(`/asistencias/oferta/${oferta.periodo_grado_curso_id}?vista=historial`)
                 }
-                className="btn-secondary inline-flex items-center justify-start gap-2"
+                className="btn-secondary justify-start!"
               >
-                <ClipboardList className="h-4 w-4" /> Ver asistencia
+                Ver historial de asistencia
               </button>
               <button
                 onClick={() => navigate(`/calificaciones/oferta/${oferta.periodo_grado_curso_id}`)}
-                className="btn-secondary inline-flex items-center justify-start gap-2"
+                className="btn-secondary justify-start!"
               >
-                <BookOpen className="h-4 w-4" /> Libro de calificaciones
+                Libro de calificaciones
               </button>
             </div>
           </div>
           <div className="card">
-            <h2 className="font-semibold text-gray-900">Profesores</h2>
+            <h2>Profesores</h2>
             {esAdmin && (
               <button
                 className="btn-secondary mt-2"
@@ -333,15 +289,15 @@ export default function OfertaDetailPage() {
               </button>
             )}
             {(oferta.profesores || []).length === 0 ? (
-              <p className="mt-3 text-sm text-gray-500">Sin profesores asignados</p>
+              <p className="mt-2 text-gray-500">Sin profesores asignados</p>
             ) : (
               <ul className="mt-3 space-y-3">
                 {oferta.profesores?.map((profesor) => (
-                  <li key={profesor.id} className="text-sm">
-                    <p className="font-medium text-gray-800">
+                  <li key={profesor.id}>
+                    <p className="font-semibold">
                       {profesor.nombre} {profesor.apellido}
                     </p>
-                    {profesor.email && <p className="text-xs text-gray-500">{profesor.email}</p>}
+                    {profesor.email && <p className="break-all text-sm text-gray-500">{profesor.email}</p>}
                   </li>
                 ))}
               </ul>
@@ -358,7 +314,7 @@ export default function OfertaDetailPage() {
       >
         <form onSubmit={guardarAsignacion} className="space-y-4">
           <p className="text-sm text-gray-600">
-            {oferta.grado} · {oferta.periodo}. La matrícula se creará únicamente para esta oferta.
+            {oferta.grado}, {oferta.periodo}. La matrícula se creará únicamente para esta oferta.
           </p>
           <div className="max-h-80 space-y-1 overflow-y-auto rounded border border-gray-200 p-2">
             {alumnosDisponibles.length === 0 ? (
@@ -374,7 +330,7 @@ export default function OfertaDetailPage() {
                     checked={seleccionados.includes(alumno.id)}
                     onChange={() => toggleAlumno(alumno.id)}
                   />
-                  <span className="font-medium text-gray-800">
+                  <span className="font-semibold">
                     {alumno.apellido}, {alumno.nombre}
                   </span>
                   <span className="ml-auto font-mono text-xs text-gray-500">{alumno.codigo_alumno}</span>
@@ -391,7 +347,7 @@ export default function OfertaDetailPage() {
               disabled={saving || seleccionados.length === 0}
               className="btn-primary disabled:opacity-50"
             >
-              {saving ? 'Asignando…' : `Asignar ${seleccionados.length}`}
+              {saving ? <Guardando texto="Asignando…" /> : `Asignar ${seleccionados.length}`}
             </button>
           </div>
         </form>

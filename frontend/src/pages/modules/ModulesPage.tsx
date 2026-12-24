@@ -1,6 +1,8 @@
+import { useComputadora } from '../../hooks/useComputadora';
+import PageHeading from '../../components/ui/PageHeading';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { LayoutGrid, Search, X, ArrowUpRight, CalendarDays } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePeriodo } from '../../context/PeriodoContext';
 import PeriodoSelector from '../../components/layout/PeriodoSelector';
@@ -47,6 +49,22 @@ const descriptions: Record<string, string> = {
   '/familia/notificaciones': 'Tus notificaciones y avisos del colegio.',
   '/superadministracion': 'Operaciones de control del sistema.'
 };
+/** Orden de los accesos del administrador: primero lo que se abre a diario. */
+const GRUPOS_ADMIN = [
+  {
+    label: 'Lo de todos los días',
+    rutas: ['/dashboard', '/asistencias', '/calificaciones', '/alertas', '/incidencias', '/calendario', '/admin/notificaciones']
+  },
+  {
+    label: 'Personas y trámites',
+    rutas: ['/alumnos', '/profesores', '/admin/apoderados', '/exalumnos', '/tramites', '/admin/usuarios']
+  },
+  {
+    label: 'Organización del año',
+    rutas: ['/cursos', '/admin/configuracion-academica', '/horarios', '/periodos', '/admin/matriculas']
+  },
+  { label: 'Administración', rutas: ['/admin/pagos', '/documentos', '/reportes'] }
+];
 const normalize = (value: string) =>
   value
     .normalize('NFD')
@@ -70,32 +88,26 @@ export default function ModulesPage() {
     window.addEventListener('hashchange', scrollToContext);
     return () => window.removeEventListener('hashchange', scrollToContext);
   }, []);
-  const [isDesktop, setIsDesktop] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches
-  );
-  useEffect(() => {
-    const media = window.matchMedia('(min-width: 1024px)');
-    const update = () => setIsDesktop(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, []);
+  const isDesktop = useComputadora();
   const menu = getNavigationMenu(user?.rol, user?.rolSistema);
-  const standalone: NavigationLink[] = [];
-  const groups: Array<{ label: string; links: NavigationLink[] }> = [];
-  for (const item of menu) {
-    if ('children' in item) groups.push({ label: item.label, links: item.children });
-    else if (item.to !== '/modulos' && (isDesktop || item.to !== '/dashboard')) standalone.push(item);
-  }
-  if (standalone.length)
+  const todosLosAccesos = menu
+    .flatMap((item) => ('children' in item ? item.children : [item]))
+    .filter((link) => link.to !== '/modulos' && (isDesktop || link.to !== '/dashboard'));
+  const groups: Array<{ label: string; links: NavigationLink[] }> = (
+    user?.rol === 'administrador'
+      ? GRUPOS_ADMIN.map((g) => ({
+          label: g.label,
+          links: g.rutas.flatMap((ruta) => todosLosAccesos.filter((l) => l.to === ruta))
+        }))
+      : []
+  ).filter((g) => g.links.length);
+  // Lo que no está en ningún grupo se muestra igual: una opción nueva del menú no puede perderse.
+  const resto = todosLosAccesos.filter((l) => !groups.some((g) => g.links.includes(l)));
+  if (resto.length)
     groups.push({
       label:
-        user?.rol === 'administrador'
-          ? 'Gestión y herramientas'
-          : user?.rol === 'apoderado'
-            ? 'Mi familia'
-            : 'Mi espacio',
-      links: standalone
+        user?.rol === 'administrador' ? 'Tu cuenta y el sistema' : user?.rol === 'apoderado' ? 'Mi familia' : 'Mi espacio',
+      links: resto
     });
   const query = normalize(search);
   const visible = groups
@@ -109,85 +121,59 @@ export default function ModulesPage() {
   const count = visible.reduce((total, group) => total + group.links.length, 0);
 
   return (
-    <div className="modules-catalog mx-auto max-w-6xl space-y-5">
+    <div className="space-y-6">
+      <PageHeading title="Módulos" description="Todo lo que puedes hacer, en un solo sitio." />
+      <div className="relative">
+        <label htmlFor="module-search" className="sr-only">
+          Buscar módulo
+        </label>
+        <Search
+          className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-500"
+          aria-hidden="true"
+        />
+        <input
+          id="module-search"
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Buscar módulo"
+          className="input-field pl-12 pr-12 [&::-webkit-search-cancel-button]:appearance-none"
+        />
+        {search && (
+          <button
+            type="button"
+            onClick={() => setSearch('')}
+            aria-label="Limpiar búsqueda de módulos"
+            className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-gray-500"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+      </div>
       {aplica && (
-        <section
-          id="contexto-academico"
-          className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900 sm:p-5"
-        >
-          <div className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-600 dark:bg-gray-800 dark:text-gray-100">
-              <CalendarDays className="h-6 w-6" aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">Contexto académico</h2>
-              <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                Elige el periodo que se aplicará a todo el sistema. La selección se conserva entre pantallas y
-                se indica como vigente o histórico en cada consulta.
-              </p>
-              <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <PeriodoSelector />
-                {!todos && (
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                    Aplicado: <strong>{periodo?.nombre}</strong> ·{' '}
-                    {esHistorico ? 'Histórico (solo consulta)' : 'Vigente'}
-                  </p>
-                )}
-                {todos && (
-                  <p className="text-xs text-gray-500 dark:text-gray-400">Consultando todos los periodos.</p>
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-      <InstallAppCard />
-      <section className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900 sm:p-5">
-        <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-600 dark:bg-gray-800 dark:text-gray-100">
-            <LayoutGrid className="h-6 w-6" aria-hidden="true" />
-          </span>
+        <section id="contexto-academico" className="aviso-suave" aria-labelledby="contexto-titulo">
           <div className="min-w-0">
-            <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Módulos</h1>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Elige el espacio al que quieres entrar.
+            <h2 id="contexto-titulo">
+              {todos ? 'Estás viendo todos los periodos' : `Estás viendo el periodo ${periodo?.nombre ?? ''}`}
+            </h2>
+            <p>
+              {esHistorico
+                ? 'Es un periodo anterior: solo se puede consultar.'
+                : 'Se aplica a todo el sistema. Los periodos anteriores son solo de consulta.'}
             </p>
           </div>
-        </div>
-        <div className="relative mt-4">
-          <label htmlFor="module-search" className="sr-only">
-            Buscar módulo
+          <label className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+            <span className="font-semibold">Cambiar periodo</span>
+            <PeriodoSelector />
           </label>
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
-            aria-hidden="true"
-          />
-          <input
-            id="module-search"
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar módulo…"
-            className="input-field pl-10 pr-12 [&::-webkit-search-cancel-button]:appearance-none"
-          />
-          {search && (
-            <button
-              type="button"
-              onClick={() => setSearch('')}
-              aria-label="Limpiar búsqueda de módulos"
-              className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          )}
-        </div>
-      </section>
-      <p role="status" className="text-xs text-gray-500 dark:text-gray-400">
+        </section>
+      )}
+      <p role="status" className={query ? 'text-gray-500' : 'sr-only'}>
         {count} {count === 1 ? 'acceso disponible' : 'accesos disponibles'}
         {query ? ' para tu búsqueda' : ''}
       </p>
       {!count && (
-        <div className="rounded-2xl border border-dashed border-gray-300 p-6 text-center dark:border-gray-700">
+        <div className="py-6 text-center">
           <p className="text-sm text-gray-600 dark:text-gray-300">No se encontraron módulos.</p>
           <button type="button" className="btn-secondary mt-4" onClick={() => setSearch('')}>
             Mostrar todos
@@ -198,11 +184,10 @@ export default function ModulesPage() {
         <section key={group.label} aria-labelledby={`module-group-${index}`}>
           <h2
             id={`module-group-${index}`}
-            className="mb-3 text-sm font-semibold text-gray-700 dark:text-gray-300"
           >
             {group.label}
           </h2>
-          <div className="module-bento-grid grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+          <div className="modulos">
             {group.links.map((link) => {
               const Icon = link.icon;
               const pendientes = countFor(link.to);
@@ -215,33 +200,23 @@ export default function ModulesPage() {
                       ? `${link.label}: ${pendientes} ${pendientes === 1 ? 'pendiente' : 'pendientes'}`
                       : link.label
                   }
-                  className="group flex min-h-36 min-w-0 flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-sm transition-colors hover:border-primary-300 hover:bg-primary-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-gray-500 dark:hover:bg-gray-800 sm:p-4"
+                  className="modulo"
                 >
-                  <div className="mb-3 flex items-start justify-between gap-2">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-50 text-primary-600 dark:bg-gray-800 dark:text-gray-200">
-                      <Icon className="h-5 w-5" aria-hidden="true" />
+                  <Icon className="h-5 w-5 shrink-0 text-primary-600 dark:text-primary-300" aria-hidden="true" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block break-words font-bold">{link.label}</span>
+                    <span className="block break-words text-sm text-gray-500">
+                      {descriptions[link.to] || 'Consulta este espacio de tu cuenta.'}
                     </span>
-                    {pendientes ? (
-                      <NotificationBadge count={pendientes} />
-                    ) : (
-                      <ArrowUpRight
-                        className="h-4 w-4 shrink-0 text-gray-400 dark:text-gray-500"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </div>
-                  <h3 className="break-words text-sm font-semibold text-gray-900 dark:text-gray-100">
-                    {link.label}
-                  </h3>
-                  <p className="mt-1 break-words text-xs leading-relaxed text-gray-500 dark:text-gray-400">
-                    {descriptions[link.to] || 'Consulta este espacio de tu cuenta.'}
-                  </p>
+                  </span>
+                  {pendientes ? <NotificationBadge count={pendientes} /> : null}
                 </Link>
               );
             })}
           </div>
         </section>
       ))}
+      <InstallAppCard />
     </div>
   );
 }

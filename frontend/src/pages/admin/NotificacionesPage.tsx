@@ -1,6 +1,8 @@
+import PageHeading from '../../components/ui/PageHeading';
+import { useActualizar } from '../../hooks/useMovimiento';
+import { ErrorCarga } from '../../components/ui/KipuCargando';
 import AvisosCelularCard from '../../components/ui/AvisosCelularCard';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Bell, Check, Trash2, Plus, Send, MessageSquare, Volume2, VolumeX } from 'lucide-react';
 import DataTable from '../../components/ui/DataTable';
 import Modal from '../../components/ui/Modal';
 import Badge from '../../components/ui/Badge';
@@ -52,6 +54,7 @@ export default function NotificacionesPage() {
     rol_ids: [] as number[]
   });
 
+  useActualizar(() => void loadData(true));
   useEffect(() => {
     loadData();
   }, [page, debouncedSearch, filtroTipo, filtroLeida]);
@@ -218,6 +221,13 @@ export default function NotificacionesPage() {
     }
   };
 
+  const TIPOS: Record<string, string> = {
+    info: 'Información',
+    warning: 'Aviso',
+    success: 'Confirmación',
+    error: 'Error',
+    alerta: 'Alerta'
+  };
   const columns = [
     {
       key: 'titulo',
@@ -232,20 +242,20 @@ export default function NotificacionesPage() {
             onClick={(e) => e.stopPropagation()}
             aria-label={`Seleccionar: ${n.titulo}`}
           />
-          {!n.leida && <span className="w-2 h-2 bg-blue-500 rounded-full" />}
-          <span className={n.leida ? 'text-gray-500' : 'font-medium'}>{n.titulo}</span>
+          {!n.leida && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary-600" role="img" aria-label="Sin leer" />}
+          <span className={n.leida ? 'font-normal text-gray-500' : 'font-bold'}>{n.titulo}</span>
         </div>
       )
     },
     {
       key: 'mensaje',
       label: 'Mensaje',
-      render: (n: any) => <span className="text-sm text-gray-600 whitespace-pre-wrap break-words">{n.mensaje}</span>
+      render: (n: any) => <span className="text-gray-500 whitespace-pre-wrap break-words">{n.mensaje}</span>
     },
     {
       key: 'tipo',
       label: 'Tipo',
-      render: (n: any) => <Badge variant={getTipoBadge(n.tipo) as any}>{n.tipo}</Badge>
+      render: (n: any) => <Badge variant={getTipoBadge(n.tipo) as any}>{TIPOS[n.tipo] || n.tipo}</Badge>
     },
     {
       key: 'prioridad',
@@ -278,123 +288,122 @@ export default function NotificacionesPage() {
       key: 'acciones',
       label: '',
       render: (n: any) => (
-        <div className="flex flex-wrap gap-1">
+        <>
           <button
+            type="button"
             onClick={() => setThread({ id: n.id, titulo: n.titulo })}
-            className="btn-secondary flex min-h-11 items-center gap-2 text-sm"
+            className="enlace"
             aria-label={`Ver y responder: ${n.titulo}`}
           >
-            <MessageSquare className="h-4 w-4" aria-hidden="true" /> Ver y responder
+            Ver y responder
           </button>
           {!n.leida && (
             <button
+              type="button"
               onClick={() => handleMarkAsRead(n.id)}
-              className="p-1 text-green-600 hover:bg-green-50 rounded"
-              title="Marcar como leída"
+              className="enlace"
+              aria-label={`Marcar como leída: ${n.titulo}`}
             >
-              <Check className="w-4 h-4" />
+              Marcar como leída
             </button>
           )}
-          <button onClick={() => setDeleteId(n.id)} className="p-1 text-red-600 hover:bg-red-50 rounded">
-            <Trash2 className="w-4 h-4" />
+          <button
+            type="button"
+            onClick={() => setDeleteId(n.id)}
+            className="enlace enlace-rojo"
+            aria-label={`Eliminar: ${n.titulo}`}
+          >
+            Eliminar
           </button>
-        </div>
+        </>
       )
     }
   ];
 
   if (loadError)
     return (
-      <div className="card text-red-600" role="alert">
-        {loadError}
-        <button className="btn-secondary ml-3" onClick={() => void loadData()}>
-          Reintentar
-        </button>
-      </div>
+      <ErrorCarga detalle={loadError} onReintentar={() => void loadData()} />
     );
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <Bell className="w-5 h-5 text-gray-400" />
-          <h1 className="text-lg font-semibold text-gray-900">Centro de Notificaciones</h1>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {user?.rol === 'administrador' && (
-            <>
-              <button
-                onClick={() => {
-                  resetForm();
-                  setShowModal(true);
-                }}
-                className="btn-secondary flex items-center gap-2"
-              >
-                <Plus className="w-4 h-4" /> Nueva
-              </button>
-              <button
-                onClick={() => {
-                  resetMassiveForm();
-                  setShowMassiveModal(true);
-                }}
-                className="btn-primary flex items-center gap-2"
-              >
-                <Send className="w-4 h-4" /> Enviar Masiva
-              </button>
-            </>
-          )}
+      <PageHeading
+        title="Centro de notificaciones"
+        description={
+          user?.rol === 'administrador' ? 'Avisos y respuestas de todo el colegio.' : 'Avisos del colegio y tus respuestas.'
+        }
+        principal={
+          user?.rol === 'administrador' && (
+            <button
+              type="button"
+              onClick={() => {
+                resetMassiveForm();
+                setShowMassiveModal(true);
+              }}
+              className="btn-primary"
+            >
+              Enviar a un grupo
+            </button>
+          )
+        }
+      >
+        {user?.rol === 'administrador' && (
           <button
             type="button"
-            onClick={() => setSoundEnabled(!soundEnabled)}
-            aria-pressed={soundEnabled}
-            className="btn-secondary flex items-center gap-2"
-            title="Suena un aviso al llegar notificaciones o respuestas nuevas"
+            onClick={() => {
+              resetForm();
+              setShowModal(true);
+            }}
+            className="btn-secondary"
           >
-            {soundEnabled ? (
-              <Volume2 className="w-4 h-4" aria-hidden="true" />
-            ) : (
-              <VolumeX className="w-4 h-4" aria-hidden="true" />
-            )}{' '}
-            {soundEnabled ? 'Sonido activado' : 'Sonido desactivado'}
+            Escribir a una persona
           </button>
-          <button onClick={handleMarkAllAsRead} className="btn-secondary flex items-center gap-2">
-            <Check className="w-4 h-4" /> Marcar todas como leídas
-          </button>
-        </div>
-      </div>
+        )}
+      </PageHeading>
 
       <AvisosCelularCard />
 
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3 flex-wrap">
+        <div className="filtros">
           <SearchInput
             value={search}
             onChange={setSearch}
             placeholder="Buscar notificación..."
-            className="w-full sm:w-64"
           />
           <select
             value={filtroTipo}
             onChange={(e) => setFiltroTipo(e.target.value)}
-            className="input-field w-40"
+            aria-label="Tipo"
+            className="input-field"
           >
             <option value="">Todos los tipos</option>
-            <option value="info">Info</option>
-            <option value="warning">Warning</option>
-            <option value="success">Success</option>
+            <option value="info">Información</option>
+            <option value="warning">Aviso</option>
+            <option value="success">Confirmación</option>
             <option value="error">Error</option>
             <option value="alerta">Alerta</option>
           </select>
           <select
             value={filtroLeida}
             onChange={(e) => setFiltroLeida(e.target.value)}
-            className="input-field w-40"
+            aria-label="Estado"
+            className="input-field"
           >
             <option value="">Todos los estados</option>
             <option value="false">No leídas</option>
             <option value="true">Leídas</option>
           </select>
+        <button type="button" onClick={handleMarkAllAsRead} className="enlace">
+          Marcar todas como leídas
+        </button>
+        <button
+          type="button"
+          onClick={() => setSoundEnabled(!soundEnabled)}
+          aria-pressed={soundEnabled}
+          className="enlace"
+          title="Suena un aviso al llegar notificaciones o respuestas nuevas"
+        >
+          {soundEnabled ? 'Sonido activado' : 'Sonido desactivado'}
+        </button>
         </div>
-      </div>
 
       {notificaciones.length > 0 && (
         <div
@@ -402,17 +411,17 @@ export default function NotificacionesPage() {
           role="group"
           aria-label="Selección de notificaciones"
         >
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2">
             <input type="checkbox" className="h-5 w-5 rounded" checked={allSelected} onChange={toggleAll} />
             Seleccionar todas{notificaciones.length < total ? ' (de esta página)' : ''}
           </label>
           <button
             type="button"
-            className="btn-danger flex min-h-11 items-center gap-2"
+            className="btn-danger"
             disabled={!selected.size || deletingBulk}
             onClick={() => setConfirmBulk(true)}
           >
-            <Trash2 className="h-4 w-4" aria-hidden="true" /> Eliminar seleccionadas
+            Eliminar seleccionadas
             {selected.size ? ` (${selected.size})` : ''}
           </button>
         </div>
@@ -430,11 +439,11 @@ export default function NotificacionesPage() {
       />
 
       {/* Modal Nueva Notificación */}
-      <Modal isOpen={showModal} onClose={() => setShowModal(false)} title="Nueva Notificación" size="md">
+      <Modal isOpen={showModal} onClose={() => setShowModal(false)} title="Escribir a una persona" size="md">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div role="group" aria-labelledby="recipient-label">
             <p
-              className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1"
+              className="block font-semibold dark:text-gray-200 mb-1"
               id="recipient-label"
             >
               Destinatario *
@@ -452,11 +461,11 @@ export default function NotificacionesPage() {
               </p>
             )}
             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              Para avisar a todo un grupo usa “Enviar Masiva”.
+              Para avisar a todo un grupo usa «Enviar a un grupo».
             </p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Título *</label>
+            <label className="mb-1 block font-semibold">Título *</label>
             <input
               type="text"
               value={formData.titulo}
@@ -466,7 +475,7 @@ export default function NotificacionesPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Mensaje *</label>
+            <label className="mb-1 block font-semibold">Mensaje *</label>
             <textarea
               value={formData.mensaje}
               onChange={(e) => setFormData({ ...formData, mensaje: e.target.value })}
@@ -477,21 +486,21 @@ export default function NotificacionesPage() {
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Tipo</label>
+              <label className="mb-1 block font-semibold">Tipo</label>
               <select
                 value={formData.tipo}
                 onChange={(e) => setFormData({ ...formData, tipo: e.target.value })}
                 className="input-field"
               >
-                <option value="info">Info</option>
-                <option value="warning">Warning</option>
-                <option value="success">Success</option>
+                <option value="info">Información</option>
+                <option value="warning">Aviso</option>
+                <option value="success">Confirmación</option>
                 <option value="error">Error</option>
                 <option value="alerta">Alerta</option>
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Prioridad</label>
+              <label className="mb-1 block font-semibold">Prioridad</label>
               <select
                 value={formData.prioridad}
                 onChange={(e) => setFormData({ ...formData, prioridad: e.target.value })}
@@ -505,7 +514,7 @@ export default function NotificacionesPage() {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Link (opcional)</label>
+            <label className="mb-1 block font-semibold">Link (opcional)</label>
             <input
               type="text"
               value={formData.link}
@@ -529,12 +538,12 @@ export default function NotificacionesPage() {
       <Modal
         isOpen={showMassiveModal}
         onClose={() => setShowMassiveModal(false)}
-        title="Enviar Notificación Masiva"
+        title="Enviar a un grupo"
         size="md"
       >
         <form onSubmit={handleMassiveSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Título *</label>
+            <label className="mb-1 block font-semibold">Título *</label>
             <input
               type="text"
               value={massiveData.titulo}
@@ -544,7 +553,7 @@ export default function NotificacionesPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Mensaje *</label>
+            <label className="mb-1 block font-semibold">Mensaje *</label>
             <textarea
               value={massiveData.mensaje}
               onChange={(e) => setMassiveData({ ...massiveData, mensaje: e.target.value })}
@@ -555,21 +564,21 @@ export default function NotificacionesPage() {
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Tipo</label>
+              <label className="mb-1 block font-semibold">Tipo</label>
               <select
                 value={massiveData.tipo}
                 onChange={(e) => setMassiveData({ ...massiveData, tipo: e.target.value })}
                 className="input-field"
               >
-                <option value="info">Info</option>
-                <option value="warning">Warning</option>
-                <option value="success">Success</option>
+                <option value="info">Información</option>
+                <option value="warning">Aviso</option>
+                <option value="success">Confirmación</option>
                 <option value="error">Error</option>
                 <option value="alerta">Alerta</option>
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Prioridad</label>
+              <label className="mb-1 block font-semibold">Prioridad</label>
               <select
                 value={massiveData.prioridad}
                 onChange={(e) => setMassiveData({ ...massiveData, prioridad: e.target.value })}
@@ -583,10 +592,10 @@ export default function NotificacionesPage() {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Roles Destinatarios *</label>
+            <label className="mb-1 block font-semibold">¿A quiénes? *</label>
             <div className="space-y-2">
               {[1, 2, 3, 4].map((rol) => (
-                <label key={rol} className="flex items-center gap-2">
+                <label key={rol} className="flex min-h-11 items-center gap-2">
                   <input
                     type="checkbox"
                     checked={massiveData.rol_ids.includes(rol)}
@@ -616,7 +625,7 @@ export default function NotificacionesPage() {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Link (opcional)</label>
+            <label className="mb-1 block font-semibold">Link (opcional)</label>
             <input
               type="text"
               value={massiveData.link}
@@ -630,7 +639,7 @@ export default function NotificacionesPage() {
               Cancelar
             </button>
             <button type="submit" className="btn-primary">
-              Enviar Masivamente
+              Enviar al grupo
             </button>
           </div>
         </form>

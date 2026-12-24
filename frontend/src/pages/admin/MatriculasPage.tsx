@@ -1,5 +1,6 @@
+import PageHeading from '../../components/ui/PageHeading';
+import { useActualizar } from '../../hooks/useMovimiento';
 import React, { useEffect, useState } from 'react';
-import { Plus, Edit, Trash2, FileText, Users, TrendingUp } from 'lucide-react';
 import DataTable from '../../components/ui/DataTable';
 import Modal from '../../components/ui/Modal';
 import Badge from '../../components/ui/Badge';
@@ -37,6 +38,10 @@ export default function MatriculasPage() {
 
   // Cuando se elige grado y periodo (sin curso concreto), se muestran
   // los cursos que se inscribirán automáticamente según la configuración
+  useActualizar(() => {
+    void loadData();
+    void loadEstadisticas();
+  });
   useEffect(() => {
     const cargarCursosDelGrado = async () => {
       if (!formData.grado_id || !formData.periodo_academico_id || formData.curso_id) {
@@ -182,9 +187,9 @@ export default function MatriculasPage() {
     {
       key: 'codigo_alumno',
       label: 'Código',
-      render: (m: any) => <span className="font-mono text-xs">{m.codigo_alumno}</span>
+      render: (m: any) => m.codigo_alumno
     },
-    { key: 'curso', label: 'Curso', render: (m: any) => m.curso || '-' },
+    { key: 'curso', label: 'Curso', summary: true, render: (m: any) => m.curso || '-' },
     { key: 'grado', label: 'Grado', render: (m: any) => m.grado || '-' },
     { key: 'periodo', label: 'Periodo' },
     {
@@ -205,74 +210,65 @@ export default function MatriculasPage() {
       key: 'acciones',
       label: '',
       render: (m: any) => (
-        <div className="flex gap-1">
+        <>
           <button
-            onClick={(e) => {
-              e.stopPropagation();
-              openEdit(m);
-            }}
-            className="p-1 text-gray-600 hover:bg-gray-100 rounded"
+            type="button"
+            onClick={() => openEdit(m)}
+            className="enlace"
+            aria-label={`Editar matrícula de ${m.alumno_nombre} ${m.alumno_apellido}`}
           >
-            <Edit className="w-4 h-4" />
+            Editar
           </button>
           <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setDeleteId(m.id);
-            }}
-            className="p-1 text-red-600 hover:bg-red-50 rounded"
+            type="button"
+            onClick={() => setDeleteId(m.id)}
+            className="enlace enlace-rojo"
+            aria-label={`Eliminar matrícula de ${m.alumno_nombre} ${m.alumno_apellido}`}
           >
-            <Trash2 className="w-4 h-4" />
+            Eliminar
           </button>
-        </div>
+        </>
       )
     }
   ];
 
   return (
     <div className="space-y-4">
-      {/* Estadísticas */}
+      <PageHeading
+        title="Matrículas"
+        description="Inscripciones de los alumnos por curso y periodo."
+        principal={
+          <button
+            type="button"
+            onClick={() => {
+              resetForm();
+              setEditing(null);
+              setFormData((fd) => ({ ...fd, periodo_academico_id: periodoFilter }));
+              setShowModal(true);
+            }}
+            className="btn-primary"
+          >
+            Nueva Matrícula
+          </button>
+        }
+      />
       {estadisticas && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div>
           <StatCard
             title="Total Matrículas"
             value={estadisticas.general?.total_matriculas || 0}
-            icon={FileText}
-            color="blue"
           />
-          <StatCard title="Activas" value={estadisticas.general?.activas || 0} icon={Users} color="green" />
+          <StatCard title="Activas" value={estadisticas.general?.activas || 0} tono="bien" />
           <StatCard
             title="Pendientes"
             value={estadisticas.general?.pendientes || 0}
-            icon={TrendingUp}
-            color="yellow"
           />
           <StatCard
             title="Canceladas"
             value={estadisticas.general?.canceladas || 0}
-            icon={Trash2}
-            color="red"
           />
         </div>
       )}
-
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <FileText className="w-5 h-5 text-gray-400" />
-          <h1 className="text-lg font-semibold text-gray-900">Gestión de Matrículas</h1>
-        </div>
-        <button
-          onClick={() => {
-            resetForm();
-            setEditing(null);
-            setFormData((fd) => ({ ...fd, periodo_academico_id: periodoFilter }));
-            setShowModal(true);
-          }}
-          className="btn-primary flex items-center gap-2 whitespace-nowrap"
-        >
-          <Plus className="w-4 h-4" /> Nueva Matrícula
-        </button>
-      </div>
 
       <p className="text-sm text-gray-500">
         {periodoFilter ? (
@@ -281,7 +277,7 @@ export default function MatriculasPage() {
             <span className="font-medium text-gray-700">
               {periodos.find((p) => String(p.id) === periodoFilter)?.nombre}
             </span>
-            . Cambia el periodo en la barra superior para consultar el histórico.
+            . Cambia el periodo en el botón de arriba para consultar el histórico.
           </>
         ) : (
           'Mostrando matrículas de todos los periodos académicos.'
@@ -313,7 +309,7 @@ export default function MatriculasPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Alumno *</label>
+              <label className="mb-1 block font-semibold">Alumno *</label>
               <select
                 value={formData.alumno_id}
                 onChange={(e) => setFormData({ ...formData, alumno_id: e.target.value })}
@@ -329,7 +325,7 @@ export default function MatriculasPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Periodo Académico *</label>
+              <label className="mb-1 block font-semibold">Periodo Académico *</label>
               <select
                 value={formData.periodo_academico_id}
                 onChange={(e) => setFormData({ ...formData, periodo_academico_id: e.target.value })}
@@ -345,7 +341,7 @@ export default function MatriculasPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Grado *</label>
+              <label className="mb-1 block font-semibold">Grado *</label>
               <select
                 value={formData.grado_id}
                 onChange={(e) => setFormData({ ...formData, grado_id: e.target.value })}
@@ -361,7 +357,7 @@ export default function MatriculasPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Curso (opcional)</label>
+              <label className="mb-1 block font-semibold">Curso (opcional)</label>
               <select
                 value={formData.curso_id}
                 onChange={(e) => setFormData({ ...formData, curso_id: e.target.value })}
@@ -371,7 +367,7 @@ export default function MatriculasPage() {
                 {cursos.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.nombre}
-                    {c.grado_nombre ? ` · ${c.grado_nombre}` : ''}
+                    {c.grado_nombre ? `, ${c.grado_nombre}` : ''}
                   </option>
                 ))}
               </select>
@@ -410,8 +406,8 @@ export default function MatriculasPage() {
                       >
                         {curso.curso}
                         {curso.profesores?.length > 0
-                          ? ` · ${curso.profesores.map((p: any) => `${p.nombre} ${p.apellido}`).join(', ')}`
-                          : ' · sin profesor'}
+                          ? `, ${curso.profesores.map((p: any) => `${p.nombre} ${p.apellido}`).join(', ')}`
+                          : ', sin profesor'}
                       </span>
                     ))}
                   </div>
@@ -425,7 +421,7 @@ export default function MatriculasPage() {
             </div>
           )}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Observaciones</label>
+            <label className="mb-1 block font-semibold">Observaciones</label>
             <textarea
               value={formData.observaciones}
               onChange={(e) => setFormData({ ...formData, observaciones: e.target.value })}

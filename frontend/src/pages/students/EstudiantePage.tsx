@@ -1,12 +1,20 @@
+import { MarcaPestana } from '../../components/ui/KipuCargando';
+import { contar, esHoy, fechaLarga, mayuscula } from '../../utils/saludo';
+import { KipuDatos, KipuEstados, type Hilo } from '../../components/ui/kipu';
+import StatCard from '../../components/ui/StatCard';
+import PageHeading from '../../components/ui/PageHeading';
+import { EsqueletoPagina, EsqueletoLineas } from '../../components/ui/Esqueletos';
+import { usePrimeraCarga, useActualizar } from '../../hooks/useMovimiento';
+import { ErrorCarga } from '../../components/ui/KipuCargando';
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { estudianteApi, notificacionesApi } from '../../api/endpoints';
 import { useAuth } from '../../context/AuthContext';
 import DataTable from '../../components/ui/DataTable';
 import ParaMananaCard from '../../components/ui/ParaMananaCard';
 import PendientesCard from '../../components/ui/PendientesCard';
 import Badge from '../../components/ui/Badge';
-import WeeklySchedule from '../../components/academics/WeeklySchedule';
+import WeeklySchedule, { dayLabel } from '../../components/academics/WeeklySchedule';
 
 type Vista = 'inicio' | 'cursos' | 'calificaciones' | 'asistencia' | 'horarios' | 'pagos';
 const dinero = (v: unknown) => `S/ ${Number(v || 0).toFixed(2)}`;
@@ -26,15 +34,62 @@ const estado = (value: string) => (
         ? 'success'
         : value === 'pendiente' || value === 'tardanza'
           ? 'warning'
-          : 'info'
+          : value === 'ausente' || value === 'vencido'
+            ? 'danger'
+            : 'info'
     }
   >
-    {value}
+    {mayuscula(value)}
   </Badge>
 );
+const fecha = (iso?: string | null) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : 'Sin fecha');
+const HILO_ASISTENCIA: Record<string, Hilo> = {
+  presente: 'celeste',
+  tardanza: 'ocre',
+  ausente: 'rojo',
+  justificado: 'petroleo'
+};
+const HILO_PAGO: Record<string, Hilo> = {
+  pagado: 'celeste',
+  pendiente: 'ocre',
+  vencido: 'rojo',
+  descuento: 'petroleo'
+};
+/** La última nota de cada curso. */
+function ultimasNotas(notas: any[]) {
+  const porCurso = new Map<string, any>();
+  for (const n of [...notas].sort((a, b) => String(a.fecha_evaluacion).localeCompare(String(b.fecha_evaluacion))))
+    porCurso.set(n.curso, n);
+  return [...porCurso.values()].map((n) => ({
+    valor: Number(n.nota),
+    texto: n.curso,
+    nota: n.nota_maxima ? `de ${Number(n.nota_maxima)}` : undefined
+  }));
+}
+/** Las tres últimas semanas con lista: de cada día queda la marca que más atención pide. */
+function semanasDe(asistencias: any[]) {
+  const orden = ['presente', 'justificado', 'tardanza', 'ausente'];
+  const semanas = new Map<string, Array<string | null>>();
+  for (const a of asistencias) {
+    const dia = new Date(`${a.fecha}T12:00:00`);
+    const n = (dia.getDay() + 6) % 7;
+    if (n > 4) continue;
+    dia.setDate(dia.getDate() - n);
+    const lunes = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short' }).format(dia);
+    if (!semanas.has(lunes)) {
+      if (semanas.size === 3) break;
+      semanas.set(lunes, [null, null, null, null, null]);
+    }
+    const dias = semanas.get(lunes)!;
+    if (orden.indexOf(a.estado) > orden.indexOf(dias[n] || '')) dias[n] = a.estado;
+  }
+  return [...semanas].reverse().map(([texto, dias]) => ({
+    texto,
+    nudos: dias.map((e) => (e ? { hilo: HILO_ASISTENCIA[e], texto: e } : null))
+  }));
+}
 export default function EstudiantePage({ vista = 'inicio' }: { vista?: Vista }) {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const [contexto, setContexto] = useState<any>(null);
   const [periodo, setPeriodo] = useState('');
   const [datos, setDatos] = useState<any>(null);
@@ -53,12 +108,13 @@ export default function EstudiantePage({ vista = 'inicio' }: { vista?: Vista }) 
   const [avisos, setAvisos] = useState<any[]>([]);
   const [avisosLoading, setAvisosLoading] = useState(false);
   const [avisosError, setAvisosError] = useState('');
+  const primerContexto = usePrimeraCarga(loadingContexto, !!contexto, String(user?.id));
+  const primera = usePrimeraCarga(loading, !!datos, periodo);
+  useActualizar(() => setReload((n) => n + 1));
   useEffect(() => {
     let active = true;
     setLoadingContexto(true);
     setError('');
-    setContexto(null);
-    setDatos(null);
     estudianteApi
       .getContexto()
       .then((r) => {
@@ -83,12 +139,9 @@ export default function EstudiantePage({ vista = 'inicio' }: { vista?: Vista }) 
   }, [reload, user?.id]);
   useEffect(() => {
     let active = true;
-    setDatos(null);
     setPeriodError('');
-    setCursoFiltro('');
-    setFechaInicio('');
-    setFechaFin('');
     if (!contexto || !periodo) {
+      setDatos(null);
       setLoading(false);
       return;
     }
@@ -109,9 +162,13 @@ export default function EstudiantePage({ vista = 'inicio' }: { vista?: Vista }) 
     };
   }, [contexto, periodo]);
   useEffect(() => {
+    setCursoFiltro('');
+    setFechaInicio('');
+    setFechaFin('');
+  }, [periodo]);
+  useEffect(() => {
     let active = true;
     if (vista !== 'inicio') return;
-    setAvisos([]);
     setAvisosLoading(true);
     setAvisosError('');
     notificacionesApi
@@ -129,15 +186,10 @@ export default function EstudiantePage({ vista = 'inicio' }: { vista?: Vista }) 
       active = false;
     };
   }, [vista, reload, user?.id]);
-  if (loadingContexto) return <div className="card animate-pulse h-48" />;
+  if (primerContexto) return <EsqueletoPagina texto="Cargando tu información" />;
   if (error)
     return (
-      <div className="card text-red-600" role="alert">
-        {error}
-        <button className="btn-secondary ml-3" onClick={() => setReload((v) => v + 1)}>
-          Reintentar
-        </button>
-      </div>
+      <ErrorCarga detalle={error} onReintentar={() => setReload((v) => v + 1)} />
     );
   if (!contexto) return null;
   const alumno = contexto.alumno;
@@ -172,249 +224,229 @@ export default function EstudiantePage({ vista = 'inicio' }: { vista?: Vista }) 
     ).values()
   ] as any[];
   const filtroCurso = (
-    <label className="block text-sm font-medium">
-      Curso
-      <select
-        className="input-field mt-1 sm:max-w-sm"
-        value={cursoFiltro}
-        onChange={(e) => setCursoFiltro(e.target.value)}
-      >
-        <option value="">Todos mis cursos</option>
-        {cursosOptions.map((c) => (
-          <option key={c.curso_id} value={c.curso_id}>
-            {c.curso}
-          </option>
-        ))}
-      </select>
-    </label>
+    <select
+      aria-label="Curso"
+      className="input-field"
+      value={cursoFiltro}
+      onChange={(e) => setCursoFiltro(e.target.value)}
+    >
+      <option value="">Todos mis cursos</option>
+      {cursosOptions.map((c) => (
+        <option key={c.curso_id} value={c.curso_id}>
+          {c.curso}
+        </option>
+      ))}
+    </select>
   );
+  const grados = [...new Set(cursos.map((c: any) => c.grado).filter(Boolean))].join(', ');
+  const inscritos = cursos.filter((c: any) => c.curso_id).length;
+  const enOrden = (periodo && datos) || !periodo;
+  const notasKipu = ultimasNotas(datos?.calificaciones || []);
+  const deuda = suma(datos?.mensualidades || [], (r) => ['pendiente', 'vencido'].includes(r.estado));
+  const clasesDeHoy = (datos?.horarios || [])
+    .filter((h: any) => esHoy(h.dia_semana))
+    .sort((a: any, b: any) => String(a.hora_inicio).localeCompare(String(b.hora_inicio)));
+  const proximas = (datos?.evaluaciones || []).filter((e: any) => e.fecha_evaluacion >= fechaHoy);
+  const semanas = semanasDe(asistencias);
+  const descripciones: Record<Vista, string> = {
+    inicio: periodo
+      ? `${grados || 'Sin matrícula académica'}, ${contar(inscritos, 'curso inscrito', 'cursos inscritos')}.`
+      : `Código ${alumno.codigo_alumno}`,
+    cursos: 'Entra a un curso para ver sus notas, asistencia y horario.',
+    calificaciones: 'La nota se muestra con su escala original.',
+    asistencia: 'Lo que tus profesores registraron en cada clase.',
+    horarios: 'Tus clases de la semana.',
+    pagos: 'Solo consulta. Para registrar o corregir un pago, habla con administración.'
+  };
   return (
-    <div className="space-y-4">
-      <header className="card space-y-3">
-        <div className="flex flex-wrap justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-semibold">{nombres[vista]}</h1>
-            <p className="text-sm text-gray-500">
-              {alumno.nombre} {alumno.apellido} · {alumno.codigo_alumno}
-            </p>
-          </div>
-          <button className="btn-secondary" onClick={() => setReload((v) => v + 1)}>
-            Actualizar
-          </button>
-        </div>
-        <label className="block text-sm font-medium">
-          Periodo académico
-          <select
-            className="input-field mt-1 sm:max-w-md"
-            value={periodo}
-            onChange={(e) => setPeriodo(e.target.value)}
-            disabled={!contexto.periodos.length}
-          >
-            <option value="">Sin periodo registrado</option>
-            {contexto.periodos.map((p: any) => (
-              <option key={p.id} value={p.id}>
-                {p.nombre}
-                {p.activo ? ' · Activo' : ' · Histórico'}
-              </option>
-            ))}
-          </select>
-        </label>
-        {selected && (
-          <Badge variant={selected.activo ? 'success' : 'info'}>
-            {selected.activo ? 'Periodo activo' : 'Histórico — consulta'}
-          </Badge>
-        )}
-      </header>
-      {vista === 'inicio' && (
-        <>
-          <ParaMananaCard key={`tareas-${reload}`} />
-          <PendientesCard key={`pendientes-${reload}`} />
-        </>
-      )}
-      {vista === 'inicio' && (
-        <section className="card">
-          <h2 className="mb-3 font-semibold">Avisos personales</h2>
-          {avisosLoading ? (
-            <p>Cargando avisos…</p>
-          ) : avisosError ? (
-            <p role="alert" className="text-red-600">
-              {avisosError}
-            </p>
-          ) : avisos.length ? (
-            avisos.map((a) => (
-              <article key={a.id} className="mb-3">
-                <p className="font-medium">
-                  {a.titulo} {a.leida ? null : estado('pendiente')}
-                </p>
-                <p className="text-sm text-gray-600">{a.mensaje}</p>
-              </article>
-            ))
-          ) : (
-            <p className="mb-3 text-gray-500">Sin notificaciones personales.</p>
-          )}
-          <div className="flex flex-wrap gap-3">
-            <button className="btn-secondary" onClick={() => navigate('/estudiante/notificaciones')}>
-              Mis notificaciones
-            </button>
-            <button className="btn-secondary" onClick={() => navigate('/alertas')}>
-              Mis alertas
-            </button>
-          </div>
-        </section>
-      )}
-      {loading ? (
-        <div className="card animate-pulse h-48" />
+    <div className="space-y-6">
+      <PageHeading
+        title={vista === 'inicio' ? `Hola, ${alumno.nombre}` : nombres[vista]}
+        description={enOrden ? descripciones[vista] : undefined}
+      >
+        <select
+          aria-label="Periodo académico"
+          className="input-field w-auto!"
+          value={periodo}
+          onChange={(e) => setPeriodo(e.target.value)}
+          disabled={!contexto.periodos.length}
+        >
+          <option value="">Sin periodo registrado</option>
+          {contexto.periodos.map((p: any) => (
+            <option key={p.id} value={p.id}>
+              {p.nombre}
+              {p.activo ? ', activo' : ', histórico'}
+            </option>
+          ))}
+        </select>
+        <button type="button" className="btn-secondary" onClick={() => setReload((v) => v + 1)}>
+          Actualizar
+        </button>
+      </PageHeading>
+      {vista === 'inicio' && <ParaMananaCard />}
+      {primera ? (
+        <EsqueletoPagina texto="Cargando el periodo" />
       ) : periodError ? (
-        <div className="card text-red-600" role="alert">
-          {periodError}
-          <button className="btn-secondary ml-3" onClick={() => setReload((v) => v + 1)}>
-            Reintentar
-          </button>
-        </div>
+        <ErrorCarga detalle={periodError} onReintentar={() => setReload((v) => v + 1)} />
       ) : !periodo ? (
-        <div className="card text-gray-500">
+        <p className="aviso-suave">
           Todavía no tienes una matrícula académica registrada. Puedes consultar tu perfil y avisos
           personales.
-        </div>
+        </p>
       ) : (
         <>
           {vista === 'inicio' && (
-            <>
-              <section className="card">
-                <h2 className="mb-3 font-semibold">Mi matrícula</h2>
-                <p>Periodo: {selected?.nombre}</p>
-                <p>
-                  Grado:{' '}
-                  {[...new Set(cursos.map((c: any) => c.grado).filter(Boolean))].join(', ') ||
-                    'Sin matrícula académica'}
-                </p>
-                <p className="mt-2">
-                  {pagoMatricula?.estado === 'pagado'
-                    ? 'Matrícula pagada'
-                    : pagoMatricula
-                      ? 'Matrícula pendiente de pago'
-                      : 'Sin cobro de matrícula registrado'}
-                </p>
-                <p className="mt-1 text-sm text-gray-500">
-                  Los cursos se muestran desde la inscripción. Cada pago de matrícula es independiente de las
-                  mensualidades.
-                </p>
-              </section>
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="card">
-                  <p className="text-sm text-gray-500">Cursos inscritos</p>
-                  <strong>{cursos.filter((c: any) => c.curso_id).length}</strong>
-                </div>
-                <div className="card">
-                  <p className="text-sm text-gray-500">Matrícula pendiente</p>
-                  <strong>
-                    {pagoMatricula
-                      ? dinero(pagoMatricula.estado !== 'pagado' ? pagoMatricula.monto : 0)
-                      : 'Sin cobro registrado'}
-                  </strong>
-                </div>
-                <div className="card">
-                  <p className="text-sm text-gray-500">Mensualidades pendientes o vencidas</p>
-                  <strong>
-                    {dinero(
-                      suma(datos?.mensualidades || [], (r) => ['pendiente', 'vencido'].includes(r.estado))
-                    )}
-                  </strong>
-                </div>
+            <div className="con-lado">
+              <div className="space-y-6">
+                <section className="panel-kipu" aria-labelledby="tus-notas">
+                  <h2 id="tus-notas">Tus últimas notas</h2>
+                  {notasKipu.length ? (
+                    <KipuDatos dibujar datos={notasKipu} />
+                  ) : (
+                    <p>Cuando un profesor registre una nota, la verás aquí, una cuerda por curso.</p>
+                  )}
+                </section>
+                <section>
+                  <h2>Próximas evaluaciones</h2>
+                  {proximas.length ? (
+                    <ul className="lista mt-2">
+                      {proximas.map((e: any) => (
+                        <li key={e.id}>
+                          <strong className="block">
+                            {e.nombre} de {e.curso}
+                          </strong>
+                          <span className="text-gray-500">{mayuscula(fechaLarga(e.fecha_evaluacion))}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-gray-500">Sin próximas evaluaciones registradas.</p>
+                  )}
+                </section>
               </div>
-              <section className="card">
-                <h2 className="mb-3 font-semibold">Próximas evaluaciones de mis cursos</h2>
-                {(datos?.evaluaciones || []).filter((e: any) => e.fecha_evaluacion >= fechaHoy).length ? (
-                  datos.evaluaciones
-                    .filter((e: any) => e.fecha_evaluacion >= fechaHoy)
-                    .map((e: any) => (
-                      <p key={e.id} className="py-1 text-sm">
-                        {e.fecha_evaluacion} · {e.curso} · {e.nombre}
-                      </p>
-                    ))
-                ) : (
-                  <p className="text-gray-500">Sin próximas evaluaciones registradas.</p>
-                )}
-              </section>
-              <section className="card">
-                <h2 className="mb-3 font-semibold">Horario semanal de mis cursos</h2>
-                {datos?.horarios?.length ? (
-                  datos.horarios.map((h: any) => (
-                    <p key={h.id} className="py-1 text-sm">
-                      {h.dia_semana} · {h.hora_inicio}–{h.hora_fin} · {h.curso} · {h.profesor}
-                      {h.aula ? ' · Aula ' + h.aula : ''}
+              <aside className="space-y-6">
+                <section>
+                  <h2>Tus clases de hoy</h2>
+                  {clasesDeHoy.length ? (
+                    <ul className="lista mt-2">
+                      {clasesDeHoy.map((h: any) => (
+                        <li key={h.id} className="flex gap-4">
+                          <span className="tabular-nums">{String(h.hora_inicio).slice(0, 5)}</span>
+                          <span className="min-w-0">
+                            <strong className="block">{h.curso}</strong>
+                            <span className="text-gray-500">
+                              {[h.profesor, h.aula && `aula ${h.aula}`].filter(Boolean).join(', ')}
+                            </span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-gray-500">
+                      {datos?.horarios?.length
+                        ? 'Hoy no tienes clases.'
+                        : 'Sin horarios asociados a tus matrículas.'}
                     </p>
-                  ))
-                ) : (
-                  <p className="text-gray-500">Sin horarios asociados a tus matrículas.</p>
-                )}
-              </section>
-            </>
-          )}
-          {vista === 'cursos' && (
-            <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {!cursos.length ? (
-                <div className="card text-gray-500">Sin cursos inscritos en este periodo.</div>
-              ) : (
-                cursos.map((c: any) => (
-                  <button
-                    key={c.matricula_id}
-                    className="card text-left hover:border-primary-400"
-                    onClick={() => navigate(`/estudiante/cursos/${c.matricula_id}`)}
-                  >
-                    <p className="font-semibold">{c.curso || 'Matrícula sin curso asignado'}</p>
-                    <p className="mt-2 text-sm">
-                      {c.grado || 'Sin grado'} · {estado(c.estado_matricula)}
-                    </p>
-                    <p className="mt-2 text-sm text-gray-500">
-                      {c.profesores.map((p: any) => p.nombre).join(', ') || 'Sin profesor asignado'}
-                    </p>
-                    <p className="mt-2 text-xs text-gray-500">
+                  )}
+                  <Link className="enlace px-0!" to="/estudiante/horarios">
+                    Ver mi horario de la semana
+                  </Link>
+                </section>
+                <section className={deuda ? 'aviso-ocre' : 'aviso-suave'}>
+                  <div>
+                    <h2 className="text-base!">
+                      {deuda ? `Mensualidades pendientes: ${dinero(deuda)}` : 'Mensualidades al día'}
+                    </h2>
+                    <p>
                       {pagoMatricula?.estado === 'pagado'
                         ? 'Matrícula pagada'
                         : pagoMatricula
-                          ? 'Matrícula pendiente de pago'
+                          ? `Matrícula pendiente de pago: ${dinero(pagoMatricula.monto)}`
                           : 'Sin cobro de matrícula registrado'}
                     </p>
-                  </button>
-                ))
-              )}
-            </section>
+                  </div>
+                </section>
+                <div className="grid grid-cols-2 gap-3">
+                  <Link className="btn-secondary" to="/estudiante/pagos">
+                    Ver mis pagos
+                  </Link>
+                  <Link className="btn-secondary" to="/alertas">
+                    Mis alertas
+                  </Link>
+                </div>
+              </aside>
+            </div>
           )}
+          {vista === 'cursos' &&
+            (!cursos.length ? (
+              <p className="py-6 text-gray-500">Sin cursos inscritos en este periodo.</p>
+            ) : (
+              <div className="filas">
+                {cursos.map((c: any) => (
+                  <Link key={c.matricula_id} className="fila" to={`/estudiante/cursos/${c.matricula_id}`}>
+                    <span className="min-w-0 flex-1 basis-60">
+                      <strong className="block text-lg">{c.curso || 'Matrícula sin curso asignado'}</strong>
+                      <span className="text-gray-500">
+                        {c.grado || 'Sin grado'}.{' '}
+                        {c.profesores.map((p: any) => p.nombre).join(', ') || 'Sin profesor asignado'}
+                      </span>
+                    </span>
+                    {estado(c.estado_matricula)}
+                    <span className="enlace">Ver curso</span>
+                  </Link>
+                ))}
+              </div>
+            ))}
           {vista === 'calificaciones' && (
             <>
-              {filtroCurso}
-              <p className="text-sm text-gray-500">
-                Las notas sin evaluación vinculada se conservan como registros anteriores. No se calculan
-                ponderaciones nuevas.
-              </p>
-              <DataTable
-                data={notas}
-                columns={[
-                  { key: 'curso', label: 'Curso' },
-                  {
-                    key: 'evaluacion',
-                    label: 'Evaluación',
-                    render: (r: any) => r.evaluacion || `Registro anterior · ${r.tipo_evaluacion}`
-                  },
-                  { key: 'fecha_evaluacion', label: 'Fecha' },
-                  { key: 'nota', label: 'Nota' },
-                  {
-                    key: 'nota_maxima',
-                    label: 'Máximo de evaluación',
-                    render: (r: any) => r.nota_maxima || '—'
-                  },
-                  { key: 'observaciones', label: 'Observaciones' }
-                ]}
-                emptyMessage="Sin notas registradas para estos filtros"
-              />
+              <div className="filtros">{filtroCurso}</div>
+              <div className="con-kipu">
+                {notasKipu.length > 0 && (
+                  <section className="panel-kipu" aria-labelledby="ultima-nota">
+                    <h2 id="ultima-nota">La última de cada curso</h2>
+                    <KipuDatos dibujar datos={notasKipu} />
+                  </section>
+                )}
+                <DataTable
+                  data={notas}
+                  columns={[
+                    { key: 'curso', label: 'Curso' },
+                    {
+                      key: 'evaluacion',
+                      label: 'Evaluación',
+                      render: (r: any) => r.evaluacion || `Registro anterior (${r.tipo_evaluacion})`
+                    },
+                    { key: 'fecha_evaluacion', label: 'Fecha', render: (r: any) => fecha(r.fecha_evaluacion) },
+                    {
+                      key: 'nota',
+                      label: 'Nota',
+                      summary: true,
+                      render: (r: any) => (
+                        <strong className="text-lg tabular-nums">
+                          {Number(r.nota)}
+                        </strong>
+                      )
+                    },
+                    {
+                      key: 'nota_maxima',
+                      label: 'Máximo',
+                      render: (r: any) => (r.nota_maxima ? Number(r.nota_maxima) : 'Sin escala')
+                    },
+                    { key: 'observaciones', label: 'Observaciones' }
+                  ]}
+                  emptyMessage="Sin notas registradas para estos filtros"
+                />
+              </div>
             </>
           )}
           {vista === 'asistencia' && (
             <>
-              {filtroCurso}
-              <div className="flex flex-wrap gap-3">
-                <label className="text-sm">
+              <div className="filtros items-end!">
+                <label className="block font-semibold">
+                  Curso
+                  <div className="mt-1 font-normal">{filtroCurso}</div>
+                </label>
+                <label className="block font-semibold">
                   Desde
                   <input
                     type="date"
@@ -425,7 +457,7 @@ export default function EstudiantePage({ vista = 'inicio' }: { vista?: Vista }) 
                     onChange={(e) => setFechaInicio(e.target.value)}
                   />
                 </label>
-                <label className="text-sm">
+                <label className="block font-semibold">
                   Hasta
                   <input
                     type="date"
@@ -438,31 +470,46 @@ export default function EstudiantePage({ vista = 'inicio' }: { vista?: Vista }) 
                 </label>
               </div>
               {fechaInicio && fechaFin && fechaInicio > fechaFin ? (
-                <p role="alert" className="text-red-600">
+                <p role="alert" className="aviso aviso-rojo">
                   La fecha inicial debe ser anterior a la final.
                 </p>
               ) : (
-                <>
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    {['presente', 'ausente', 'tardanza', 'justificado'].map((s) => (
-                      <div key={s} className="card">
-                        <p className="text-sm">{s}</p>
-                        <strong>{asistencias.filter((a: any) => a.estado === s).length}</strong>
-                      </div>
-                    ))}
+                <div className="con-kipu">
+                  {semanas.length > 0 && (
+                    <section className="panel-kipu" aria-labelledby="tus-semanas">
+                      <h2 id="tus-semanas">Tus semanas</h2>
+                      <KipuEstados cuerdas={semanas} filas={['L', 'M', 'M', 'J', 'V']} />
+                      <ul className="leyenda" aria-label="Colores">
+                        <li className="act-clase">Presente</li>
+                        <li className="act-feriado">Tardanza</li>
+                        <li className="leyenda-ausente">Ausente</li>
+                        <li className="act-evento">Justificado</li>
+                      </ul>
+                    </section>
+                  )}
+                  <div className="space-y-5">
+                    <div>
+                      {['presente', 'ausente', 'tardanza', 'justificado'].map((s) => (
+                        <StatCard
+                          key={s}
+                          title={mayuscula(s)}
+                          value={asistencias.filter((a: any) => a.estado === s).length}
+                        />
+                      ))}
+                    </div>
+                    <DataTable
+                      data={asistencias}
+                      columns={[
+                        { key: 'fecha', label: 'Fecha', render: (r: any) => fecha(r.fecha) },
+                        { key: 'curso', label: 'Curso' },
+                        { key: 'estado', label: 'Estado', summary: true, render: (r: any) => estado(r.estado) },
+                        { key: 'minutos_tardanza', label: 'Minutos tarde' },
+                        { key: 'observaciones', label: 'Observaciones' }
+                      ]}
+                      emptyMessage="Sin asistencia registrada para estos filtros"
+                    />
                   </div>
-                  <DataTable
-                    data={asistencias}
-                    columns={[
-                      { key: 'fecha', label: 'Fecha' },
-                      { key: 'curso', label: 'Curso' },
-                      { key: 'estado', label: 'Estado', render: (r: any) => estado(r.estado) },
-                      { key: 'minutos_tardanza', label: 'Minutos tarde' },
-                      { key: 'observaciones', label: 'Observaciones' }
-                    ]}
-                    emptyMessage="Sin asistencia registrada para estos filtros"
-                  />
-                </>
+                </div>
               )}
             </>
           )}
@@ -475,24 +522,28 @@ export default function EstudiantePage({ vista = 'inicio' }: { vista?: Vista }) 
           )}
           {vista === 'pagos' && (
             <>
-              <div className="flex flex-wrap gap-3">
-                {(['matricula', 'mensualidades'] as const).map((t) => (
-                  <button
-                    key={t}
-                    className={tipoPago === t ? 'btn-primary' : 'btn-secondary'}
-                    onClick={() => {
-                      setTipoPago(t);
-                      setFiltroEstado('');
-                      setFiltroMes('');
-                      setFiltroAño('');
-                    }}
-                  >
-                    {t === 'matricula' ? 'Matrícula' : 'Mensualidades'}
-                  </button>
-                ))}
+              <div className="filtros">
+                <div className="mov-pestanas max-w-none!">
+                  <MarcaPestana />
+                  {(['matricula', 'mensualidades'] as const).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      aria-pressed={tipoPago === t}
+                      onClick={() => {
+                        setTipoPago(t);
+                        setFiltroEstado('');
+                        setFiltroMes('');
+                        setFiltroAño('');
+                      }}
+                    >
+                      {t === 'matricula' ? 'Matrícula' : 'Mensualidades'}
+                    </button>
+                  ))}
+                </div>
                 <select
                   aria-label="Estado de pago"
-                  className="input-field sm:w-auto"
+                  className="input-field"
                   value={filtroEstado}
                   onChange={(e) => setFiltroEstado(e.target.value)}
                 >
@@ -501,14 +552,16 @@ export default function EstudiantePage({ vista = 'inicio' }: { vista?: Vista }) 
                     ? ['pendiente', 'pagado']
                     : ['pendiente', 'pagado', 'vencido', 'descuento']
                   ).map((s) => (
-                    <option key={s}>{s}</option>
+                    <option key={s} value={s}>
+                      {mayuscula(s)}
+                    </option>
                   ))}
                 </select>
                 {tipoPago === 'mensualidades' && (
                   <>
                     <select
                       aria-label="Mes"
-                      className="input-field sm:w-auto"
+                      className="input-field"
                       value={filtroMes}
                       onChange={(e) => setFiltroMes(e.target.value)}
                     >
@@ -525,41 +578,51 @@ export default function EstudiantePage({ vista = 'inicio' }: { vista?: Vista }) 
                       type="number"
                       min="1901"
                       max="2155"
-                      className="input-field sm:w-40"
+                      className="input-field sm:w-44!"
                       value={filtroAño}
                       onChange={(e) => setFiltroAño(e.target.value)}
                     />
                   </>
                 )}
               </div>
-              <p className="text-sm text-gray-500">
-                Consulta de tus pagos registrados. Para registrar o corregir un pago, contacta con
-                administración.
-              </p>
-              <div className="grid gap-3 sm:grid-cols-3">
-                {[
-                  ['Registrado', suma(cargos)],
-                  ['Pagado', suma(cargos, (r) => r.estado === 'pagado')],
-                  ['Pendiente o vencido', suma(cargos, (r) => ['pendiente', 'vencido'].includes(r.estado))]
-                ].map(([k, v]) => (
-                  <div key={String(k)} className="card">
-                    <p className="text-sm text-gray-500">{k}</p>
-                    <strong>{dinero(v)}</strong>
-                  </div>
-                ))}
+              {tipoPago === 'mensualidades' && cargos.length > 0 && (
+                <section className="panel-kipu" aria-label="Tus mensualidades en nudos">
+                  <KipuEstados
+                    cuerdas={cargos.map((c: any) => ({
+                      texto: `${mayuscula(String(c.mes)).slice(0, 3)} ${c.año}`,
+                      nota: mayuscula(c.estado),
+                      nudos: [{ hilo: HILO_PAGO[c.estado] || 'crema', texto: c.estado }]
+                    }))}
+                  />
+                </section>
+              )}
+              <div>
+                <StatCard title="Registrado" value={dinero(suma(cargos))} />
+                <StatCard title="Pagado" value={dinero(suma(cargos, (r) => r.estado === 'pagado'))} tono="bien" />
+                <StatCard
+                  title="Pendiente o vencido"
+                  value={dinero(suma(cargos, (r) => ['pendiente', 'vencido'].includes(r.estado)))}
+                  tono={
+                    cargos.some((r: any) => ['pendiente', 'vencido'].includes(r.estado)) ? 'alerta' : undefined
+                  }
+                />
               </div>
               <DataTable
                 data={cargos}
                 columns={[
-                  ...(tipoPago === 'mensualidades'
-                    ? [
-                        { key: 'mes', label: 'Mes' },
-                        { key: 'año', label: 'Año' }
-                      ]
-                    : []),
-                  { key: 'monto', label: 'Importe', render: (r: any) => dinero(r.monto) },
-                  { key: 'estado', label: 'Estado', render: (r: any) => estado(r.estado) },
-                  { key: 'fecha_pago', label: 'Fecha de pago', render: (r: any) => r.fecha_pago || '—' }
+                  {
+                    key: 'nombre',
+                    label: 'Concepto',
+                    render: (r: any) =>
+                      tipoPago === 'matricula' ? 'Matrícula' : `${mayuscula(String(r.mes))} ${r.año}`
+                  },
+                  { key: 'monto', label: 'Importe', summary: true, render: (r: any) => dinero(r.monto) },
+                  { key: 'estado', label: 'Estado', summary: true, render: (r: any) => estado(r.estado) },
+                  {
+                    key: 'fecha_pago',
+                    label: 'Fecha de pago',
+                    render: (r: any) => (r.fecha_pago ? fecha(r.fecha_pago) : 'Sin pagar')
+                  }
                 ]}
                 emptyMessage={
                   tipoPago === 'matricula'
@@ -569,6 +632,35 @@ export default function EstudiantePage({ vista = 'inicio' }: { vista?: Vista }) 
               />
             </>
           )}
+        </>
+      )}
+      {vista === 'inicio' && (
+        <>
+          <PendientesCard />
+          <section className="card">
+            <h2>Avisos</h2>
+            {avisosLoading && !avisos.length ? (
+              <EsqueletoLineas lineas={2} texto="Cargando avisos" />
+            ) : avisosError ? (
+              <ErrorCarga dentro detalle={avisosError} onReintentar={() => setReload((v) => v + 1)} />
+            ) : avisos.length ? (
+              <ul className="lista mt-2">
+                {avisos.map((a) => (
+                  <li key={a.id}>
+                    <p className="font-semibold">
+                      {a.titulo} {!a.leida && <Badge variant="info">Sin leer</Badge>}
+                    </p>
+                    <p className="text-gray-500">{a.mensaje}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-gray-500">Sin notificaciones personales.</p>
+            )}
+            <Link className="enlace px-0!" to="/estudiante/notificaciones">
+              Mis notificaciones
+            </Link>
+          </section>
         </>
       )}
     </div>
@@ -582,11 +674,12 @@ export function EstudianteCursoPage() {
     [loading, setLoading] = useState(true),
     [error, setError] = useState('');
   const [reload, setReload] = useState(0);
+  const primera = usePrimeraCarga(loading, !!datos, matriculaId);
+  useActualizar(() => setReload((n) => n + 1));
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError('');
-    setDatos(null);
     estudianteApi
       .getCurso(Number(matriculaId))
       .then((r) => {
@@ -602,74 +695,88 @@ export function EstudianteCursoPage() {
       active = false;
     };
   }, [matriculaId, reload]);
-  if (loading) return <div className="card animate-pulse h-48" />;
+  if (primera) return <EsqueletoPagina texto="Cargando el curso" />;
   if (error)
     return (
-      <div role="alert" className="card text-red-600">
-        {error}
-        <button className="btn-secondary ml-3" onClick={() => setReload((v) => v + 1)}>
-          Reintentar
-        </button>
-      </div>
+      <ErrorCarga detalle={error} onReintentar={() => setReload((v) => v + 1)} />
     );
   if (!datos) return null;
   return (
-    <div className="space-y-4">
-      <button className="btn-secondary" onClick={() => navigate('/estudiante/cursos')}>
-        Volver a mis cursos
-      </button>
-      <header className="card">
-        <h1 className="text-xl font-semibold">{datos.curso.curso || 'Matrícula sin curso'}</h1>
-        <p>
-          {datos.periodo.nombre} · {datos.curso.grado}
-        </p>
-        <p className="mt-2 text-sm">
-          Profesores: {datos.curso.profesores.map((p: any) => p.nombre).join(', ') || 'Sin profesor asignado'}
-        </p>
-      </header>
-      <section className="card">
-        <h2 className="mb-3 font-semibold">Evaluaciones del curso</h2>
-        {datos.evaluaciones.length ? (
-          datos.evaluaciones.map((e: any) => (
-            <p key={e.id} className="py-1 text-sm">
-              {e.nombre} · {e.fecha_evaluacion} · Máximo {e.nota_maxima}
-            </p>
-          ))
-        ) : (
-          <p className="text-gray-500">Sin evaluaciones registradas.</p>
-        )}
-      </section>
-      <DataTable
-        data={datos.calificaciones}
-        columns={[
-          { key: 'evaluacion', label: 'Evaluación', render: (r: any) => r.evaluacion || 'Registro anterior' },
-          { key: 'nota', label: 'Mi nota' },
-          { key: 'fecha_evaluacion', label: 'Fecha' }
-        ]}
-        emptyMessage="Sin calificaciones registradas"
-      />
-      <h2 className="font-semibold">Mi asistencia en este curso</h2>
-      <DataTable
-        data={datos.asistencias}
-        columns={[
-          { key: 'fecha', label: 'Fecha' },
-          { key: 'estado', label: 'Estado' },
-          { key: 'minutos_tardanza', label: 'Minutos tarde' },
-          { key: 'observaciones', label: 'Observaciones' }
-        ]}
-        emptyMessage="Sin asistencia registrada"
-      />
-      <h2 className="font-semibold">Horario del curso</h2>
-      <DataTable
-        data={datos.horarios}
-        columns={[
-          { key: 'dia_semana', label: 'Día' },
-          { key: 'hora_inicio', label: 'Inicio' },
-          { key: 'hora_fin', label: 'Fin' },
-          { key: 'aula', label: 'Aula' }
-        ]}
-        emptyMessage="Sin horarios registrados"
-      />
+    <div className="space-y-6">
+      <PageHeading
+        title={datos.curso.curso || 'Matrícula sin curso'}
+        description={`${datos.curso.grado}, ${datos.periodo.nombre}. ${datos.curso.profesores.map((p: any) => p.nombre).join(', ') || 'Sin profesor asignado'}.`}
+      >
+        <button type="button" className="btn-secondary" onClick={() => navigate('/estudiante/cursos')}>
+          Volver a mis cursos
+        </button>
+      </PageHeading>
+      <div className="con-lado">
+        <div className="space-y-6">
+          <section>
+            <h2 className="mb-2">Mis notas</h2>
+            <DataTable
+              data={datos.calificaciones}
+              columns={[
+                { key: 'evaluacion', label: 'Evaluación', render: (r: any) => r.evaluacion || 'Registro anterior' },
+                { key: 'nota', label: 'Mi nota', summary: true, render: (r: any) => Number(r.nota) },
+                { key: 'fecha_evaluacion', label: 'Fecha', render: (r: any) => fecha(r.fecha_evaluacion) }
+              ]}
+              emptyMessage="Sin calificaciones registradas"
+            />
+          </section>
+          <section>
+            <h2 className="mb-2">Mi asistencia en este curso</h2>
+            <DataTable
+              data={datos.asistencias}
+              columns={[
+                { key: 'fecha', label: 'Fecha', render: (r: any) => fecha(r.fecha) },
+                { key: 'estado', label: 'Estado', summary: true, render: (r: any) => estado(r.estado) },
+                { key: 'minutos_tardanza', label: 'Minutos tarde' },
+                { key: 'observaciones', label: 'Observaciones' }
+              ]}
+              emptyMessage="Sin asistencia registrada"
+            />
+          </section>
+        </div>
+        <aside className="space-y-6">
+          <section>
+            <h2>Evaluaciones del curso</h2>
+            {datos.evaluaciones.length ? (
+              <ul className="lista mt-2">
+                {datos.evaluaciones.map((e: any) => (
+                  <li key={e.id}>
+                    <strong className="block">{e.nombre}</strong>
+                    <span className="text-gray-500">
+                      {mayuscula(fechaLarga(e.fecha_evaluacion))}, sobre {Number(e.nota_maxima)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-gray-500">Sin evaluaciones registradas.</p>
+            )}
+          </section>
+          <section>
+            <h2>Horario del curso</h2>
+            {datos.horarios.length ? (
+              <ul className="lista mt-2">
+                {datos.horarios.map((h: any) => (
+                  <li key={h.id}>
+                    <strong className="block">{dayLabel(h.dia_semana)}</strong>
+                    <span className="tabular-nums text-gray-500">
+                      {String(h.hora_inicio).slice(0, 5)} a {String(h.hora_fin).slice(0, 5)}
+                      {h.aula ? `, aula ${h.aula}` : ''}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-gray-500">Sin horarios registrados.</p>
+            )}
+          </section>
+        </aside>
+      </div>
     </div>
   );
 }

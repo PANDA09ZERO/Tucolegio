@@ -1,3 +1,6 @@
+import { mayuscula } from '../../utils/saludo';
+import { KipuEstados, type Hilo } from '../../components/ui/kipu';
+import StatCard from '../../components/ui/StatCard';
 import Badge from '../../components/ui/Badge';
 import DataTable from '../../components/ui/DataTable';
 import { fechaFamilia, type DetalleFamilia } from './familia';
@@ -10,6 +13,13 @@ const estados = {
   descuento: ['info', 'Con descuento']
 } as const;
 
+const hilos: Record<string, Hilo> = {
+  pagado: 'celeste',
+  pendiente: 'ocre',
+  vencido: 'rojo',
+  descuento: 'petroleo'
+};
+
 export default function PagosFamilia({ data }: { data: DetalleFamilia }) {
   const cobros = [
     ...(data.pago_matricula ? [{ ...data.pago_matricula, id: 'matricula', concepto: 'Matrícula' }] : []),
@@ -18,29 +28,39 @@ export default function PagosFamilia({ data }: { data: DetalleFamilia }) {
   const suma = (...cuales: string[]) =>
     cobros.filter((c) => cuales.includes(c.estado)).reduce((n, c) => n + Number(c.monto), 0);
   return (
-    <section className="space-y-3">
-      <h2 className="font-semibold">Pagos del periodo</h2>
-      <p className="text-sm text-gray-500">
+    <section className="space-y-4">
+      <h2>Pagos del periodo</h2>
+      <p className="text-gray-500">
         Aquí solo se consultan. Para pagar o corregir un dato, comunícate con administración.
       </p>
-      <dl className="grid grid-cols-2 gap-3">
-        <div className="card">
-          <dt className="text-sm text-gray-500">Pagado</dt>
-          <dd className="text-xl font-semibold tabular-nums">{dinero(suma('pagado'))}</dd>
+      {data.mensualidades.length > 0 && (
+        <div className="panel-kipu">
+          <KipuEstados
+            cuerdas={data.mensualidades.map((m) => ({
+              texto: `${mayuscula(m.mes).slice(0, 3)} ${m.año}`,
+              nota: estados[m.estado][1],
+              nudos: [{ hilo: hilos[m.estado], texto: estados[m.estado][1].toLowerCase() }]
+            }))}
+          />
         </div>
-        <div className="card">
-          <dt className="text-sm text-gray-500">Pendiente o vencido</dt>
-          <dd className="text-xl font-semibold tabular-nums">{dinero(suma('pendiente', 'vencido'))}</dd>
-        </div>
-      </dl>
+      )}
+      <div>
+        <StatCard title="Pagado" value={dinero(suma('pagado'))} tono="bien" />
+        <StatCard
+          title="Pendiente o vencido"
+          value={dinero(suma('pendiente', 'vencido'))}
+          tono={suma('pendiente', 'vencido') ? 'alerta' : undefined}
+        />
+      </div>
       <DataTable
         data={cobros}
         columns={[
           { key: 'concepto', label: 'Concepto' },
-          { key: 'monto', label: 'Importe', render: (r) => dinero(Number(r.monto)) },
+          { key: 'monto', label: 'Importe', summary: true, render: (r) => dinero(Number(r.monto)) },
           {
             key: 'estado',
             label: 'Estado',
+            summary: true,
             render: (r) => <Badge variant={estados[r.estado][0]}>{estados[r.estado][1]}</Badge>
           },
           {

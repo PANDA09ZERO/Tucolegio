@@ -1,17 +1,16 @@
 import {test,expect} from '@playwright/test';
-async function login(page:any,id=21){await page.goto('/login');await page.locator('input[type=email]').fill(`user${id}@test.local`);await page.locator('input[type=password]').fill('originalTest');await page.getByRole('button',{name:'Iniciar Sesión',exact:true}).click();await expect(page).toHaveURL(/\/familia\/alumnos$/);}
+async function login(page:any,id=21){await page.goto('/login');await page.locator('input[type=email]').fill(`user${id}@test.local`);await page.locator('input[type=password]').fill('originalTest');await page.getByRole('button',{name:'Ingresar',exact:true}).click();await expect(page).toHaveURL(/\/familia\/alumnos$/);}
 test('familia: tarjetas, pestañas y un periodo común para notas y asistencia',async({page},info)=>{
- // Los registros se muestran como tarjetas desplegables; la fecha queda dentro de cada una.
+ // En celular los registros son tarjetas desplegables; en computadora, filas de una tabla.
  const records=page.getByRole('main');
  // Tras cambiar de periodo o de sección los registros llegan con retraso y la lista se redibuja:
  // espera a las tarjetas, ábrelas y reintenta hasta ver el dato.
- const seeInCards=(text:string)=>expect(async()=>{await expect(records.locator('details.mobile-bento-card').first()).toBeVisible({timeout:2000});for(const card of await records.locator('details.mobile-bento-card:not([open]) > summary').all())await card.click();await expect(records.getByText(text,{exact:true}).filter({visible:true}).first()).toBeVisible({timeout:1000});}).toPass({timeout:20000});
- await login(page);await expect(page.getByRole('main').getByRole('heading',{name:'Estudiantes a mi cargo',exact:true})).toBeVisible();
+ const seeInCards=(text:string)=>expect(async()=>{if(info.project.name==='mobile')await expect(records.locator('details.mobile-bento-card').first()).toBeVisible({timeout:2000});for(const card of await records.locator('details.mobile-bento-card:not([open]) > summary').all())await card.click();await expect(records.getByText(text,{exact:true}).filter({visible:true}).first()).toBeVisible({timeout:1000});}).toPass({timeout:20000});
+ await login(page);await expect(page.getByRole('main').getByRole('heading',{name:'Hola, Usuario',exact:true})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Usuario 11',exact:true})).toBeVisible();await expect(page.getByRole('heading',{name:'Usuario 12',exact:true})).toBeVisible();await expect(page.getByRole('heading',{name:'Usuario 13',exact:true})).toHaveCount(0);
- await page.getByRole('navigation',{name:'Consultar a Usuario 11',exact:true}).getByRole('link',{name:'Resumen',exact:true}).click();
- // Espera a la ficha del alumno: en la lista también aparecen "A1/A2 · Parentesco: Padre".
+ await page.getByRole('main').getByRole('link',{name:'Ver a Usuario 11',exact:true}).click();
  await expect(page).toHaveURL(/\/alumnos\/1(?:\?|$)/);
- await expect(page.getByRole('heading',{name:'Usuario 11',exact:true})).toBeVisible();await expect(page.getByText('A1 · Parentesco: Padre',{exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Usuario 11',exact:true})).toBeVisible();await expect(page.getByText(/Código A1\. Parentesco: Padre/)).toBeVisible();
  await expect(page.getByText(/Documentos/)).toHaveCount(0);
  const sections=page.getByRole('navigation',{name:'Secciones del estudiante'});
  await sections.getByRole('button',{name:'Calificaciones',exact:true}).click();await page.getByRole('combobox',{name:'Periodo académico'}).selectOption('2');

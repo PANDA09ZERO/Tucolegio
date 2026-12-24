@@ -1,3 +1,4 @@
+import { ErrorCarga } from '../components/ui/KipuCargando';
 import { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
 import { authApi } from '../api/endpoints';
 import type { User, AuthState } from '../types';
@@ -100,17 +101,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider value={{ ...state, login, logout, refreshProfile }}>
       {sessionError ? (
         <main className="app-surface min-h-screen flex items-center justify-center p-4">
-          <div className="card max-w-lg" role="alert">
-            <p>{sessionError}</p>
-            <div className="flex flex-wrap gap-3 mt-4">
-              <button className="btn-primary" onClick={() => void refreshProfile()}>
-                Reintentar
-              </button>
-              <button className="btn-secondary" onClick={logout}>
-                Cerrar sesión
-              </button>
-            </div>
-          </div>
+          <ErrorCarga detalle={sessionError} onReintentar={() => void refreshProfile()}>
+            <button className="btn-secondary mt-2" onClick={logout}>
+              Cerrar sesión
+            </button>
+          </ErrorCarga>
         </main>
       ) : (
         children

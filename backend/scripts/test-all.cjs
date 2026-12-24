@@ -28,7 +28,8 @@ for (const file of [
   'production.test.cjs',
   'production.integration.test.cjs',
   'private-prompt.test.cjs',
-  'superadmin.integration.test.cjs'
+  'superadmin.integration.test.cjs',
+  'vercel.integration.test.cjs'
 ]) {
   const result = spawnSync(process.execPath, ['tests/' + file], {
     stdio: 'inherit',

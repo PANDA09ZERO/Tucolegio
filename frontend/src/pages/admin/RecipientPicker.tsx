@@ -1,5 +1,6 @@
+import { EsqueletoLineas } from '../../components/ui/Esqueletos';
 import { useEffect, useRef, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { usersApi } from '../../api/endpoints';
 import { useDebounce } from '../../hooks/useDebounce';
 
@@ -62,7 +63,7 @@ export default function RecipientPicker({
             {value.nombre} {value.apellido}
           </p>
           <p className="truncate text-sm text-gray-500 dark:text-gray-400">
-            {ROLES[value.rol] || value.rol} · {value.email}
+            {ROLES[value.rol] || value.rol}, {value.email}
           </p>
         </div>
         <button
@@ -71,10 +72,10 @@ export default function RecipientPicker({
             onChange(null);
             setQuery('');
           }}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+          className="enlace shrink-0"
           aria-label="Cambiar destinatario"
         >
-          <X className="h-4 w-4" />
+          Cambiar
         </button>
       </div>
     );
@@ -100,7 +101,7 @@ export default function RecipientPicker({
       </div>
       {term.length >= 2 && (
         <div className="mt-2" aria-live="polite">
-          {status === 'loading' && <p className="text-sm text-gray-500">Buscando…</p>}
+          {status === 'loading' && <EsqueletoLineas lineas={2} texto="Buscando" />}
           {status === 'error' && (
             <p className="text-sm text-red-600 dark:text-red-400" role="alert">
               No se pudo buscar. Vuelve a intentarlo.
@@ -126,7 +127,7 @@ export default function RecipientPicker({
                       {r.nombre} {r.apellido}
                     </span>
                     <span className="block text-sm text-gray-500 dark:text-gray-400">
-                      {ROLES[r.rol] || r.rol} · {r.email}
+                      {ROLES[r.rol] || r.rol}, {r.email}
                     </span>
                   </button>
                 </li>

@@ -1,7 +1,13 @@
+import StatCard from '../../components/ui/StatCard';
+import Badge from '../../components/ui/Badge';
+import DataTable from '../../components/ui/DataTable';
+import PageHeading from '../../components/ui/PageHeading';
+import { EsqueletoTabla } from '../../components/ui/Esqueletos';
+import { Lienzo, Nudo, Soga, type Hilo } from '../../components/ui/kipu';
+import { ErrorCarga, Guardando, MarcaPestana } from '../../components/ui/KipuCargando';
 import ResponsiveRecordTable from '../../components/ui/ResponsiveRecordTable';
 import { useCallback, useEffect, useState, useRef } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, CalendarCheck, ClipboardList, Save } from 'lucide-react';
 import { asistenciasApi, configuracionApi } from '../../api/endpoints';
 import type { Asistencia, OfertaAcademica } from '../../types';
 import toast from 'react-hot-toast';
@@ -20,6 +26,74 @@ function getLocalDate() {
 
 function clampDateToPeriod(date: string, start: string, end: string) {
   return date < start ? start : date > end ? end : date;
+}
+
+const HILO_DE: Record<AttendanceState, Hilo> = {
+  presente: 'celeste',
+  tardanza: 'ocre',
+  ausente: 'rojo',
+  justificado: 'petroleo'
+};
+const ESTADOS: Array<{ estado: AttendanceState; texto: string; letra: string }> = [
+  { estado: 'presente', texto: 'Presente', letra: 'P' },
+  { estado: 'tardanza', texto: 'Tarde', letra: 'T' },
+  { estado: 'ausente', texto: 'Ausente', letra: 'F' },
+  { estado: 'justificado', texto: 'Justif.', letra: 'J' }
+];
+const VARIANTE = { presente: 'success', tardanza: 'warning', ausente: 'danger', justificado: 'info' } as const;
+const NOMBRE_ESTADO = { presente: 'Presente', tardanza: 'Tardanza', ausente: 'Ausente', justificado: 'Justificado' };
+const POR_CUERDA = 20;
+
+/** Cada alumno marcado es un nudo. Queda a la vista mientras se pasa lista y no frena al siguiente. */
+function KipuDeLista({
+  alumnos,
+  marcas,
+  ultimo,
+  guardado,
+  cargando
+}: {
+  alumnos: number[];
+  marcas: Record<number, AttendanceMark>;
+  ultimo?: number;
+  guardado: boolean;
+  cargando: boolean;
+}) {
+  const total = alumnos.filter((id) => marcas[id]).length;
+  const cuerdas = Math.ceil(alumnos.length / POR_CUERDA);
+  const largo = Math.max(12, Math.min(alumnos.length, POR_CUERDA)) * 30;
+  return (
+    <div className="panel-kipu lista-kipu">
+      <div className="mx-auto max-w-2xl">
+        <Lienzo ancho={largo} alto={cuerdas * 34} etiqueta={`${total} de ${alumnos.length} alumnos marcados`}>
+          {Array.from({ length: cuerdas }, (_, c) => (
+            <Soga key={c} d={`M6 ${17 + c * 34}H${largo - 6}`} g={8} hilo="crema" />
+          ))}
+          {alumnos.map((id, i) =>
+            marcas[id] ? (
+              <g
+                key={`${id}-${marcas[id].estado}`}
+                className={guardado ? 'kipu-ajusta' : ultimo === id ? 'kipu-nudo-nuevo' : undefined}
+              >
+                <Nudo
+                  x={15 + (i % POR_CUERDA) * 30}
+                  y={17 + Math.floor(i / POR_CUERDA) * 34}
+                  g={9}
+                  hilo={HILO_DE[marcas[id].estado]}
+                />
+              </g>
+            ) : null
+          )}
+        </Lienzo>
+      </div>
+      <p role="status" className="mt-1 text-center">
+        {cargando
+          ? 'Cargando asistencia'
+          : guardado
+            ? 'Asistencia guardada'
+            : `${total} de ${alumnos.length} marcados`}
+      </p>
+    </div>
+  );
 }
 
 export default function OfertaAsistenciasPage() {
@@ -44,6 +118,10 @@ export default function OfertaAsistenciasPage() {
   const [fechaInicio, setFechaInicio] = useState(getLocalDate());
   const [fechaFin, setFechaFin] = useState(getLocalDate());
   const [marcas, setMarcas] = useState<Record<number, AttendanceMark>>({});
+  const fechaMostrada = useRef('');
+  const [conNota, setConNota] = useState<number[]>([]);
+  const [ultimo, setUltimo] = useState<number>();
+  const [guardado, setGuardado] = useState(false);
   const [historial, setHistorial] = useState<AttendanceHistoryRow[]>([]);
   const [resumen, setResumen] = useState<Record<string, number>>({});
 
@@ -98,7 +176,9 @@ export default function OfertaAsistenciasPage() {
     const request = ++sessionRequest.current;
     setLoadingSession(true);
     setSessionError('');
-    setMarcas({});
+    // Al guardar se vuelve a pedir la misma fecha: lo marcado se queda a la vista.
+    if (fechaMostrada.current !== fecha) setMarcas({});
+    setGuardado(false);
     try {
       const response = await asistenciasApi.getByOferta(Number(ofertaId), fecha);
       if (request !== sessionRequest.current) return;
@@ -111,9 +191,13 @@ export default function OfertaAsistenciasPage() {
         };
       });
       setMarcas(initialMarks);
+      fechaMostrada.current = fecha;
     } catch (error: any) {
-      if (request === sessionRequest.current)
+      if (request === sessionRequest.current) {
+        setMarcas({});
+        fechaMostrada.current = '';
         setSessionError(error.response?.data?.message || 'No se pudo cargar la asistencia de la fecha');
+      }
     } finally {
       if (request === sessionRequest.current) setLoadingSession(false);
     }
@@ -132,8 +216,6 @@ export default function OfertaAsistenciasPage() {
       return;
     }
     let active = true;
-    setHistorial([]);
-    setResumen({});
     setHistoryError('');
     if (
       fechaInicio > fechaFin ||
@@ -155,6 +237,10 @@ export default function OfertaAsistenciasPage() {
         }
       })
       .catch((error: any) => {
+        if (active) {
+          setHistorial([]);
+          setResumen({});
+        }
         if (active) setHistoryError(error.response?.data?.message || 'No se pudo cargar el historial');
       })
       .finally(() => {
@@ -166,6 +252,8 @@ export default function OfertaAsistenciasPage() {
   }, [ofertaId, oferta, esHistorial, fechaInicio, fechaFin, historyRetry]);
 
   const updateMark = (alumnoId: number, update: Partial<AttendanceMark>) => {
+    setUltimo(alumnoId);
+    setGuardado(false);
     setMarcas((current) => ({
       ...current,
       [alumnoId]: {
@@ -182,6 +270,8 @@ export default function OfertaAsistenciasPage() {
     (oferta?.alumnos || []).forEach((alumno) => {
       defaults[alumno.alumno_id] = { estado: 'presente', minutos_tardanza: 0, observaciones: '' };
     });
+    setUltimo(undefined);
+    setGuardado(false);
     setMarcas(defaults);
   };
 
@@ -213,6 +303,7 @@ export default function OfertaAsistenciasPage() {
       await asistenciasApi.registerOfertaBulk(Number(ofertaId), fecha, asistencias);
       toast.success(`${asistencias.length} asistencias guardadas`);
       await loadSession();
+      setGuardado(true);
     } catch (error: any) {
       toast.error(error.response?.data?.message || 'No se pudieron guardar las asistencias');
     } finally {
@@ -220,19 +311,15 @@ export default function OfertaAsistenciasPage() {
     }
   };
 
-  if (loading) return <div className="card animate-pulse h-48" />;
+  if (loading) return <EsqueletoTabla texto="Cargando la lista" />;
   if (loadError)
     return (
-      <div className="card text-red-600" role="alert">
-        {loadError}
-        <button className="btn-secondary ml-3" onClick={() => setReload((value) => value + 1)}>
-          Reintentar
-        </button>
-      </div>
+      <ErrorCarga detalle={loadError} onReintentar={() => setReload((value) => value + 1)} />
     );
   if (!oferta)
     return <div className="card py-10 text-center text-gray-500">Oferta académica no encontrada.</div>;
   const roster = oferta.alumnos || [];
+  const bloqueada = saving || soloLectura || loadingSession || !!sessionError;
   const setView = (history: boolean) => {
     if (history) setSearchParams({ vista: 'historial' });
     else setSearchParams({});
@@ -240,61 +327,61 @@ export default function OfertaAsistenciasPage() {
 
   return (
     <div className="space-y-5">
-      {loadingHistory && <p className="text-sm text-gray-500">Cargando historial…</p>}
       {historyError && (
-        <p className="text-red-600" role="alert">
-          {historyError}
-          <button className="btn-secondary ml-3" onClick={() => setHistoryRetry((value) => value + 1)}>
-            Reintentar historial
-          </button>
-        </p>
+        <ErrorCarga dentro detalle={historyError} onReintentar={() => setHistoryRetry((value) => value + 1)} boton="Reintentar historial" />
       )}
-      {loadingSession && <p className="text-sm text-gray-500">Cargando asistencia…</p>}
       {sessionError && (
-        <p className="text-red-600" role="alert">
-          {sessionError}
-          <button className="btn-secondary ml-3" onClick={loadSession}>
-            Reintentar
-          </button>
-        </p>
+        <ErrorCarga dentro detalle={sessionError} onReintentar={loadSession} />
       )}
-      <button
-        onClick={() => navigate(`/cursos/oferta/${oferta.periodo_grado_curso_id}`)}
-        className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700"
+      <PageHeading
+        title={`Asistencia: ${oferta.curso}`}
+        description={`${oferta.grado}, ${oferta.nivel}. Periodo ${oferta.periodo}.${soloLectura ? ' Periodo histórico: solo consulta.' : ''}`}
+        principal={
+          !esHistorial && (
+            <button
+              type="button"
+              onClick={guardar}
+              disabled={bloqueada || Object.keys(marcas).length === 0}
+              className="btn-primary"
+            >
+              {saving ? <Guardando /> : `Guardar lista (${Object.keys(marcas).length})`}
+            </button>
+          )
+        }
       >
-        <ArrowLeft className="h-4 w-4" /> {oferta.curso} · {oferta.grado}
-      </button>
-      <header className="card flex flex-col gap-1">
-        {soloLectura && <p className="text-sm text-amber-700">Periodo histórico: solo consulta.</p>}
-        <p className="text-xs text-gray-500">
-          {oferta.periodo} · {oferta.nivel} · {oferta.grado}
-        </p>
-        <h1 className="text-xl font-semibold text-gray-900">Asistencia: {oferta.curso}</h1>
-      </header>
+        <button
+          type="button"
+          onClick={() => navigate(`/cursos/oferta/${oferta.periodo_grado_curso_id}`)}
+          className="btn-secondary"
+        >
+          Ver curso
+        </button>
+      </PageHeading>
 
-      <div className="flex gap-1 border-b border-gray-200">
+      <div className="mov-pestanas">
+        <MarcaPestana />
         <button
           disabled={saving}
           onClick={() => setView(false)}
-          className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-medium ${!esHistorial ? 'border-b-2 border-primary-600 text-primary-700' : 'text-gray-500'}`}
+          aria-pressed={!esHistorial}
         >
-          <CalendarCheck className="h-4 w-4" /> Registrar
+          Registrar
         </button>
         <button
           disabled={saving}
           onClick={() => setView(true)}
-          className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-medium ${esHistorial ? 'border-b-2 border-primary-600 text-primary-700' : 'text-gray-500'}`}
+          aria-pressed={esHistorial}
         >
-          <ClipboardList className="h-4 w-4" /> Historial
+          Historial
         </button>
       </div>
 
       {!esHistorial ? (
         <>
-        <section className="card overflow-hidden p-0">
-          <div className="flex flex-col gap-3 border-b border-gray-200 p-4 sm:flex-row sm:items-end sm:justify-between">
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <label htmlFor="attendance-date" className="mb-1 block text-sm font-medium text-gray-700">
+              <label htmlFor="attendance-date" className="mb-1 block font-semibold">
                 Fecha
               </label>
               <input
@@ -308,139 +395,112 @@ export default function OfertaAsistenciasPage() {
                 className="input-field w-auto"
               />
             </div>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={marcarTodosPresentes}
-                disabled={saving || soloLectura || loadingSession || !!sessionError || roster.length === 0}
-                className="btn-secondary"
-              >
-                Todos presentes
-              </button>
-              <button
-                type="button"
-                onClick={guardar}
-                disabled={
-                  saving ||
-                  soloLectura ||
-                  loadingSession ||
-                  !!sessionError ||
-                  Object.keys(marcas).length === 0
-                }
-                className="btn-primary inline-flex items-center gap-2 disabled:opacity-50"
-              >
-                <Save className="h-4 w-4" />
-                {saving ? 'Guardando…' : `Guardar (${Object.keys(marcas).length})`}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={marcarTodosPresentes}
+              disabled={bloqueada || roster.length === 0}
+              className="btn-secondary"
+            >
+              Todos presentes
+            </button>
           </div>
           {roster.length === 0 ? (
-            <p className="py-10 text-center text-sm text-gray-500">No hay alumnos activos en esta oferta.</p>
+            <p className="py-6 text-gray-500">No hay alumnos activos en esta oferta.</p>
           ) : (
-            <div
-              className="mobile-scroll-hint overflow-x-auto overscroll-x-contain"
-              role="region"
-              aria-label="Registro de asistencia"
-              tabIndex={0}
-            >
-              <ResponsiveRecordTable>
-                <table className="record-table min-w-full divide-y divide-gray-100">
-                  <thead>
-                    <tr>
-                      <th className="table-header px-4 py-3 text-left">Alumno</th>
-                      <th className="table-header px-4 py-3 text-left">Estado</th>
-                      <th className="table-header px-4 py-3 text-left">Minutos tarde</th>
-                      <th className="table-header px-4 py-3 text-left">Observación</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {roster.map((alumno) => {
-                      const mark = marcas[alumno.alumno_id];
-                      return (
-                        <tr key={alumno.alumno_id}>
-                          <td data-label="Alumno" className="px-4 py-3 text-sm">
-                            <span aria-hidden="true" className="record-label">
-                              Alumno
-                            </span>
-                            <p className="font-medium text-gray-900">
-                              {alumno.apellido}, {alumno.nombre}
-                            </p>
-                            <p className="font-mono text-xs text-gray-500">{alumno.codigo_alumno}</p>
-                          </td>
-                          <td data-label="Estado" className="px-4 py-3">
-                            <span aria-hidden="true" className="record-label">
-                              Estado
-                            </span>
-                            <select
-                              disabled={saving || soloLectura || loadingSession || !!sessionError}
-                              aria-label={`Asistencia de ${alumno.nombre} ${alumno.apellido}`}
-                              value={mark?.estado || ''}
-                              onChange={(event) =>
-                                updateMark(alumno.alumno_id, {
-                                  estado: event.target.value as AttendanceState,
-                                  minutos_tardanza:
-                                    event.target.value === 'tardanza' ? mark?.minutos_tardanza || 1 : 0
-                                })
-                              }
-                              className="input-field w-40"
-                            >
-                              <option value="">Sin registrar</option>
-                              <option value="presente">Presente</option>
-                              <option value="ausente">Ausente</option>
-                              <option value="tardanza">Tardanza</option>
-                              <option value="justificado">Justificado</option>
-                            </select>
-                          </td>
-                          <td data-label="Minutos tarde" className="px-4 py-3">
-                            <span aria-hidden="true" className="record-label">
-                              Minutos tarde
-                            </span>
-                            {mark?.estado === 'tardanza' && (
-                              <input
-                                disabled={saving || soloLectura || loadingSession || !!sessionError}
-                                type="number"
-                                min="1"
-                                max="120"
-                                value={mark.minutos_tardanza || 1}
-                                onChange={(event) =>
-                                  updateMark(alumno.alumno_id, {
-                                    minutos_tardanza: Number(event.target.value)
-                                  })
-                                }
-                                className="input-field w-24"
-                                aria-label={`Minutos tarde de ${alumno.nombre}`}
-                              />
-                            )}
-                          </td>
-                          <td data-label="Observación" className="px-4 py-3">
-                            <span aria-hidden="true" className="record-label">
-                              Observación
-                            </span>
+            <ul className="filas" aria-label="Registro de asistencia">
+              {roster.map((alumno) => {
+                const id = alumno.alumno_id;
+                const mark = marcas[id];
+                const verNota = !!mark?.observaciones || conNota.includes(id);
+                return (
+                  <li key={id} className="fila fila-lista">
+                    <div className="min-w-0">
+                      <p className="break-words font-bold">
+                        {alumno.apellido}, {alumno.nombre}
+                      </p>
+                      <p className="text-sm text-gray-500">{alumno.codigo_alumno}</p>
+                    </div>
+                    <div role="group" aria-label={`Asistencia de ${alumno.nombre} ${alumno.apellido}`} className="estados">
+                      {ESTADOS.map(({ estado, texto, letra }) => (
+                        <button
+                          key={estado}
+                          type="button"
+                          data-estado={estado}
+                          aria-label={NOMBRE_ESTADO[estado]}
+                          aria-pressed={mark?.estado === estado}
+                          disabled={bloqueada}
+                          onClick={() =>
+                            updateMark(id, {
+                              estado,
+                              minutos_tardanza: estado === 'tardanza' ? mark?.minutos_tardanza || 1 : 0
+                            })
+                          }
+                        >
+                          <span className="sm:hidden">{letra}</span>
+                          <span className="hidden sm:inline">{texto}</span>
+                        </button>
+                      ))}
+                    </div>
+                    {mark && (
+                      <div className="fila-detalle">
+                        {mark.estado === 'tardanza' && (
+                          <label className="flex items-center gap-2">
+                            Minutos
                             <input
-                              disabled={saving || soloLectura || loadingSession || !!sessionError}
-                              value={mark?.observaciones || ''}
-                              onChange={(event) =>
-                                updateMark(alumno.alumno_id, { observaciones: event.target.value })
-                              }
-                              className="input-field min-w-48"
-                              aria-label={`Observación de ${alumno.nombre}`}
+                              disabled={bloqueada}
+                              type="number"
+                              min="1"
+                              max="120"
+                              value={mark.minutos_tardanza || 1}
+                              onChange={(event) => updateMark(id, { minutos_tardanza: Number(event.target.value) })}
+                              className="input-field w-20"
+                              aria-label={`Minutos tarde de ${alumno.nombre}`}
                             />
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </ResponsiveRecordTable>
-            </div>
+                          </label>
+                        )}
+                        {verNota ? (
+                          <input
+                            disabled={bloqueada}
+                            value={mark.observaciones || ''}
+                            placeholder="Observación"
+                            onChange={(event) => updateMark(id, { observaciones: event.target.value })}
+                            className="input-field min-w-0 flex-1"
+                            aria-label={`Observación de ${alumno.nombre}`}
+                          />
+                        ) : (
+                          <button
+                            type="button"
+                            className="enlace"
+                            disabled={bloqueada}
+                            aria-label={`Agregar observación de ${alumno.nombre} ${alumno.apellido}`}
+                            onClick={() => setConNota((lista) => [...lista, id])}
+                          >
+                            Agregar observación
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {roster.length > 0 && (
+            <KipuDeLista
+              alumnos={roster.map((a) => a.alumno_id)}
+              marcas={marcas}
+              ultimo={ultimo}
+              guardado={guardado}
+              cargando={loadingSession && !saving}
+            />
           )}
         </section>
         <TareaCurso ofertaId={Number(ofertaId)} fin={oferta.fecha_fin} soloLectura={soloLectura} />
         </>
       ) : (
         <section className="space-y-4">
-          <div className="card flex flex-wrap items-end gap-3">
-            <label className="text-sm text-gray-700">
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="font-semibold">
               Desde
               <input
                 type="date"
@@ -451,7 +511,7 @@ export default function OfertaAsistenciasPage() {
                 className="input-field mt-1 block w-auto"
               />
             </label>
-            <label className="text-sm text-gray-700">
+            <label className="font-semibold">
               Hasta
               <input
                 type="date"
@@ -462,69 +522,34 @@ export default function OfertaAsistenciasPage() {
                 className="input-field mt-1 block w-auto"
               />
             </label>
-            <div className="ml-auto flex flex-wrap gap-2 text-xs">
-              {(['presente', 'ausente', 'tardanza', 'justificado'] as const).map((state) => (
-                <span key={state} className="rounded bg-gray-100 px-2 py-1 capitalize">
-                  {state}: {resumen[state] || 0}
-                </span>
-              ))}
-            </div>
           </div>
-          <div
-            className="mobile-scroll-hint card overflow-x-auto overscroll-x-contain p-0"
-            role="region"
-            aria-label="Historial de asistencia"
-            tabIndex={0}
-          >
-            {historial.length === 0 ? (
-              <p className="py-10 text-center text-sm text-gray-500">
-                Sin asistencias en el rango seleccionado.
-              </p>
-            ) : (
-              <ResponsiveRecordTable>
-                <table className="record-table min-w-full divide-y divide-gray-100">
-                  <thead>
-                    <tr>
-                      <th className="table-header px-4 py-3 text-left">Fecha</th>
-                      <th className="table-header px-4 py-3 text-left">Alumno</th>
-                      <th className="table-header px-4 py-3 text-left">Estado</th>
-                      <th className="table-header px-4 py-3 text-left">Minutos tarde</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {historial.map((record) => (
-                      <tr key={record.id}>
-                        <td data-label="Fecha" className="px-4 py-3 text-sm">
-                          <span aria-hidden="true" className="record-label">
-                            Fecha
-                          </span>
-                          {record.fecha}
-                        </td>
-                        <td data-label="Alumno" className="px-4 py-3 text-sm">
-                          <span aria-hidden="true" className="record-label">
-                            Alumno
-                          </span>
-                          {record.apellido}, {record.nombre}
-                        </td>
-                        <td data-label="Estado" className="px-4 py-3 text-sm capitalize">
-                          <span aria-hidden="true" className="record-label">
-                            Estado
-                          </span>
-                          {record.estado}
-                        </td>
-                        <td data-label="Minutos tarde" className="px-4 py-3 text-sm">
-                          <span aria-hidden="true" className="record-label">
-                            Minutos tarde
-                          </span>
-                          {record.estado === 'tardanza' ? record.minutos_tardanza : '-'}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </ResponsiveRecordTable>
-            )}
+          <div>
+            <StatCard title="Presentes" value={resumen.presente || 0} tono="bien" />
+            <StatCard title="Tardanzas" value={resumen.tardanza || 0} />
+            <StatCard title="Ausentes" value={resumen.ausente || 0} tono={resumen.ausente ? 'alerta' : undefined} />
+            <StatCard title="Justificados" value={resumen.justificado || 0} />
           </div>
+          <DataTable
+            data={historial}
+            isLoading={loadingHistory}
+            emptyMessage="Sin asistencias en el rango seleccionado."
+            columns={[
+              { key: 'alumno', label: 'Alumno', render: (r) => `${r.apellido}, ${r.nombre}` },
+              { key: 'fecha', label: 'Fecha', summary: true },
+              {
+                key: 'estado',
+                label: 'Estado',
+                render: (r) => (
+                  <Badge variant={VARIANTE[r.estado]}>{NOMBRE_ESTADO[r.estado]}</Badge>
+                )
+              },
+              {
+                key: 'minutos',
+                label: 'Minutos tarde',
+                render: (r) => (r.estado === 'tardanza' ? r.minutos_tardanza : 'No aplica')
+              }
+            ]}
+          />
         </section>
       )}
     </div>

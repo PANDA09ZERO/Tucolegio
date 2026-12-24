@@ -169,6 +169,32 @@ export async function getAsistenciaReciente(req: AuthRequest, res: Response) {
   }
 }
 
+/** Alumnos que vinieron, por grado, en el último día con lista pasada. Un alumno cuenta una vez al día. */
+export async function getAsistenciaPorGrado(_req: AuthRequest, res: Response) {
+  try {
+    const [filas] = await pool.query<RowDataPacket[]>(
+      `WITH dia AS (SELECT MAX(fecha) AS fecha FROM asistencias WHERE fecha <= fecha_hoy()),
+        alumno_dia AS (
+          SELECT x.alumno_id, MAX(CASE WHEN x.estado IN ('presente','tardanza') THEN 1 ELSE 0 END) AS vino
+          FROM asistencias x JOIN dia ON dia.fecha = x.fecha GROUP BY x.alumno_id
+        ),
+        alumno_grado AS (
+          SELECT DISTINCT m.alumno_id, m.grado_id FROM matriculas m
+          JOIN periodos_academicos p ON p.id = m.periodo_academico_id AND p.activo = 1
+          WHERE m.estado = 'activa'
+        )
+       SELECT dia.fecha, (dia.fecha = fecha_hoy()) AS es_hoy, g.id AS grado_id, g.nombre AS grado, g.nivel,
+        COUNT(*) AS total, SUM(d.vino) AS vinieron
+       FROM alumno_dia d JOIN alumno_grado ag ON ag.alumno_id = d.alumno_id
+       JOIN grados g ON g.id = ag.grado_id CROSS JOIN dia
+       GROUP BY dia.fecha, g.id, g.nombre, g.nivel, g.orden ORDER BY g.orden, g.id`
+    );
+    return sendSuccess(res, filas);
+  } catch (error) {
+    return sendError(res, 'Error al obtener la asistencia por grado');
+  }
+}
+
 export async function getActividadReciente(req: AuthRequest, res: Response) {
   try {
     let whereClause = '';

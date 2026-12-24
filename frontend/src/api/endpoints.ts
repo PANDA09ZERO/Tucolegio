@@ -38,6 +38,12 @@ import type {
 // Todas las llamadas al backend están agrupadas aquí por módulo. Las páginas usan estas funciones
 // en lugar de escribir las direcciones a mano.
 // Auth
+/** Cuánto del archivo ya salió hacia el servidor, en bytes. */
+type AlSubir = (hecho: number, total: number) => void;
+const avance = (alSubir?: AlSubir) => (e: { loaded: number; total?: number }) => {
+  if (e.total) alSubir?.(e.loaded, e.total);
+};
+
 export const authApi = {
   login: (email: string, password: string) =>
     client.post<ApiResponse<{ token: string; user: User }>>('/auth/login', { email, password }),
@@ -67,13 +73,14 @@ export const alumnosApi = {
   create: (data: any) => client.post<ApiResponse<CreatedAccount>>('/alumnos', data),
   update: (id: number, data: any) => client.put<ApiResponse>(`/alumnos/${id}`, data),
   getHorario: (id: number) => client.get<ApiResponse<Horario[]>>(`/alumnos/${id}/horario`),
-  importarHistoricos: (archivo: File, modo: 'vista_previa' | 'confirmar') => {
+  importarHistoricos: (archivo: File, modo: 'vista_previa' | 'confirmar', alSubir?: AlSubir) => {
     const form = new FormData();
     form.append('archivo', archivo);
     return client.post<ApiResponse<any>>('/alumnos/historicos/importar', form, {
       params: { modo },
       headers: { 'Content-Type': 'multipart/form-data' },
-      timeout: 300000
+      timeout: 300000,
+      onUploadProgress: avance(alSubir)
     });
   },
   crearHistorico: (data: Record<string, string>) =>
@@ -377,9 +384,10 @@ export const documentosApi = {
   }) => client.get<PaginatedResponse<Documento>>('/documentos', { params }),
   getById: (id: number) => client.get<ApiResponse<Documento>>(`/documentos/${id}`),
   download: (id: number) => client.get<Blob>(`/documentos/${id}/archivo`, { responseType: 'blob' }),
-  upload: (formData: FormData) =>
+  upload: (formData: FormData, alSubir?: AlSubir) =>
     client.post<ApiResponse<{ id: number; archivo_url: string }>>('/documentos/upload', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
+      headers: { 'Content-Type': 'multipart/form-data' },
+      onUploadProgress: avance(alSubir)
     }),
   update: (id: number, data: any) => client.put<ApiResponse>(`/documentos/${id}`, data),
   delete: (id: number) => client.delete<ApiResponse>(`/documentos/${id}`),
@@ -489,10 +497,20 @@ export const incidenciasApi = {
 };
 
 // Dashboard
+/** Un grado en el último día con lista pasada. */
+export type AsistenciaGrado = {
+  fecha: string;
+  es_hoy: boolean;
+  grado: string;
+  nivel: string;
+  total: number;
+  vinieron: number;
+};
 export const dashboardApi = {
   getStats: () => client.get<ApiResponse<DashboardStats>>('/dashboard/stats'),
   getRendimiento: (params?: { periodo_id?: number }) =>
     client.get<ApiResponse<any[]>>('/dashboard/rendimiento', { params }),
+  getAsistenciaPorGrado: () => client.get<ApiResponse<AsistenciaGrado[]>>('/dashboard/asistencia-por-grado'),
   getActividadReciente: () => client.get<ApiResponse<any[]>>('/dashboard/actividad-reciente')
 };
 

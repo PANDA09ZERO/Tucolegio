@@ -1,6 +1,7 @@
+import { EsqueletoLineas } from '../../components/ui/Esqueletos';
+import { ErrorCarga, Guardando } from '../../components/ui/KipuCargando';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Send } from 'lucide-react';
 import { notificacionesApi } from '../../api/endpoints';
 
 type Respuesta = {
@@ -90,18 +91,11 @@ export default function NotificationThread({
 
   if (loadError)
     return (
-      <div role="alert" className="text-red-600 dark:text-red-400">
-        {loadError}{' '}
-        <button type="button" className="btn-secondary ml-2" onClick={() => void load()}>
-          Reintentar
-        </button>
-      </div>
+      <ErrorCarga dentro detalle={loadError} onReintentar={() => void load()} />
     );
   if (!thread)
     return (
-      <p className="text-sm text-gray-500" aria-busy="true">
-        Cargando conversación…
-      </p>
+      <EsqueletoLineas texto="Cargando la conversación" />
     );
 
   const { notificacion, respuestas } = thread;
@@ -109,20 +103,20 @@ export default function NotificationThread({
   return (
     <div className="space-y-4">
       <section aria-label="Mensaje original" className="rounded-lg bg-gray-50 p-3 dark:bg-gray-800">
-        <p className="whitespace-pre-wrap text-[0.9375rem]">{notificacion.mensaje}</p>
-        <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+        <p className="whitespace-pre-wrap ">{notificacion.mensaje}</p>
+        <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
           {fecha(notificacion.created_at)}
           {notificacion.usuario_nombre
-            ? ` · Para ${notificacion.usuario_nombre} ${notificacion.usuario_apellido}`
+            ? `, para ${notificacion.usuario_nombre} ${notificacion.usuario_apellido}`
             : ''}
         </p>
         {/* Avisos automáticos (alertas, incidencias) enlazan al detalle dentro del sistema. */}
         {notificacion.link?.startsWith('/') && !notificacion.link.startsWith('//') && (
           <Link
             to={notificacion.link}
-            className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary-700 underline-offset-4 hover:underline dark:text-blue-300"
+            className="enlace mt-1 px-0!"
           >
-            Ir al detalle <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            Ir al detalle
           </Link>
         )}
       </section>
@@ -137,13 +131,12 @@ export default function NotificationThread({
               return (
                 <li
                   key={r.id}
-                  className={`rounded-lg border p-3 ${own ? 'border-primary-200 bg-primary-50 dark:border-slate-600 dark:bg-slate-800' : 'border-gray-200 dark:border-gray-700'}`}
+                  className={`rounded-lg p-3 ${own ? 'bg-primary-50' : 'bg-gray-50'}`}
                 >
-                  <p className="text-xs font-semibold text-gray-600 dark:text-gray-300">
-                    {own ? 'Tú' : `${r.nombre} ${r.apellido}`} · {ROLES[r.rol] || r.rol} ·{' '}
-                    {fecha(r.created_at)}
+                  <p className="text-sm font-semibold text-gray-500">
+                    {own ? 'Tú' : `${r.nombre} ${r.apellido}`}, {(ROLES[r.rol] || r.rol).toLowerCase()}. {fecha(r.created_at)}
                   </p>
-                  <p className="mt-1 whitespace-pre-wrap text-[0.9375rem]">{r.mensaje}</p>
+                  <p className="mt-1 whitespace-pre-wrap ">{r.mensaje}</p>
                 </li>
               );
             })}
@@ -153,7 +146,7 @@ export default function NotificationThread({
 
       {canReply ? (
         <form onSubmit={submit} className="space-y-2">
-          <label htmlFor={`reply-${id}`} className="block text-sm font-medium">
+          <label htmlFor={`reply-${id}`} className="block font-semibold">
             Tu respuesta
           </label>
           <textarea
@@ -171,12 +164,12 @@ export default function NotificationThread({
             </p>
           )}
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-gray-500">
+            <span className="text-sm text-gray-500">
               {text.length}/{MAX}
             </span>
-            <button type="submit" disabled={sending} className="btn-primary flex items-center gap-2">
-              <Send className="h-4 w-4" aria-hidden="true" />
-              {sending ? 'Enviando…' : 'Enviar respuesta'}
+            <button type="submit" disabled={sending} className="btn-primary">
+              
+              {sending ? <Guardando texto="Enviando…" /> : 'Enviar respuesta'}
             </button>
           </div>
         </form>

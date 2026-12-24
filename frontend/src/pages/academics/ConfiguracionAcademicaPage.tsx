@@ -1,6 +1,11 @@
+import { MarcaPestana } from '../../components/ui/KipuCargando';
+import PageHeading from '../../components/ui/PageHeading';
+import { EsqueletoPagina } from '../../components/ui/Esqueletos';
+import { usePrimeraCarga, useActualizar } from '../../hooks/useMovimiento';
+import { ErrorCarga, Guardando } from '../../components/ui/KipuCargando';
 import { useSearchParams } from 'react-router-dom';
 import { useEffect, useState, useRef } from 'react';
-import { Plus, Trash2, X, UserPlus, BookOpen, GraduationCap, Layers, Copy } from 'lucide-react';
+import { X } from 'lucide-react';
 import Modal from '../../components/ui/Modal';
 import StatCard from '../../components/ui/StatCard';
 import Badge from '../../components/ui/Badge';
@@ -89,8 +94,6 @@ export default function ConfiguracionAcademicaPage() {
 
   const cargarEstructura = async () => {
     const current = ++request.current;
-    setGrados([]);
-    setResumen({ grados: 0, cursos: 0, asignaciones: 0 });
     setLoadError('');
     setLoading(true);
     try {
@@ -112,6 +115,8 @@ export default function ConfiguracionAcademicaPage() {
     }
   };
 
+  const primera = usePrimeraCarga(loading, grados.length > 0, periodoId);
+  useActualizar(() => periodoId && void cargarEstructura());
   const gradosDelNivel = grados.filter((grado) => grado.nivel === nivelFiltro);
   const gradosHabilitados = grados.map((grado) => grado.grado_id);
   const periodoSel = periodos.find((p) => String(p.id) === periodoId);
@@ -271,153 +276,119 @@ export default function ConfiguracionAcademicaPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="flex items-center gap-2 text-lg font-semibold text-gray-900">
-            <Layers className="w-5 h-5 text-primary-600" /> Estructura académica
-          </h1>
-          <p className="text-sm text-gray-500">
-            Configura, por periodo, los grados de cada nivel, sus cursos y los profesores responsables.
-          </p>
-        </div>
-        <div className="grid min-w-0 grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
-          <button
-            onClick={() => {
-              setPeriodoOrigenId('');
-              setShowClonar(true);
-            }}
-            className="btn-secondary flex items-center gap-2 whitespace-nowrap"
-          >
-            <Copy className="w-4 h-4" /> Clonar de otro periodo
+      <PageHeading
+        title="Estructura académica"
+        description="Por periodo: los grados de cada nivel, sus cursos y los profesores responsables."
+        principal={
+          <button type="button" onClick={abrirModalGrados} className="btn-primary">
+            Agregar grados
           </button>
-          <button
-            onClick={abrirModalGrados}
-            className="btn-primary flex items-center gap-2 whitespace-nowrap"
-          >
-            <Plus className="w-4 h-4" /> Agregar grados
-          </button>
-        </div>
+        }
+      >
+        <button
+          type="button"
+          onClick={() => {
+            setPeriodoOrigenId('');
+            setShowClonar(true);
+          }}
+          className="btn-secondary"
+        >
+          Clonar de otro periodo
+        </button>
+      </PageHeading>
+
+      <div>
+        <StatCard title="Grados configurados" value={resumen.grados || 0} />
+        <StatCard title="Cursos asignados" value={resumen.cursos || 0} />
+        <StatCard title="Profesores asignados" value={resumen.asignaciones || 0} />
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 sm:gap-4">
-        <StatCard title="Grados configurados" value={resumen.grados || 0} icon={GraduationCap} color="blue" />
-        <StatCard title="Cursos asignados" value={resumen.cursos || 0} icon={BookOpen} color="green" />
-        <StatCard
-          title="Profesores asignados"
-          value={resumen.asignaciones || 0}
-          icon={UserPlus}
-          color="purple"
-        />
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        {NIVELES.map((nivel) => {
-          const total = grados.filter((grado) => grado.nivel === nivel).length;
-          const activo = nivelFiltro === nivel;
-          return (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="mov-pestanas">
+          <MarcaPestana />
+          {NIVELES.map((nivel) => (
             <button
               key={nivel}
+              type="button"
+              aria-pressed={nivelFiltro === nivel}
               onClick={() => setNivelFiltro(nivel)}
-              className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
-                activo
-                  ? 'border-primary-600 bg-primary-600 text-white'
-                  : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
-              }`}
             >
-              {nivel} ({total})
+              {nivel} ({grados.filter((grado) => grado.nivel === nivel).length})
             </button>
-          );
-        })}
-        <span className="ml-auto text-xs text-gray-500">
+          ))}
+        </div>
+        <span className="text-gray-500">
           {periodoSel ? `Periodo: ${periodoSel.nombre}` : 'Seleccione un periodo'}
         </span>
       </div>
 
       {loadError && (
-        <div role="alert" className="card text-red-600">
-          <p>{loadError}</p>
-          <button
-            className="btn-secondary mt-2"
-            onClick={() => (periodoId ? void cargarEstructura() : void cargarCatalogos())}
-          >
-            Reintentar
-          </button>
-        </div>
+        <ErrorCarga detalle={loadError} onReintentar={() => (periodoId ? void cargarEstructura() : void cargarCatalogos())} />
       )}
       {linkedTeacher && (
-        <p className="card text-sm">
+        <p className="card bg-primary-50">
           {todosProfesores.find((p) => String(p.id) === linkedTeacher)
             ? `Asignando a: ${todosProfesores.find((p) => String(p.id) === linkedTeacher)?.nombre} ${todosProfesores.find((p) => String(p.id) === linkedTeacher)?.apellido}. Elige grado y curso para registrar su responsabilidad.`
             : 'El docente solicitado no está disponible. Revisa su estado antes de asignarlo.'}
         </p>
       )}
-      {loading ? (
-        <div className="card animate-pulse h-40" />
+      {primera ? (
+        <EsqueletoPagina texto="Cargando la estructura académica" />
       ) : loadError ? null : gradosDelNivel.length === 0 ? (
         <div className="card py-10 text-center text-gray-500">
           No hay grados de {nivelFiltro} configurados en este periodo. Usa «Agregar grados».
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-7">
           {gradosDelNivel.map((grado) => (
             <div
               key={grado.grado_id}
               id={`estructura-grado-${grado.grado_id}`}
-              className="overflow-hidden rounded-xl border border-gray-200 bg-white"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 bg-gray-50 px-5 py-3">
-                <div className="flex items-center gap-3">
-                  <GraduationCap className="w-4 h-4 text-primary-600" />
-                  <h3 className="font-semibold text-gray-900">{grado.grado}</h3>
-                  <Badge variant="default">{grado.nivel}</Badge>
-                  <span className="text-xs text-gray-500">{grado.cursos.length} curso(s)</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={() => abrirModalCursos(grado)}
-                    className="flex items-center gap-1 text-xs font-medium text-primary-600 hover:text-primary-700"
-                  >
-                    <Plus className="w-3.5 h-3.5" /> Agregar curso
+              <div className="flex flex-wrap items-center justify-between gap-x-4">
+                <h2>
+                  {grado.grado} <span className="text-base font-normal text-gray-500">de {grado.nivel}, {grado.cursos.length} {grado.cursos.length === 1 ? 'curso' : 'cursos'}</span>
+                </h2>
+                <div className="flex flex-wrap items-center">
+                  <button type="button" onClick={() => abrirModalCursos(grado)} className="enlace">
+                    Agregar curso
                   </button>
-                  <button
-                    onClick={() => quitarGrado(grado)}
-                    className="flex items-center gap-1 text-xs font-medium text-red-600 hover:text-red-700"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" /> Quitar grado
+                  <button type="button" onClick={() => quitarGrado(grado)} className="enlace enlace-rojo">
+                    Quitar grado
                   </button>
                 </div>
               </div>
 
               {grado.cursos.length === 0 ? (
-                <div className="px-5 py-6 text-center text-sm text-gray-400">
+                <div className="border-t border-(--app-line) py-5 text-gray-500">
                   Este grado aún no tiene cursos configurados.
                 </div>
               ) : (
-                <div className="divide-y divide-gray-100">
+                <div className="filas mt-2">
                   {grado.cursos.map((curso: any) => (
-                    <div key={curso.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
+                    <div key={curso.id} className="fila">
                       <div className="min-w-[180px] flex-1">
-                        <p className="flex items-center gap-2 text-sm font-medium text-gray-900">
-                          <BookOpen className="w-4 h-4 text-gray-400" /> {curso.curso}
+                        <p className="font-bold">
+                          {curso.curso}
                         </p>
-                        {curso.codigo && <p className="font-mono text-xs text-gray-400">{curso.codigo}</p>}
+                        {curso.codigo && <p className="text-sm text-gray-500">{curso.codigo}</p>}
                       </div>
                       <div className="flex flex-1 flex-wrap items-center gap-2">
                         {curso.profesores.length === 0 ? (
-                          <span className="text-xs font-medium text-amber-600">Sin profesor asignado</span>
+                          <Badge variant="warning">Sin profesor asignado</Badge>
                         ) : (
                           curso.profesores.map((profesor: any) => (
                             <span
                               key={profesor.profesor_id}
-                              className="inline-flex items-center gap-1 rounded-full bg-primary-50 px-2.5 py-1 text-xs font-medium text-primary-700"
+                              className="inline-flex items-center rounded-md bg-gray-50 pl-3"
                             >
                               {profesor.nombre} {profesor.apellido}
                               <button
                                 onClick={() => quitarProfesor(curso, profesor)}
-                                title="Quitar profesor"
-                                className="text-primary-500 hover:text-red-600"
+                                aria-label={`Quitar a ${profesor.nombre} ${profesor.apellido} de ${curso.curso}`}
+                                className="flex h-11 w-11 items-center justify-center text-red-600"
                               >
-                                <X className="w-3 h-3" />
+                                <X className="h-4 w-4" aria-hidden="true" />
                               </button>
                             </span>
                           ))
@@ -426,16 +397,16 @@ export default function ConfiguracionAcademicaPage() {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => abrirModalProfesores(curso)}
-                          className="flex items-center gap-1 text-xs font-medium text-primary-600 hover:text-primary-700"
+                          className="enlace"
                         >
-                          <UserPlus className="w-3.5 h-3.5" /> Asignar profesor
+                          Asignar profesor
                         </button>
                         <button
                           onClick={() => quitarCurso(curso)}
-                          title="Quitar curso del grado"
-                          className="rounded p-1 text-red-600 hover:bg-red-50"
+                          aria-label={`Quitar ${curso.curso} de ${grado.grado}`}
+                          className="enlace enlace-rojo"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          Quitar
                         </button>
                       </div>
                     </div>
@@ -451,20 +422,20 @@ export default function ConfiguracionAcademicaPage() {
       <Modal
         isOpen={showGrados}
         onClose={() => setShowGrados(false)}
-        title={`Agregar grados — ${periodoSel?.nombre || 'periodo'}`}
+        title={`Agregar grados a ${periodoSel?.nombre || 'periodo'}`}
         size="md"
       >
         <div className="space-y-4">
           {NIVELES.map((nivel) => (
             <div key={nivel}>
-              <p className="mb-2 text-sm font-medium text-gray-700">{nivel}</p>
+              <p className="mb-2 font-semibold">{nivel}</p>
               <div className="space-y-1">
                 {todosGrados
                   .filter((g) => g.nivel === nivel && !gradosHabilitados.includes(g.id))
                   .map((g) => (
                     <label
                       key={g.id}
-                      className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-gray-50"
+                      className="flex items-center gap-2 rounded-lg min-h-11 px-2 hover:bg-gray-50"
                     >
                       <input
                         type="checkbox"
@@ -477,7 +448,7 @@ export default function ConfiguracionAcademicaPage() {
                   ))}
                 {todosGrados.filter((g) => g.nivel === nivel && !gradosHabilitados.includes(g.id)).length ===
                   0 && (
-                  <p className="px-2 text-xs text-gray-400">Todos los grados de {nivel} ya están agregados</p>
+                  <p className="px-2 text-sm text-gray-500">Todos los grados de {nivel} ya están agregados</p>
                 )}
               </div>
             </div>
@@ -492,7 +463,7 @@ export default function ConfiguracionAcademicaPage() {
               disabled={saving}
               className="btn-primary disabled:opacity-50"
             >
-              {saving ? 'Guardando…' : 'Agregar'}
+              {saving ? <Guardando /> : 'Agregar'}
             </button>
           </div>
         </div>
@@ -512,7 +483,7 @@ export default function ConfiguracionAcademicaPage() {
               .map((curso) => (
                 <label
                   key={curso.id}
-                  className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-gray-50"
+                  className="flex items-center gap-2 rounded-lg min-h-11 px-2 hover:bg-gray-50"
                 >
                   <input
                     type="checkbox"
@@ -521,13 +492,13 @@ export default function ConfiguracionAcademicaPage() {
                     className="rounded"
                   />
                   <span className="text-gray-900">{curso.nombre}</span>
-                  {curso.codigo && <span className="font-mono text-xs text-gray-400">{curso.codigo}</span>}
+                  {curso.codigo && <span className="text-sm text-gray-500">{curso.codigo}</span>}
                 </label>
               ))}
             {todosCursos.filter(
               (curso) => !(gradoActual?.cursos || []).some((c: any) => c.curso_id === curso.id)
             ).length === 0 && (
-              <p className="px-2 text-sm text-gray-400">Todos los cursos ya están agregados a este grado</p>
+              <p className="px-2 text-gray-500">Todos los cursos ya están agregados a este grado</p>
             )}
           </div>
           <div className="form-actions">
@@ -540,7 +511,7 @@ export default function ConfiguracionAcademicaPage() {
               disabled={saving}
               className="btn-primary disabled:opacity-50"
             >
-              {saving ? 'Guardando…' : 'Agregar'}
+              {saving ? <Guardando /> : 'Agregar'}
             </button>
           </div>
         </div>
@@ -562,7 +533,7 @@ export default function ConfiguracionAcademicaPage() {
               return (
                 <label
                   key={profesor.id}
-                  className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-gray-50"
+                  className="flex items-center gap-2 rounded-lg min-h-11 px-2 hover:bg-gray-50"
                 >
                   <input
                     type="checkbox"
@@ -575,14 +546,14 @@ export default function ConfiguracionAcademicaPage() {
                     {profesor.apellido} {profesor.nombre}
                   </span>
                   {profesor.especialidad && (
-                    <span className="text-xs text-gray-400">{profesor.especialidad}</span>
+                    <span className="text-sm text-gray-500">{profesor.especialidad}</span>
                   )}
-                  {yaAsignado && <span className="ml-auto text-xs text-gray-400">Ya asignado</span>}
+                  {yaAsignado && <span className="ml-auto text-sm text-gray-500">Ya asignado</span>}
                 </label>
               );
             })}
             {todosProfesores.length === 0 && (
-              <p className="px-2 text-sm text-gray-400">No hay profesores registrados</p>
+              <p className="px-2 text-gray-500">No hay profesores registrados</p>
             )}
           </div>
           <div className="form-actions">
@@ -595,7 +566,7 @@ export default function ConfiguracionAcademicaPage() {
               disabled={saving}
               className="btn-primary disabled:opacity-50"
             >
-              {saving ? 'Guardando…' : 'Asignar'}
+              {saving ? <Guardando /> : 'Asignar'}
             </button>
           </div>
         </div>
@@ -614,7 +585,7 @@ export default function ConfiguracionAcademicaPage() {
             {periodoSel?.nombre}". Los profesores que ya no existan en el sistema serán omitidos.
           </p>
           <div>
-            <label className="block mb-1 text-sm font-medium text-gray-700">Periodo origen</label>
+            <label className="block mb-1 font-semibold">Periodo origen</label>
             <select
               value={periodoOrigenId}
               onChange={(e) => setPeriodoOrigenId(e.target.value)}
@@ -641,7 +612,7 @@ export default function ConfiguracionAcademicaPage() {
               disabled={clonando}
               className="btn-primary disabled:opacity-50"
             >
-              {clonando ? 'Clonando…' : 'Clonar'}
+              {clonando ? <Guardando texto="Clonando…" /> : 'Clonar'}
             </button>
           </div>
         </div>

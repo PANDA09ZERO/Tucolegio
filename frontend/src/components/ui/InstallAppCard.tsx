@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download, Share, PlusSquare, X } from 'lucide-react';
+import { Download, Smartphone, Share, PlusSquare, X } from 'lucide-react';
 import { useInstallApp } from '../../hooks/useInstallApp';
 
 const KEY = 'instalar-app-oculto';
@@ -44,13 +44,13 @@ export default function InstallAppCard({
         onClick={accion}
         className="btn-secondary flex w-full items-center justify-center gap-2"
       >
-        <Download className="h-4 w-4" aria-hidden="true" /> Instalar app en este dispositivo
+        <Smartphone className="h-5 w-5" aria-hidden="true" /> Instalar la app
       </button>
     );
 
   return (
     <section
-      className="card relative space-y-3 border-primary-200 bg-primary-50/60 dark:border-gray-700 dark:bg-gray-900"
+      className="card relative space-y-3 bg-primary-50"
       aria-label="Instalar la aplicación"
     >
       {permitirOcultar && (
@@ -80,7 +80,7 @@ export default function InstallAppCard({
         <Download className="h-4 w-4" aria-hidden="true" /> {canPrompt ? 'Instalar app' : 'Ver cómo instalar'}
       </button>
       {pasosIos && (
-        <ol className="space-y-2 rounded-xl bg-white p-3 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-200">
+        <ol className="space-y-2 rounded-lg bg-white p-3 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-200">
           <li className="flex items-center gap-2">
             <span className="font-semibold">1.</span> Abre esta página en <b>Safari</b>.
           </li>

@@ -43,6 +43,7 @@ import { limitarEstudiante } from './middleware/estudiante';
 import { authenticate } from './middleware/auth';
 import { AuthRequest } from './types';
 import { sendError } from './utils/response';
+import { cronAlertas } from './controllers/cron.controller';
 
 // Aquí se arma la aplicación Express: seguridad, lectura de JSON, control de sesión y todas las rutas de la API.
 const app = express();
@@ -68,6 +69,9 @@ app.use('/api', (_req, res, next) => {
 });
 app.use(express.json({ limit: '256kb' }));
 app.use(express.urlencoded({ extended: false, limit: '256kb', parameterLimit: 100 }));
+
+// Vercel no deja procesos encendidos: él llama aquí una vez al día (crons de vercel.json).
+app.get('/api/cron/alertas', cronAlertas);
 
 // Toda la API exige sesión, salvo el login y los chequeos de salud. Luego se aplican los límites de cada rol.
 app.use('/api', (req, res, next) => {

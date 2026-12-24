@@ -213,9 +213,17 @@ export async function downloadDocumento(req: AuthRequest, res: Response) {
     if (!document || document.estado === 'archivado') return sendError(res, 'Documento no encontrado', 404);
     const filePath = resolveFilePath(document.archivo_url);
     if (!filePath) return sendError(res, 'El archivo del documento no está disponible', 404);
-    await fs.access(filePath);
     const safeTitle = String(document.titulo || 'documento').replace(/[^\p{L}\p{N}._ -]/gu, '_');
     const extension = path.extname(filePath);
+    if (process.env.VERCEL) {
+      const [archivos] = await pool.query<RowDataPacket[]>(
+        'SELECT contenido FROM documentos_archivos WHERE documento_id = ?',
+        [id]
+      );
+      if (!archivos.length) return sendError(res, 'El archivo del documento no está disponible', 404);
+      return res.attachment(`${safeTitle}${extension}`).send(archivos[0].contenido);
+    }
+    await fs.access(filePath);
     return res.download(filePath, `${safeTitle}${extension}`, (error) => {
       if (error && !res.headersSent) {
         logError('Error al enviar archivo documental:', error);
@@ -361,7 +369,14 @@ export async function uploadDocumento(req: AuthRequest, res: Response) {
        VALUES (?, ?, 'subida', ?)`,
       [result.insertId, req.user!.userId, JSON.stringify({ filename })]
     );
+    // shortcut: archivos dentro de la base, hasta unos cientos de MB; después, pasar a Supabase Storage.
+    if (process.env.VERCEL)
+      await connection.query('INSERT INTO documentos_archivos (documento_id, contenido) VALUES (?, ?)', [
+        result.insertId,
+        await fs.readFile(req.file.path)
+      ]);
     await connection.commit();
+    if (process.env.VERCEL) await fs.unlink(req.file.path).catch(() => undefined);
     return sendSuccess(
       res,
       {

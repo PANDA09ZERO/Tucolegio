@@ -1,5 +1,8 @@
-import React from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useRef } from 'react';
+import { useComputadora } from '../../hooks/useComputadora';
+import { useAcomodar } from '../../hooks/useMovimiento';
+import { EsqueletoRegistros } from './Esqueletos';
+import { ChevronRight } from 'lucide-react';
 
 interface Column<T> {
   key: string;
@@ -18,6 +21,8 @@ interface DataTableProps<T> {
   total?: number;
   onPageChange?: (page: number) => void;
   onRowClick?: (item: T) => void;
+  /** La página ya trae su propio botón para abrir el registro. */
+  sinAbrir?: boolean;
   emptyMessage?: string;
   isLoading?: boolean;
   className?: string;
@@ -36,22 +41,20 @@ export default function DataTable<T extends { id?: any }>({
   total = 0,
   onPageChange,
   onRowClick,
+  sinAbrir = false,
   renderMobileCard,
   className = '',
   emptyMessage = 'No hay datos disponibles',
   isLoading
 }: DataTableProps<T>) {
-  if (isLoading) {
-    return (
-      <div className="card">
-        <div role="status" aria-label="Cargando resultados" className="animate-pulse space-y-4">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-12 rounded-lg bg-gray-100" />
-          ))}
-        </div>
-      </div>
-    );
-  }
+  const mostrada = useRef(false);
+  if (!isLoading) mostrada.current = true;
+  const lista = useRef<HTMLElement>(null);
+  const computadora = useComputadora();
+  useAcomodar(lista);
+  // Al actualizar, buscar o cambiar de página, lo que ya se ve se queda hasta que llegue lo nuevo.
+  if (isLoading && !(mostrada.current && data.length))
+    return <EsqueletoRegistros resumen={columns.filter((col) => col.summary).length} columnas={columns.length} />;
 
   const infoColumns = columns.filter((col) => !isActionColumn(col));
   const actionColumns = columns.filter((col) => isActionColumn(col));
@@ -62,116 +65,147 @@ export default function DataTable<T extends { id?: any }>({
   const summaryColumns = infoColumns.filter((col) => col !== titleColumn && col.summary);
   const detailColumns = infoColumns.filter((col) => col !== titleColumn);
 
+  const conAcciones = actionColumns.length > 0 || !!onRowClick;
+
   const cellValue = (item: T, col: Column<T>) => (col.render ? col.render(item) : (item as any)[col.key]);
 
   return (
-    <div className={`data-table card min-w-0 overflow-hidden p-0 ${className}`}>
+    <div
+      className={`data-table min-w-0 ${className}`}
+      aria-busy={isLoading || undefined}
+      {...(isLoading ? { inert: '' } : {})}
+    >
       {data.length === 0 ? (
-        <p className="px-6 py-14 text-center text-[0.9375rem] text-gray-500">{emptyMessage}</p>
+        <p className="border-t border-gray-200 py-10 text-gray-500">{emptyMessage}</p>
       ) : (
         <>
-          <div className="grid grid-cols-1 items-start gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3 sm:p-5">
-            {data.map((item, idx) => (
-              <details className="mobile-bento-card" key={item.id ?? idx}>
-                <summary className="mobile-bento-summary">
-                  <span className="mobile-bento-eyebrow">{titleColumn?.label || 'Registro'}</span>
-                  <div className="mobile-bento-title">
-                    {titleColumn ? cellValue(item, titleColumn) : `Registro ${idx + 1}`}
-                  </div>
-                  {summaryColumns.map((col) => (
-                    <p key={col.key} className="mt-1 text-[0.875rem] text-gray-600 dark:text-gray-300">
-                      <span className="font-semibold text-gray-700 dark:text-gray-200">{col.label}: </span>
-                      {cellValue(item, col)}
-                    </p>
-                  ))}
-                  <span className="mobile-bento-hint">
-                    Toca para ver detalles <ChevronRight aria-hidden="true" className="h-4 w-4" />
-                  </span>
-                </summary>
-                <div className="mobile-bento-content">
-                  {renderMobileCard ? (
-                    renderMobileCard(item)
-                  ) : (
-                    <>
-                      <dl className="mobile-bento-fields">
-                        {detailColumns.map((col) => (
-                          <div key={col.key}>
-                            <dt>{col.label}</dt>
-                            <dd className={col.className}>{cellValue(item, col) ?? 'Sin registrar'}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                      {actionColumns.length > 0 && (
-                        <div className="table-card-actions flex flex-wrap gap-2">
-                          {actionColumns.map((col) => (
-                            <div key={col.key}>{cellValue(item, col)}</div>
-                          ))}
-                        </div>
-                      )}
-                      {onRowClick && (
-                        <button
-                          type="button"
-                          className="btn-primary mt-3 w-full gap-2"
-                          onClick={() => onRowClick(item)}
+          {computadora ? (
+            <div className="overflow-x-auto">
+              <table className="tabla">
+                <thead>
+                  <tr>
+                    {infoColumns.map((col) => (
+                      <th key={col.key} scope="col">
+                        {col.label}
+                      </th>
+                    ))}
+                    {conAcciones && (
+                      <th scope="col">
+                        <span className="sr-only">Acciones</span>
+                      </th>
+                    )}
+                  </tr>
+                </thead>
+                <tbody ref={lista as React.RefObject<HTMLTableSectionElement>} className="relative">
+                  {data.map((item, idx) => (
+                    <tr key={item.id ?? idx} data-fila={item.id ?? idx}>
+                      {infoColumns.map((col) => (
+                        <td
+                          key={col.key}
+                          className={`${col === titleColumn ? 'font-bold' : ''} ${col.className || ''}`}
                         >
-                          Abrir ficha <ChevronRight aria-hidden="true" className="h-4 w-4" />
-                        </button>
+                          {cellValue(item, col) ?? 'Sin registrar'}
+                        </td>
+                      ))}
+                      {conAcciones && (
+                        <td>
+                          <div className="tabla-acciones">
+                            {onRowClick && !sinAbrir && (
+                              <button type="button" className="enlace" onClick={() => onRowClick(item)}>
+                                Abrir ficha
+                              </button>
+                            )}
+                            {actionColumns.map((col) => (
+                              <React.Fragment key={col.key}>{cellValue(item, col)}</React.Fragment>
+                            ))}
+                          </div>
+                        </td>
                       )}
-                    </>
-                  )}
-                </div>
-              </details>
-            ))}
-          </div>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div ref={lista as React.RefObject<HTMLDivElement>} className="mobile-bento-grid relative">
+              {data.map((item, idx) => (
+                <details className="mobile-bento-card" key={item.id ?? idx} data-fila={item.id ?? idx}>
+                  <summary className="mobile-bento-summary">
+                    <div className="mobile-bento-title">
+                      {titleColumn ? cellValue(item, titleColumn) : `Registro ${idx + 1}`}
+                    </div>
+                    {summaryColumns.map((col) => (
+                      <p key={col.key} className="mt-0.5 text-[0.9375rem] text-gray-500 dark:text-gray-400">
+                        {col.label}: {cellValue(item, col)}
+                      </p>
+                    ))}
+                    <ChevronRight aria-hidden="true" />
+                  </summary>
+                  <div className="mobile-bento-content">
+                    {renderMobileCard ? (
+                      renderMobileCard(item)
+                    ) : (
+                      <>
+                        <dl className="mobile-bento-fields">
+                          {detailColumns.map((col) => (
+                            <div key={col.key}>
+                              <dt>{col.label}</dt>
+                              <dd className={col.className}>{cellValue(item, col) ?? 'Sin registrar'}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                        {actionColumns.length > 0 && (
+                          <div className="table-card-actions flex flex-wrap gap-2">
+                            {actionColumns.map((col) => (
+                              <div key={col.key}>{cellValue(item, col)}</div>
+                            ))}
+                          </div>
+                        )}
+                        {onRowClick && !sinAbrir && (
+                          <button
+                            type="button"
+                            className="btn-primary mt-3 w-full"
+                            onClick={() => onRowClick(item)}
+                          >
+                            Abrir ficha
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </details>
+              ))}
+            </div>
+          )}
         </>
       )}
 
       {totalPages > 1 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 px-3 py-2 sm:flex-nowrap sm:px-5">
-          <span className="min-w-0 text-[0.8125rem] text-gray-500 sm:text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-4">
+          <span className="text-gray-500">
             Mostrando {(page - 1) * 20 + 1} - {Math.min(page * 20, total)} de {total} registros
           </span>
-          <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <div className="flex flex-1 items-center justify-end gap-2 sm:flex-none">
             <button
               type="button"
               onClick={() => onPageChange?.(page - 1)}
               disabled={page <= 1}
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-100 disabled:opacity-40"
+              className="btn-secondary flex-1 sm:flex-none"
               aria-label="Página anterior"
             >
-              <ChevronLeft className="w-5 h-5" />
+              Anterior
             </button>
-            <div className="hidden items-center gap-1 sm:flex">
-              {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                const pageNum = page <= 3 ? i + 1 : page + i - 2;
-                if (pageNum < 1 || pageNum > totalPages) return null;
-                return (
-                  <button
-                    key={pageNum}
-                    type="button"
-                    onClick={() => onPageChange?.(pageNum)}
-                    className={`h-10 min-w-10 rounded-lg px-2 text-sm font-semibold tabular-nums ${
-                      pageNum === page ? 'bg-primary-600 text-white' : 'text-gray-700 hover:bg-gray-100'
-                    }`}
-                    aria-current={pageNum === page ? 'page' : undefined}
-                    aria-label={`Página ${pageNum}`}
-                  >
-                    {pageNum}
-                  </button>
-                );
-              })}
-            </div>
-            <span className="text-sm text-gray-600 sm:hidden">
-              {page} / {totalPages}
+            <span className="px-1 text-gray-500 tabular-nums">
+              {page} de {totalPages}
             </span>
             <button
               type="button"
               onClick={() => onPageChange?.(page + 1)}
               disabled={page >= totalPages}
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-100 disabled:opacity-40"
+              className="btn-secondary flex-1 sm:flex-none"
               aria-label="Página siguiente"
             >
-              <ChevronRight className="w-5 h-5" />
+              Siguiente
             </button>
           </div>
         </div>

@@ -1,6 +1,9 @@
+import StatCard from '../../components/ui/StatCard';
+import { EsqueletoPagina } from '../../components/ui/Esqueletos';
+import { usePrimeraCarga, useActualizar } from '../../hooks/useMovimiento';
+import { ErrorCarga, Guardando } from '../../components/ui/KipuCargando';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CheckCircle, Pencil, Plus, RotateCcw, ShieldAlert } from 'lucide-react';
 import toast from 'react-hot-toast';
 import PageHeading from '../../components/ui/PageHeading';
 import Badge from '../../components/ui/Badge';
@@ -61,6 +64,8 @@ export default function IncidenciasPage() {
     [resolucion, setResolucion] = useState(''),
     [updating, setUpdating] = useState<number | null>(null);
 
+  const primera = usePrimeraCarga(loading, items.length > 0, JSON.stringify([filtros, debounced, page]));
+  useActualizar(() => refrescar());
   useEffect(() => {
     void cargar();
   }, [page, filtros, debounced]);
@@ -206,26 +211,25 @@ export default function IncidenciasPage() {
             ? 'Registra y da seguimiento a las incidencias de conducta, como derivaciones a dirección.'
             : 'Registra las incidencias de conducta de tus alumnos, como una derivación a dirección.'
         }
+        principal={
+          <button type="button" className="btn-primary" onClick={abrirNueva}>
+            Registrar incidencia
+          </button>
+        }
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="grid flex-1 grid-cols-2 gap-3 md:grid-cols-4">
-          {[
-            ['Abiertas', stats?.abiertas, 'text-amber-600'],
-            ['Graves sin cerrar', stats?.graves_abiertas, 'text-red-600'],
-            ['Derivaciones a dirección', stats?.derivaciones, 'text-primary-600'],
-            ['Últimos 30 días', stats?.ultimos_30_dias, 'text-gray-900 dark:text-white']
-          ].map(([label, value, color]) => (
-            <div key={label as string} className="card p-3 text-center">
-              <p className={`text-2xl font-bold ${color}`}>{value ?? '—'}</p>
-              <p className="text-xs text-gray-500">{label}</p>
-            </div>
-          ))}
-        </div>
+      <div>
+        <StatCard title="Abiertas" value={stats?.abiertas ?? 0} />
+        <StatCard
+          title="Graves sin cerrar"
+          value={stats?.graves_abiertas ?? 0}
+          tono={Number(stats?.graves_abiertas) ? 'alerta' : undefined}
+        />
+        <StatCard title="Derivaciones a dirección" value={stats?.derivaciones ?? 0} />
+        <StatCard title="Últimos 30 días" value={stats?.ultimos_30_dias ?? 0} />
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="min-w-56 flex-1">
+      <div className="filtros">
           <SearchInput
             value={search}
             onChange={(v) => {
@@ -234,10 +238,9 @@ export default function IncidenciasPage() {
             }}
             placeholder="Buscar por alumno o código…"
           />
-        </div>
         <select
           aria-label="Estado"
-          className="input-field w-44"
+          className="input-field"
           value={filtros.estado}
           onChange={(e) => filtrar('estado', e.target.value)}
         >
@@ -250,7 +253,7 @@ export default function IncidenciasPage() {
         </select>
         <select
           aria-label="Tipo"
-          className="input-field w-52"
+          className="input-field"
           value={filtros.tipo}
           onChange={(e) => filtrar('tipo', e.target.value)}
         >
@@ -263,7 +266,7 @@ export default function IncidenciasPage() {
         </select>
         <select
           aria-label="Gravedad"
-          className="input-field w-40"
+          className="input-field"
           value={filtros.gravedad}
           onChange={(e) => filtrar('gravedad', e.target.value)}
         >
@@ -274,82 +277,70 @@ export default function IncidenciasPage() {
             </option>
           ))}
         </select>
-        <button className="btn-primary flex items-center gap-2" onClick={abrirNueva}>
-          <Plus className="h-4 w-4" /> Registrar incidencia
-        </button>
       </div>
 
       {loadError && (
-        <div role="alert" className="card text-red-700">
-          {loadError}{' '}
-          <button className="btn-secondary ml-2" onClick={refrescar}>
-            Reintentar
-          </button>
-        </div>
+        <ErrorCarga detalle={loadError} onReintentar={refrescar} />
       )}
 
-      <div className="space-y-3">
-        {loading ? (
-          [...Array(3)].map((_, i) => <div key={i} className="card h-28 animate-pulse" />)
+      <div className="filas">
+        {primera ? (
+          <EsqueletoPagina texto="Cargando incidencias" />
         ) : loadError ? null : !items.length ? (
-          <div className="card py-12 text-center">
-            <ShieldAlert className="mx-auto mb-3 h-12 w-12 text-gray-300" />
-            <p className="text-gray-500">No hay incidencias con estos filtros.</p>
-          </div>
+          <p className="py-8 text-center text-gray-500">No hay incidencias con estos filtros.</p>
         ) : (
           items.map((i) => (
             <article
               key={i.id}
-              className={`card border-l-4 ${i.gravedad === 'grave' ? 'border-l-red-500' : i.gravedad === 'moderada' ? 'border-l-amber-500' : 'border-l-sky-400'}`}
+              className="fila items-start!"
             >
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 basis-80">
                   <div className="mb-1 flex flex-wrap items-center gap-2">
                     <Badge variant={gravedadVariant(i.gravedad)}>{gravedades[i.gravedad]}</Badge>
                     <Badge variant={estadoVariant(i.estado)}>{estadosIncidencia[i.estado]}</Badge>
-                    <span className="text-sm font-medium">{tiposIncidencia[i.tipo]}</span>
+                    <span className="font-semibold">{tiposIncidencia[i.tipo]}</span>
                   </div>
-                  <h3 className="font-semibold text-gray-900 dark:text-white">
+                  <h2 className="text-lg!">
                     {i.alumno_nombre} {i.alumno_apellido}{' '}
-                    <span className="font-mono text-sm font-normal text-gray-500">{i.codigo_alumno}</span>
-                  </h3>
+                    <span className="text-sm font-normal text-gray-500">{i.codigo_alumno}</span>
+                  </h2>
                   <p className="text-sm text-gray-500">
                     {fechaIncidencia(i.fecha, i.hora)}
-                    {i.lugar ? ' · ' + i.lugar : ''}
-                    {i.periodo ? ' · ' + i.periodo : ''}
+                    {i.lugar ? ', ' + i.lugar : ''}
+                    {i.periodo ? ', ' + i.periodo : ''}
                   </p>
-                  <p className="mt-2 whitespace-pre-line text-sm text-gray-700 dark:text-gray-300">
+                  <p className="mt-2 max-w-prose whitespace-pre-line">
                     {i.descripcion}
                   </p>
                   {i.medida_tomada && (
-                    <p className="mt-1 text-sm">
+                    <p className="mt-1 max-w-prose">
                       <span className="font-medium">Medida tomada:</span> {i.medida_tomada}
                     </p>
                   )}
                   {i.resolucion && (
-                    <p className="mt-1 text-sm">
+                    <p className="mt-1 max-w-prose">
                       <span className="font-medium">Resolución:</span> {i.resolucion}
                     </p>
                   )}
-                  <p className="mt-2 text-xs text-gray-400">
-                    Registrado por {i.reportado_nombre} {i.reportado_apellido} · Apoderado{' '}
+                  <p className="mt-2 text-sm text-gray-500">
+                    Registrado por {i.reportado_nombre} {i.reportado_apellido}. Apoderado{' '}
                     {Number(i.apoderado_notificado) ? 'notificado' : 'no notificado'}
-                    {i.cerrada_nombre ? ` · Cerrada por ${i.cerrada_nombre} ${i.cerrada_apellido}` : ''}
+                    {i.cerrada_nombre ? `. Cerrada por ${i.cerrada_nombre} ${i.cerrada_apellido}` : ''}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {puedeEditar(i) && (
                     <button
-                      className="btn-secondary flex items-center gap-1 py-1 text-xs"
+                      className="btn-secondary"
                       onClick={() => abrirEdicion(i)}
                     >
-                      <Pencil className="h-3 w-3" /> Editar
+                      Editar
                     </button>
                   )}
                   {esAdmin && i.estado === 'abierta' && (
                     <button
                       disabled={updating === i.id}
-                      className="btn-secondary py-1 text-xs"
+                      className="btn-secondary"
                       onClick={() => cambiarEstado(i, 'en_seguimiento')}
                     >
                       En seguimiento
@@ -358,38 +349,37 @@ export default function IncidenciasPage() {
                   {esAdmin && i.estado !== 'cerrada' && (
                     <button
                       disabled={updating === i.id}
-                      className="btn-success flex items-center gap-1 py-1 text-xs"
+                      className="btn-primary"
                       onClick={() => {
                         setCerrando(i);
                         setResolucion('');
                       }}
                     >
-                      <CheckCircle className="h-3 w-3" /> Cerrar
+                      Cerrar
                     </button>
                   )}
                   {esAdmin && i.estado === 'cerrada' && (
                     <button
                       disabled={updating === i.id}
-                      className="btn-secondary flex items-center gap-1 py-1 text-xs"
+                      className="btn-secondary"
                       onClick={() => cambiarEstado(i, 'abierta')}
                     >
-                      <RotateCcw className="h-3 w-3" /> Reabrir
+                      Reabrir
                     </button>
                   )}
                 </div>
-              </div>
             </article>
           ))
         )}
       </div>
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-3 text-sm">
+        <div className="flex items-center justify-center gap-3">
           <button className="btn-secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
             Anterior
           </button>
           <span>
-            Página {page} de {totalPages} · {total} registros
+            Página {page} de {totalPages}, {total} registros
           </span>
           <button className="btn-secondary" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
             Siguiente
@@ -405,19 +395,19 @@ export default function IncidenciasPage() {
       >
         <form className="space-y-4" onSubmit={guardar}>
           {formError && (
-            <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+            <p role="alert" className="aviso aviso-rojo">
               {formError}
             </p>
           )}
           <div>
-            <label className="mb-1 block text-sm font-medium">Alumno</label>
+            <label className="mb-1 block font-semibold">Alumno</label>
             {form.alumno_id ? (
               <div className="flex items-center justify-between gap-2 rounded-lg bg-gray-50 p-3 dark:bg-gray-800">
                 <span>{alumnoLabel}</span>
                 {!editando && (
                   <button
                     type="button"
-                    className="text-sm text-primary-600"
+                    className="enlace"
                     onClick={() => {
                       set('alumno_id', '');
                       setAlumnoLabel('');
@@ -445,14 +435,14 @@ export default function IncidenciasPage() {
                           className="w-full px-3 py-2 text-left hover:bg-gray-50 dark:hover:bg-gray-800"
                           onClick={() => {
                             set('alumno_id', String(a.id));
-                            setAlumnoLabel(`${a.nombre} ${a.apellido} · ${a.codigo_alumno}`);
+                            setAlumnoLabel(`${a.nombre} ${a.apellido}, ${a.codigo_alumno}`);
                             setOpciones([]);
                           }}
                         >
                           {a.nombre} {a.apellido}{' '}
                           <span className="text-sm text-gray-500">
                             {a.codigo_alumno}
-                            {a.grado ? ' · ' + a.grado : ''}
+                            {a.grado ? ', ' + a.grado : ''}
                           </span>
                         </button>
                       </li>
@@ -468,7 +458,7 @@ export default function IncidenciasPage() {
             )}
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="text-sm font-medium">
+            <label className="font-semibold">
               Tipo
               <select
                 className="input-field mt-1"
@@ -482,7 +472,7 @@ export default function IncidenciasPage() {
                 ))}
               </select>
             </label>
-            <label className="text-sm font-medium">
+            <label className="font-semibold">
               Gravedad
               <select
                 className="input-field mt-1"
@@ -496,7 +486,7 @@ export default function IncidenciasPage() {
                 ))}
               </select>
             </label>
-            <label className="text-sm font-medium">
+            <label className="font-semibold">
               Fecha
               <input
                 type="date"
@@ -507,7 +497,7 @@ export default function IncidenciasPage() {
                 required
               />
             </label>
-            <label className="text-sm font-medium">
+            <label className="font-semibold">
               Hora (opcional)
               <input
                 type="time"
@@ -517,7 +507,7 @@ export default function IncidenciasPage() {
               />
             </label>
           </div>
-          <label className="block text-sm font-medium">
+          <label className="block font-semibold">
             Lugar (opcional)
             <input
               className="input-field mt-1"
@@ -527,7 +517,7 @@ export default function IncidenciasPage() {
               onChange={(e) => set('lugar', e.target.value)}
             />
           </label>
-          <label className="block text-sm font-medium">
+          <label className="block font-semibold">
             ¿Qué ocurrió?
             <textarea
               className="input-field mt-1"
@@ -538,7 +528,7 @@ export default function IncidenciasPage() {
               onChange={(e) => set('descripcion', e.target.value)}
             />
           </label>
-          <label className="block text-sm font-medium">
+          <label className="block font-semibold">
             Medida tomada (opcional)
             <textarea
               className="input-field mt-1"
@@ -562,7 +552,7 @@ export default function IncidenciasPage() {
               Cancelar
             </button>
             <button className="btn-primary" disabled={saving}>
-              {saving ? 'Guardando…' : 'Guardar'}
+              {saving ? <Guardando /> : 'Guardar'}
             </button>
           </div>
         </form>
@@ -578,10 +568,10 @@ export default function IncidenciasPage() {
             }}
           >
             <p className="text-sm text-gray-600">
-              {cerrando.alumno_nombre} {cerrando.alumno_apellido} · {tiposIncidencia[cerrando.tipo]} ·{' '}
+              {cerrando.alumno_nombre} {cerrando.alumno_apellido}, {tiposIncidencia[cerrando.tipo]},{' '}
               {fechaIncidencia(cerrando.fecha)}
             </p>
-            <label className="block text-sm font-medium">
+            <label className="block font-semibold">
               ¿Cómo se resolvió?
               <textarea
                 className="input-field mt-1"

@@ -1,5 +1,6 @@
+import { EsqueletoPagina } from '../../components/ui/Esqueletos';
+import { ErrorCarga } from '../../components/ui/KipuCargando';
 import { useEffect, useState } from 'react';
-import { Printer } from 'lucide-react';
 import { familiaApi } from '../../api/endpoints';
 import { PrintableReport, ReportOutcomes } from '../documents/ReportPresentation';
 import {
@@ -44,37 +45,30 @@ function Libreta({ alumnoId, emisionId }: { alumnoId: number; emisionId: number 
   }, [alumnoId, emisionId, reload]);
   if (error)
     return (
-      <div role="alert" className="card text-red-700 dark:text-red-300">
-        <p>{error}</p>
-        <button className="btn-secondary mt-3" onClick={() => setReload((n) => n + 1)}>
-          Reintentar
-        </button>
-      </div>
+      <ErrorCarga detalle={error} onReintentar={() => setReload((n) => n + 1)} />
     );
   if (!libreta)
     return (
-      <p role="status" className="card">
-        Cargando libreta…
-      </p>
+      <EsqueletoPagina texto="Cargando la libreta" />
     );
   const { calculo, detalle, emitida_en } = libreta.contenido;
   return (
     <section className="space-y-4">
-      <div className="card flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-semibold">
+          <h2>
             Libreta de {calculo.grado}, {calculo.periodo}
           </h2>
-          <p className="text-sm text-gray-500">
+          <p className="text-gray-500">
             Versión {libreta.version}, emitida el{' '}
             {new Intl.DateTimeFormat('es-PE', { timeZone: 'America/Lima' }).format(new Date(emitida_en))}
           </p>
         </div>
-        <button className="btn-primary gap-2" onClick={() => window.print()}>
-          <Printer className="h-4 w-4" aria-hidden="true" /> Descargar o imprimir libreta
+        <button className="btn-primary" onClick={() => window.print()}>
+          Descargar o imprimir libreta
         </button>
-        <p className="w-full text-sm text-gray-500">
-          Para guardarla en tu celular, elige “Guardar como PDF” en la ventana de impresión.
+        <p className="w-full text-gray-500">
+          Para guardarla en tu celular, elige «Guardar como PDF» en la ventana de impresión.
         </p>
       </div>
       <div className="card">
@@ -97,8 +91,8 @@ export default function LibretaFamilia({ data }: { data: DetalleFamilia }) {
   if (!data.libretas.length)
     return (
       <section className="card">
-        <h2 className="font-semibold">Todavía no hay libreta</h2>
-        <p className="mt-2 text-sm text-gray-500">
+        <h2>Todavía no hay libreta</h2>
+        <p className="mt-2 text-gray-500">
           Cuando el colegio la emita, te llegará una notificación y podrás descargarla aquí.
         </p>
       </section>
@@ -106,7 +100,7 @@ export default function LibretaFamilia({ data }: { data: DetalleFamilia }) {
   return (
     <div className="space-y-4">
       {data.libretas.length > 1 && (
-        <label className="block text-sm font-medium sm:max-w-xs">
+        <label className="block font-semibold sm:max-w-xs">
           Grado
           <select
             className="input-field mt-1"

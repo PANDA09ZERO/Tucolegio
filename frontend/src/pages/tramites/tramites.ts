@@ -58,7 +58,7 @@ export const ESTADOS_ALUMNO: Record<string, string> = {
 export const fechaCorta = (valor: string | null | undefined) =>
   valor
     ? new Date(valor).toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' })
-    : '—';
+    : 'Sin fecha';
 
 const esc = (valor: unknown) =>
   String(valor ?? '').replace(

@@ -1,3 +1,6 @@
+import FuncionaConAulakipu from '../../components/ui/Aulakipu';
+import KipuDeIngreso from '../../components/ui/KipuDeIngreso';
+import { Guardando } from '../../components/ui/KipuCargando';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -39,17 +42,30 @@ export default function ForcedPasswordChangePage() {
   }
 
   return (
-    <main className="app-surface flex min-h-screen items-center justify-center p-4">
-      <section className="card w-full max-w-lg space-y-5">
+    <div className="app-surface ingreso">
+      <aside className="ingreso-vino">
+        <KipuDeIngreso className="ingreso-kipu" />
+        <p className="ingreso-lema hidden lg:block">Tu cuenta es solo tuya.</p>
+      </aside>
+      <main className="ingreso-forma">
+        <div className="ingreso-colegio">
+          <img src="/assets/logo.png" alt="" width={72} height={72} />
+          <span className="hidden lg:block">
+            Ciencias e
+            <br />
+            Ingeniería
+          </span>
+        </div>
+      <section className="space-y-5">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Crea tu contraseña</h1>
-          <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
+          <h1>Crea tu contraseña</h1>
+          <p className="mt-2 text-gray-500">
             {user?.email} es tu usuario para entrar al sistema. Por seguridad, cambia la contraseña temporal
             para continuar.
           </p>
         </div>
         <form onSubmit={submit} className="space-y-4">
-          <label className="block text-sm font-medium">
+          <label className="block font-semibold">
             Contraseña temporal
             <input
               required
@@ -60,7 +76,7 @@ export default function ForcedPasswordChangePage() {
               onChange={(event) => setCurrentPassword(event.target.value)}
             />
           </label>
-          <label className="block text-sm font-medium">
+          <label className="block font-semibold">
             Nueva contraseña
             <input
               required
@@ -72,7 +88,7 @@ export default function ForcedPasswordChangePage() {
               onChange={(event) => setNewPassword(event.target.value)}
             />
           </label>
-          <label className="block text-sm font-medium">
+          <label className="block font-semibold">
             Confirmar nueva contraseña
             <input
               required
@@ -84,7 +100,7 @@ export default function ForcedPasswordChangePage() {
               onChange={(event) => setConfirmation(event.target.value)}
             />
           </label>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
+          <p className="text-gray-500">
             Usa al menos 12 caracteres; máximo 72 bytes.
           </p>
           {error && (
@@ -96,7 +112,7 @@ export default function ForcedPasswordChangePage() {
             </p>
           )}
           <button type="submit" disabled={saving} className="btn-primary w-full">
-            {saving ? 'Actualizando…' : 'Cambiar contraseña y continuar'}
+            {saving ? <Guardando texto="Actualizando…" /> : 'Cambiar contraseña y continuar'}
           </button>
         </form>
         <button
@@ -110,6 +126,8 @@ export default function ForcedPasswordChangePage() {
           Cerrar sesión
         </button>
       </section>
-    </main>
+        <FuncionaConAulakipu />
+      </main>
+    </div>
   );
 }

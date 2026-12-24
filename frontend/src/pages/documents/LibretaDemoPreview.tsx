@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Printer } from 'lucide-react';
 import { PrintableReport } from './ReportPresentation';
 import {
   reportCourses,
@@ -315,8 +314,8 @@ export default function LibretaDemoPreview() {
     <section className="card space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-semibold">Vista previa de libreta de notas</h2>
-          <p className="mt-1 text-xs text-gray-500">
+          <h2>Vista previa de libreta de notas</h2>
+          <p className="mt-1 text-gray-500">
             Datos ficticios para ver cómo se verá la versión descargable (imprimible) de la libreta.
           </p>
         </div>
@@ -325,8 +324,7 @@ export default function LibretaDemoPreview() {
             {active ? 'Ocultar ejemplo' : 'Mostrar ejemplo'}
           </button>
           {active && (
-            <button type="button" className="btn-primary gap-2" onClick={() => window.print()}>
-              <Printer aria-hidden="true" className="h-4 w-4" />
+            <button type="button" className="btn-secondary" onClick={() => window.print()}>
               Imprimir ejemplo
             </button>
           )}
@@ -342,7 +340,7 @@ export default function LibretaDemoPreview() {
         />
       )}
       {active && (
-        <p className="text-xs text-gray-500">
+        <p className="text-gray-500">
           Al imprimir, el navegador permite guardar como PDF. Los datos son ficticios y no se guardan en el
           sistema.
         </p>

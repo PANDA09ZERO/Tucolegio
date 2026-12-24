@@ -42,13 +42,10 @@ export default function ResponsiveRecordTable({ children }: { children: ReactEle
         return (
           <details className="mobile-bento-card" key={row.key ?? index}>
             <summary className="mobile-bento-summary">
-              <span className="mobile-bento-eyebrow">{headings[0] || 'Registro'}</span>
               <span className="mobile-bento-title">
                 {text(cells[0]?.props.children) || `Registro ${index + 1}`}
               </span>
-              <span className="mobile-bento-hint">
-                Toca para ver detalles <ChevronRight aria-hidden="true" className="h-4 w-4" />
-              </span>
+              <ChevronRight aria-hidden="true" />
             </summary>
             <div className="mobile-bento-content">
               <dl className="mobile-bento-fields">

@@ -1,0 +1,368 @@
+/*
+ * Movimiento de Aulakipu. Único lugar con duraciones y curvas.
+ * --ritmo multiplica todo: 1 normal, 0 sin movimiento. Con 0, cada pieza queda en su estado final,
+ * por eso las reglas base describen el final y los @keyframes solo dicen desde dónde se parte.
+ */
+:root {
+  --ritmo: 1;
+  --mov-toque: 100ms;
+  --mov-pagina: 150ms;
+  --mov-cerrar: 150ms;
+  --mov-pestana: 180ms;
+  --mov-menu: 180ms;
+  --mov-ventana: 200ms;
+  --mov-fila: 200ms;
+  --mov-nudo: 250ms;
+  --mov-guardar: 300ms;
+  --mov-vuelta: 2400ms;
+  --curva-entra: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --curva-sale: cubic-bezier(0.5, 0, 0.8, 0.4);
+  --hueso: #eadfe2;
+}
+.dark {
+  --hueso: #4a2a33;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ritmo: 0;
+  }
+}
+
+/* Nada en los primeros 0.3 s: un destello molesta más que esperar. No depende del ritmo. */
+.mov-espera {
+  animation: mov-ver 150ms linear 300ms backwards;
+}
+@keyframes mov-ver {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Kipu */
+.kipu-cuerda,
+.kipu-tensa,
+.kipu-vuelta {
+  transform-box: fill-box;
+}
+.kipu-cuerda,
+.kipu-tensa {
+  transform-origin: 50% 0;
+}
+.kipu-vuelta {
+  transform-origin: 50% 50%;
+}
+.kipu-dibuja .kipu-cuerda {
+  animation: kipu-baja calc(450ms * var(--ritmo)) var(--curva-entra) calc(var(--i) * 90ms * var(--ritmo) - var(--desfase, 0ms))
+    backwards;
+}
+.kipu-dibuja .kipu-vuelta {
+  animation: kipu-anuda calc(var(--mov-nudo) * var(--ritmo)) var(--curva-entra)
+    calc((380ms + var(--i) * 90ms + var(--v) * 28ms) * var(--ritmo)) backwards;
+}
+@keyframes kipu-baja {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes kipu-anuda {
+  from {
+    transform: scale(0.1, 0.6);
+    opacity: 0;
+  }
+}
+/* La carga: las cuerdas bajan una vez y los nudos se hacen y se sueltan sin fin. */
+.kipu-carga .kipu-vuelta {
+  animation: kipu-nudo-ciclo calc(var(--mov-vuelta) * var(--ritmo)) ease-in-out
+    calc((400ms + var(--i) * 140ms + var(--v) * 70ms) * var(--ritmo) - var(--desfase, 0ms)) infinite backwards;
+}
+.kipu-carga .kipu-tensa {
+  animation: kipu-tensa-ciclo calc(var(--mov-vuelta) * var(--ritmo)) ease-in-out
+    calc((400ms + var(--i) * 140ms) * var(--ritmo) - var(--desfase, 0ms)) infinite backwards;
+}
+@keyframes kipu-nudo-ciclo {
+  0%,
+  78%,
+  100% {
+    transform: scale(0.1, 0.6);
+    opacity: 0;
+  }
+  14%,
+  58% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes kipu-tensa-ciclo {
+  0%,
+  78%,
+  100% {
+    transform: scaleY(1.07);
+  }
+  14%,
+  58% {
+    transform: none;
+  }
+}
+/* Un nudo suelto que aparece al marcar o avanzar. */
+.kipu-nudo-nuevo .kipu-vuelta {
+  animation: kipu-anuda calc(var(--mov-nudo) * var(--ritmo)) var(--curva-entra)
+    calc(var(--v) * 40ms * var(--ritmo)) backwards;
+}
+.kipu-ajusta .kipu-vuelta {
+  animation: kipu-ajusta calc(var(--mov-guardar) * var(--ritmo)) var(--curva-entra) backwards;
+}
+@keyframes kipu-ajusta {
+  from {
+    transform: scale(1.5, 1.35);
+    opacity: 0.4;
+  }
+}
+
+/* Esqueletos: cambio suave de tono, sin franja que cruce la pantalla. */
+.hueso {
+  display: block;
+  border-radius: 6px;
+  background: var(--hueso);
+}
+/* Un renglón que mide lo que mide su texto, con la barra al centro. */
+.hueso-linea {
+  display: block;
+  background: linear-gradient(var(--hueso), var(--hueso)) 0 50% / 100% 0.75em no-repeat;
+}
+.hueso-linea::before {
+  content: '\200b';
+}
+.esqueleto {
+  animation: mov-tono calc(1100ms * var(--ritmo)) ease-in-out infinite alternate;
+}
+@keyframes mov-tono {
+  to {
+    opacity: 0.5;
+  }
+}
+
+/* Al usar el sistema */
+.mov-pagina {
+  animation: mov-ver calc(var(--mov-pagina) * var(--ritmo)) linear;
+}
+.mov-toque {
+  transition: transform calc(var(--mov-toque) * var(--ritmo)) var(--curva-entra);
+}
+.mov-toque:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.mov-despliega {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows calc(var(--mov-menu) * var(--ritmo)) var(--curva-entra),
+    visibility calc(var(--mov-menu) * var(--ritmo));
+}
+.mov-despliega > * {
+  min-height: 0;
+  overflow: hidden;
+}
+.mov-despliega[data-abierto='true'] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+.mov-flecha {
+  transition: transform calc(var(--mov-menu) * var(--ritmo)) var(--curva-entra);
+}
+[aria-expanded='true'] > .mov-flecha {
+  transform: rotate(180deg);
+}
+/* Pestañas: una caja y, detrás de la elegida, un fondo que se desliza. En el celular son fichas. */
+.mov-marca {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border: 1px solid var(--color-gray-400);
+  border-radius: 7px;
+  background: #fff;
+  transition:
+    transform calc(var(--mov-pestana) * var(--ritmo)) var(--curva-entra),
+    width calc(var(--mov-pestana) * var(--ritmo)) var(--curva-entra);
+}
+.dark .mov-marca {
+  border-color: var(--color-gray-600);
+  background: var(--color-gray-900);
+}
+.mov-pestanas {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: 10px;
+  padding: 4px;
+  background: var(--app-suave);
+}
+.mov-pestanas > button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 7px;
+  padding: 8px 16px;
+  color: var(--color-gray-500);
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dark .mov-pestanas > button {
+  color: var(--color-gray-400);
+}
+.mov-pestanas > button:hover:not(:disabled) {
+  color: var(--app-activo-texto);
+}
+.mov-pestanas > button[aria-pressed='true'],
+.mov-pestanas > button[aria-current]:not([aria-current='false']) {
+  color: var(--app-activo-texto);
+  font-weight: 700;
+}
+.mov-pestanas > button svg {
+  display: none;
+}
+@media (max-width: 639px) {
+  .mov-pestanas {
+    gap: 8px;
+    width: auto;
+    max-width: none;
+    margin-inline: -1.25rem;
+    border-radius: 0;
+    padding: 0 1.25rem;
+    background: none;
+  }
+  .mov-pestanas > button {
+    border-radius: 9px;
+    background: var(--app-suave);
+    color: var(--color-gray-900);
+  }
+  .dark .mov-pestanas > button {
+    color: var(--color-gray-100);
+  }
+  .mov-pestanas > button[aria-pressed='true'],
+  .mov-pestanas > button[aria-current]:not([aria-current='false']) {
+    background: transparent;
+    color: #fff;
+  }
+  .mov-marca,
+  .dark .mov-marca {
+    border: 0;
+    border-radius: 9px;
+    background: #9c1c3b;
+  }
+}
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.btn-success {
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    transform calc(var(--mov-toque) * var(--ritmo)) var(--curva-entra);
+}
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled),
+.btn-danger:active:not(:disabled),
+.btn-success:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.mov-cabecera,
+.app-header {
+  transition: transform calc(var(--mov-ventana) * var(--ritmo)) var(--curva-entra);
+}
+.app-main {
+  padding-top: 1.25rem;
+}
+@media (min-width: 1024px) {
+  .app-main {
+    padding-top: 1.375rem;
+  }
+}
+@media (max-width: 1023px) {
+  .app-header-flota {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+  .app-header[data-encogida='true'] {
+    transform: translateY(-100%);
+  }
+  .app-main {
+    padding-top: calc(var(--alto-cabecera) + 1.25rem);
+    scroll-padding-top: var(--alto-cabecera);
+  }
+}
+
+/* Colocación del kipu de carga y del aviso de error */
+.kipu-centro {
+  display: flex;
+  min-height: 16rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  text-align: center;
+}
+.kipu-pantalla {
+  min-height: 100dvh;
+}
+.kipu-texto {
+  margin: 0.75rem 0 0;
+  font-size: 0.9375rem;
+}
+.kipu-titulo {
+  margin: 0.75rem 0 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.kipu-centro > button,
+.kipu-tarda > button {
+  margin-top: 0.875rem;
+}
+.kipu-tarda {
+  padding-top: 0.75rem;
+  text-align: center;
+}
+.kipu-tarda > p {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+.esqueleto-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+}
+.jalar {
+  overflow: hidden;
+}
+.jalar > div {
+  width: 190px;
+  margin: 0 auto;
+  padding-top: 8px;
+}
+.esqueleto-caja {
+  display: grid;
+  align-content: center;
+  gap: 0.75rem;
+  border: 1px solid var(--hueso);
+  border-radius: 0.75rem;
+  padding: 0 1rem;
+}
+
+/* application.css acorta las animaciones con !important: un bucle de 0.01 ms parpadearía. */
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto,
+  .kipu-carga .kipu-cuerda,
+  .kipu-carga .kipu-tensa,
+  .kipu-carga .kipu-vuelta {
+    animation: none !important;
+  }
+}

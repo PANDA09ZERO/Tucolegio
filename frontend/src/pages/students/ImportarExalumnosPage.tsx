@@ -1,7 +1,8 @@
-import './students.css';
+import PageHeading from '../../components/ui/PageHeading';
+import { Guardando, KipuAvance } from '../../components/ui/KipuCargando';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Download, FileSpreadsheet, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Download, FileSpreadsheet, AlertTriangle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Badge from '../../components/ui/Badge';
 import { alumnosApi } from '../../api/endpoints';
@@ -67,6 +68,10 @@ export default function ImportarExalumnosPage() {
   const [soloProblemas, setSoloProblemas] = useState(false);
   const [resultado, setResultado] = useState<{ importados: number; apoderados_creados: number } | null>(null);
 
+  const [subida, setSubida] = useState<{ hecho: number; total: number } | null>(null);
+  // Del trabajo del servidor no se sabe el avance: el kipu solo cuenta lo subido.
+  const alSubir = (hecho: number, total: number) => setSubida({ hecho, total });
+
   const revisar = async () => {
     if (!archivo || cargando) return;
     setCargando('revisar');
@@ -74,13 +79,14 @@ export default function ImportarExalumnosPage() {
     setVista(null);
     setResultado(null);
     try {
-      const res = await alumnosApi.importarHistoricos(archivo, 'vista_previa');
+      const res = await alumnosApi.importarHistoricos(archivo, 'vista_previa', alSubir);
       setVista(res.data.data);
       setSoloProblemas(res.data.data.con_errores > 0);
     } catch (e: any) {
       setError(e.response?.data?.message || 'No se pudo leer el archivo');
     } finally {
       setCargando(null);
+      setSubida(null);
     }
   };
 
@@ -90,7 +96,7 @@ export default function ImportarExalumnosPage() {
     setCargando('importar');
     setError('');
     try {
-      const res = await alumnosApi.importarHistoricos(archivo, 'confirmar');
+      const res = await alumnosApi.importarHistoricos(archivo, 'confirmar', alSubir);
       setResultado(res.data.data);
       setVista(null);
       setArchivo(null);
@@ -100,6 +106,7 @@ export default function ImportarExalumnosPage() {
       if (e.response?.data?.data?.filas) setVista(e.response.data.data);
     } finally {
       setCargando(null);
+      setSubida(null);
     }
   };
 
@@ -108,29 +115,23 @@ export default function ImportarExalumnosPage() {
     : [];
 
   return (
-    <div className="students-surface space-y-5">
-      <button
-        onClick={() => navigate('/exalumnos')}
-        className="flex min-h-11 items-center gap-2 text-gray-600 hover:text-gray-900 dark:text-gray-300"
+    <div className="space-y-5">
+      <PageHeading
+        title="Importar exalumnos desde Excel"
+        description="Carga a los alumnos que estudiaron antes del sistema. Solo se guardan sus datos: no se crean matrículas, notas ni cuentas de acceso."
       >
-        <ArrowLeft className="h-4 w-4" /> Exalumnos
-      </button>
-      <div>
-        <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Importar exalumnos desde Excel</h1>
-        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          Carga a los alumnos que estudiaron antes del sistema. Solo se guardan sus datos: no se crean
-          matrículas, notas ni cuentas de acceso.
-        </p>
-      </div>
+        <button type="button" className="btn-secondary" onClick={() => navigate('/exalumnos')}>
+          Volver a exalumnos
+        </button>
+      </PageHeading>
 
       {resultado && (
         <div
-          className="card flex items-start gap-3 border-green-200 bg-green-50 dark:bg-green-950"
+          className="aviso"
           role="status"
         >
-          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-600" />
           <div className="space-y-2">
-            <p className="font-medium text-green-900 dark:text-green-100">
+            <p className="font-bold">
               {resultado.importados} exalumnos importados
               {resultado.apoderados_creados
                 ? ` y ${resultado.apoderados_creados} apoderados registrados`
@@ -155,7 +156,7 @@ export default function ImportarExalumnosPage() {
           <Download className="h-4 w-4" /> Descargar plantilla
         </button>
         <details className="text-sm">
-          <summary className="cursor-pointer text-primary-600">Ver qué va en cada columna</summary>
+          <summary className="cursor-pointer font-bold text-(--app-enlace)">Ver qué va en cada columna</summary>
           <dl className="mt-2 grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
             {COLUMNAS.map(([c, ayuda, req]) => (
               <div key={c}>
@@ -163,7 +164,7 @@ export default function ImportarExalumnosPage() {
                   {c}
                   {req ? ' *' : ''}
                 </dt>
-                {ayuda && <dd className="inline text-gray-500"> — {ayuda}</dd>}
+                {ayuda && <dd className="inline text-gray-500">: {ayuda}</dd>}
               </div>
             ))}
           </dl>
@@ -195,9 +196,12 @@ export default function ImportarExalumnosPage() {
             disabled={!archivo || !!cargando}
             onClick={() => void revisar()}
           >
-            {cargando === 'revisar' ? 'Revisando…' : 'Revisar archivo'}
+            {cargando === 'revisar' ? <Guardando texto="Revisando…" /> : 'Revisar archivo'}
           </button>
         </div>
+        {subida && (
+          <KipuAvance {...subida} texto="Archivo subido" formato={(n) => `${Math.max(1, Math.round(n / 1024))} KB`} />
+        )}
         {error && (
           <p role="alert" className="rounded-lg border border-red-200 p-3 text-sm text-red-600">
             {error}
@@ -236,35 +240,35 @@ export default function ImportarExalumnosPage() {
           </label>
 
           <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
+            <table className="tabla">
               <thead>
-                <tr className="border-b text-left text-gray-500">
-                  <th className="py-2 pr-3">Fila</th>
-                  <th className="py-2 pr-3">Alumno</th>
-                  <th className="py-2 pr-3">DNI</th>
-                  <th className="py-2 pr-3">Situación</th>
-                  <th className="py-2 pr-3">Último año / grado</th>
-                  <th className="py-2">Revisión</th>
+                <tr>
+                  <th scope="col">Fila</th>
+                  <th scope="col">Alumno</th>
+                  <th scope="col">DNI</th>
+                  <th scope="col">Situación</th>
+                  <th scope="col">Último año / grado</th>
+                  <th scope="col">Revisión</th>
                 </tr>
               </thead>
               <tbody>
                 {filas.slice(0, MAX_VISIBLES).map((f) => (
                   <tr
                     key={f.fila}
-                    className={`border-b align-top ${f.errores.length ? 'bg-red-50 dark:bg-red-950/40' : ''}`}
+                    className={`align-top ${f.errores.length ? 'bg-red-50 dark:bg-red-950/40' : ''}`}
                   >
-                    <td className="py-2 pr-3 font-mono text-xs">{f.fila}</td>
-                    <td className="py-2 pr-3">
+                    <td className="tabular-nums">{f.fila}</td>
+                    <td>
                       {f.datos.apellido}, {f.datos.nombre}
                     </td>
-                    <td className="py-2 pr-3">{f.datos.dni || '—'}</td>
-                    <td className="py-2 pr-3">{ESTADOS_ALUMNO[f.datos.estado] || f.datos.estado}</td>
-                    <td className="py-2 pr-3">
+                    <td>{f.datos.dni || 'Sin registrar'}</td>
+                    <td>{ESTADOS_ALUMNO[f.datos.estado] || f.datos.estado}</td>
+                    <td>
                       {[f.datos.anio_ultimo_estudio, f.datos.ultimo_grado_cursado]
                         .filter(Boolean)
-                        .join(' · ') || '—'}
+                        .join(', ') || 'Sin registrar'}
                     </td>
-                    <td className="py-2">
+                    <td>
                       {f.errores.map((m) => (
                         <p key={m} className="text-red-700 dark:text-red-300">
                           ✕ {m}
@@ -300,7 +304,7 @@ export default function ImportarExalumnosPage() {
               disabled={!!vista.con_errores || !vista.validas || !!cargando}
               onClick={() => void importar()}
             >
-              {cargando === 'importar' ? 'Importando…' : `Importar ${vista.validas} exalumnos`}
+              {cargando === 'importar' ? <Guardando texto="Importando…" /> : `Importar ${vista.validas} exalumnos`}
             </button>
           </div>
         </section>

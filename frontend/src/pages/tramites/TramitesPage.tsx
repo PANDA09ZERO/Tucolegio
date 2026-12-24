@@ -1,6 +1,9 @@
+import PageHeading from '../../components/ui/PageHeading';
+import { EsqueletoLineas } from '../../components/ui/Esqueletos';
+import { useActualizar } from '../../hooks/useMovimiento';
+import { ErrorCarga } from '../../components/ui/KipuCargando';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus } from 'lucide-react';
 import DataTable from '../../components/ui/DataTable';
 import Modal from '../../components/ui/Modal';
 import Badge from '../../components/ui/Badge';
@@ -37,6 +40,7 @@ export default function TramitesPage() {
       setLoading(false);
     }
   };
+  useActualizar(() => void cargar());
   useEffect(() => {
     void cargar(); /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [filtro]);
@@ -82,7 +86,7 @@ export default function TramitesPage() {
           </p>
           <p className="text-xs text-gray-500">
             {t.dni ? 'DNI ' + t.dni : t.codigo_alumno}
-            {t.es_historico ? ' · Exalumno' : ''}
+            {t.es_historico ? ', exalumno' : ''}
           </p>
         </div>
       )
@@ -110,23 +114,32 @@ export default function TramitesPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Trámites y certificados</h1>
-        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          Pedidos de traslado, certificados de estudios y constancias de alumnos y exalumnos. Ábrelos para
-          avanzar su estado, adjuntar el documento o imprimir constancias.
-        </p>
-      </div>
-      <div className="card flex flex-col gap-3 sm:flex-row sm:items-center">
+      <PageHeading
+        title="Trámites y certificados"
+        description="Pedidos de traslado, certificados y constancias. Ábrelos para avanzar su estado, adjuntar el documento o imprimir."
+        principal={
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              setConsulta('');
+              setEncontrados([]);
+              setBuscar(true);
+            }}
+          >
+            Nuevo trámite
+          </button>
+        }
+      />
+      <div className="filtros">
         <SearchInput
           value={texto}
           onChange={setTexto}
           placeholder="Filtrar por alumno o DNI..."
-          className="w-full sm:w-72"
         />
         <select
           aria-label="Estado del trámite"
-          className="input-field w-full sm:w-56"
+          className="input-field"
           value={filtro}
           onChange={(e) => setFiltro(e.target.value)}
         >
@@ -138,25 +151,9 @@ export default function TramitesPage() {
           ))}
           <option value="">Todos</option>
         </select>
-        <button
-          type="button"
-          className="btn-primary flex items-center justify-center gap-2 sm:ml-auto"
-          onClick={() => {
-            setConsulta('');
-            setEncontrados([]);
-            setBuscar(true);
-          }}
-        >
-          <Plus className="h-4 w-4" /> Nuevo trámite
-        </button>
       </div>
       {error ? (
-        <div className="card text-red-600" role="alert">
-          {error}{' '}
-          <button className="btn-secondary ml-2" onClick={() => void cargar()}>
-            Reintentar
-          </button>
-        </div>
+        <ErrorCarga detalle={error} onReintentar={() => void cargar()} />
       ) : (
         <DataTable
           columns={columns}
@@ -183,9 +180,7 @@ export default function TramitesPage() {
             className="w-full"
           />
           {buscando && (
-            <p className="text-sm text-gray-500" role="status">
-              Buscando…
-            </p>
+            <EsqueletoLineas lineas={2} texto="Buscando" />
           )}
           {!buscando && debounced.trim().length >= 2 && !encontrados.length && (
             <p className="text-sm text-gray-500">

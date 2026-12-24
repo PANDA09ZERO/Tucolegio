@@ -30,18 +30,18 @@ export default function CreatedCredentialsModal({
     <Modal isOpen={credentials !== null} onClose={onClose} title="Credenciales creadas" size="md">
       {credentials && (
         <div className="space-y-4">
-          <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100">
+          <p className="aviso-ocre">
             La contraseña temporal se muestra una sola vez. Entrégala de forma segura: se pedirá cambiarla en
             el primer inicio de sesión.
           </p>
           <div>
-            <label className="mb-1 block text-sm font-medium">Usuario para iniciar sesión</label>
+            <label className="mb-1 block font-semibold">Usuario para iniciar sesión</label>
             <output className="block select-all break-all rounded-lg bg-gray-100 p-3 font-mono text-sm dark:bg-gray-800">
               {credentials.email}
             </output>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium">Contraseña temporal</label>
+            <label className="mb-1 block font-semibold">Contraseña temporal</label>
             <output className="block select-all break-all rounded-lg bg-gray-100 p-3 font-mono text-sm dark:bg-gray-800">
               {credentials.temporaryPassword}
             </output>

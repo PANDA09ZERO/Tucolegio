@@ -1,5 +1,5 @@
+import { Guardando } from '../../components/ui/KipuCargando';
 import React, { useState } from 'react';
-import { Archive, Edit } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Modal from '../../components/ui/Modal';
 import { alumnosApi } from '../../api/endpoints';
@@ -53,43 +53,43 @@ export default function HistorialPrevio({
   return (
     <section className="card" aria-labelledby="historial-previo-titulo">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h3 id="historial-previo-titulo" className="flex items-center gap-2 text-lg font-semibold">
-          <Archive className="h-5 w-5 text-primary-600" /> Historial previo al sistema
-        </h3>
+        <h2 id="historial-previo-titulo">
+          Historial previo al sistema
+        </h2>
         {editable && (
           <button
             type="button"
-            className="inline-flex min-h-11 items-center gap-1 text-sm text-primary-600"
+            className="enlace"
             onClick={() => {
               setForm(inicial());
               setAbierto(true);
             }}
           >
-            <Edit className="h-4 w-4" /> Editar
+            Editar historial
           </button>
         )}
       </div>
-      <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
+      <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div>
           <dt className="text-gray-500">Situación</dt>
-          <dd className="font-medium">{ESTADOS_ALUMNO[alumno.estado] || alumno.estado || '—'}</dd>
+          <dd className="font-semibold">{ESTADOS_ALUMNO[alumno.estado] || alumno.estado || 'Sin registrar'}</dd>
         </div>
         <div>
           <dt className="text-gray-500">Años de estudio</dt>
-          <dd className="font-medium">{anios}</dd>
+          <dd className="font-semibold">{anios}</dd>
         </div>
         <div>
           <dt className="text-gray-500">Último grado cursado</dt>
-          <dd className="font-medium">{alumno.ultimo_grado_cursado || 'Sin registrar'}</dd>
+          <dd className="font-semibold">{alumno.ultimo_grado_cursado || 'Sin registrar'}</dd>
         </div>
       </dl>
       {alumno.observaciones_historicas && (
-        <p className="mt-3 whitespace-pre-line text-sm text-gray-600 dark:text-gray-300">
+        <p className="mt-3 max-w-prose whitespace-pre-line">
           {alumno.observaciones_historicas}
         </p>
       )}
       {alumno.es_historico === 1 && (
-        <p className="mt-3 text-xs text-gray-500">
+        <p className="mt-3 max-w-prose text-gray-500">
           Exalumno registrado sin cuenta de acceso. Si vuelve a estudiar, matricúlalo desde Matrículas y
           pasará a la lista de alumnos actuales.
         </p>
@@ -102,11 +102,10 @@ export default function HistorialPrevio({
         }}
         title="Editar historial previo"
         size="md"
-        className="student-dialog"
       >
         <form onSubmit={guardar} className="space-y-4">
           <div>
-            <label htmlFor="hist-estado" className="mb-1 block text-sm font-medium">
+            <label htmlFor="hist-estado" className="mb-1 block font-semibold">
               Situación
             </label>
             <select
@@ -126,7 +125,7 @@ export default function HistorialPrevio({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label htmlFor="hist-ingreso" className="mb-1 block text-sm font-medium">
+              <label htmlFor="hist-ingreso" className="mb-1 block font-semibold">
                 Año de ingreso
               </label>
               <input
@@ -140,7 +139,7 @@ export default function HistorialPrevio({
               />
             </div>
             <div>
-              <label htmlFor="hist-ultimo" className="mb-1 block text-sm font-medium">
+              <label htmlFor="hist-ultimo" className="mb-1 block font-semibold">
                 Último año
               </label>
               <input
@@ -155,7 +154,7 @@ export default function HistorialPrevio({
             </div>
           </div>
           <div>
-            <label htmlFor="hist-grado" className="mb-1 block text-sm font-medium">
+            <label htmlFor="hist-grado" className="mb-1 block font-semibold">
               Último grado cursado
             </label>
             <input
@@ -168,7 +167,7 @@ export default function HistorialPrevio({
             />
           </div>
           <div>
-            <label htmlFor="hist-obs" className="mb-1 block text-sm font-medium">
+            <label htmlFor="hist-obs" className="mb-1 block font-semibold">
               Observaciones
             </label>
             <textarea
@@ -190,7 +189,7 @@ export default function HistorialPrevio({
               Cancelar
             </button>
             <button type="submit" className="btn-primary" disabled={saving}>
-              {saving ? 'Guardando…' : 'Guardar'}
+              {saving ? <Guardando /> : 'Guardar'}
             </button>
           </div>
         </form>

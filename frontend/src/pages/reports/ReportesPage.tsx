@@ -1,3 +1,7 @@
+import { mayuscula } from '../../utils/saludo';
+import { KipuDatos } from '../../components/ui/kipu';
+import { useActualizar } from '../../hooks/useMovimiento';
+import { ErrorCarga, MarcaPestana } from '../../components/ui/KipuCargando';
 import PageHeading from '../../components/ui/PageHeading';
 import { useEffect, useState } from 'react';
 import DataTable from '../../components/ui/DataTable';
@@ -12,10 +16,10 @@ export default function ReportesPage() {
     [reload, setReload] = useState(0);
   // Contexto global de periodo académico (vigente por defecto)
   const { periodoId: period } = usePeriodo();
+  useActualizar(() => setReload((n) => n + 1));
   useEffect(() => {
     let active = true;
     setLoading(true);
-    setData([]);
     setError('');
     const params = period ? { periodo_id: period } : {};
     const task =
@@ -31,7 +35,9 @@ export default function ReportesPage() {
         if (active) setData(r.data.data || []);
       })
       .catch((e) => {
-        if (active) setError(e.response?.data?.message || 'No se pudo cargar el reporte');
+        if (!active) return;
+        setData([]);
+        setError(e.response?.data?.message || 'No se pudo cargar el reporte');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -42,7 +48,7 @@ export default function ReportesPage() {
   }, [tab, period, reload]);
   const academic = [
     { key: 'periodo', label: 'Periodo', render: (r: any) => r.periodo || 'Sin periodo identificable' },
-    { key: 'grado', label: 'Grado', render: (r: any) => r.grado || 'Sin grado identificable' }
+    { key: 'grado', label: 'Grado', summary: true, render: (r: any) => r.grado || 'Sin grado identificable' }
   ];
   const student = { key: 'nombre', label: 'Alumno', render: (r: any) => `${r.nombre} ${r.apellido}` };
   const columns =
@@ -57,6 +63,7 @@ export default function ReportesPage() {
           },
           {
             key: 'promedio',
+            summary: true,
             label: 'Promedio de notas',
             render: (r: any) => r.promedio ?? 'No comparable sin escala'
           },
@@ -86,13 +93,13 @@ export default function ReportesPage() {
                 label: 'Matrículas activas del periodo vigente',
                 render: (r: any) => r.grado || 'Sin matrícula vigente'
               },
-              { key: 'tipo_riesgo', label: 'Riesgo' },
+              { key: 'tipo_riesgo', label: 'Riesgo', render: (r: any) => mayuscula(String(r.tipo_riesgo || '').replace(/_/g, ' ')) },
               { key: 'descripcion', label: 'Descripción' }
             ]
           : [
               { key: 'titulo', label: 'Título' },
               { key: 'categoria', label: 'Categoría' },
-              { key: 'estado', label: 'Estado' },
+              { key: 'estado', label: 'Estado', summary: true, render: (r: any) => mayuscula(r.estado || '') },
               { key: 'obligatorio', label: 'Obligatorio', render: (r: any) => (r.obligatorio ? 'Sí' : 'No') },
               {
                 key: 'fecha_subida',
@@ -100,14 +107,27 @@ export default function ReportesPage() {
                 render: (r: any) => new Date(r.fecha_subida).toLocaleDateString()
               }
             ];
+  // Un promedio por grado, solo con notas sobre 20: las demás escalas no se pueden mezclar.
+  const grados = new Map<string, { suma: number; notas: number }>();
+  if (tab === 'rendimiento')
+    for (const r of data) {
+      if (Number(r.escala_maxima) !== 20 || r.promedio == null || !r.grado) continue;
+      const g = grados.get(r.grado) || { suma: 0, notas: 0 };
+      g.suma += Number(r.promedio) * Number(r.total_notas);
+      g.notas += Number(r.total_notas);
+      grados.set(r.grado, g);
+    }
+  const promedios = [...grados]
+    .filter(([, g]) => g.notas > 0)
+    .map(([texto, g]) => ({ texto, valor: Number((g.suma / g.notas).toFixed(1)) }));
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <PageHeading
         title="Reportes"
         description="Consulta rendimiento, asistencia y los demás reportes del sistema."
       />
-      <div className="flex flex-wrap gap-3 justify-between">
-        <div className="flex flex-wrap gap-1 rounded-lg bg-gray-100 p-1">
+        <div className="mov-pestanas">
+          <MarcaPestana />
           {(
             [
               ['rendimiento', 'Rendimiento'],
@@ -118,30 +138,35 @@ export default function ReportesPage() {
           ).map(([key, label]) => (
             <button
               key={key}
-              onClick={() => setTab(key)}
-              className={`px-3 py-2 rounded-md text-sm ${tab === key ? 'bg-white text-primary-700 shadow-sm' : 'text-gray-600'}`}
+              onClick={() => {
+                if (key === tab) return;
+                setData([]);
+                setTab(key);
+              }}
+              aria-pressed={tab === key}
             >
               {label}
             </button>
           ))}
         </div>
-      </div>
       {error && (
-        <div role="alert" className="card text-red-600">
-          {error}
-          <button className="btn-secondary ml-3" onClick={() => setReload((v) => v + 1)}>
-            Reintentar
-          </button>
-        </div>
+        <ErrorCarga detalle={error} onReintentar={() => setReload((v) => v + 1)} />
       )}
       {tab === 'rendimiento' && (
-        <p className="text-sm text-gray-600">
+        <p className="max-w-prose text-gray-500">
           Promedios separados por periodo, grado, curso y escala; no constituyen una nota final. La aprobación
           requiere definir umbrales y ponderaciones. Las notas históricas sin escala permanecen identificadas.
         </p>
       )}
+      {promedios.length > 0 && (
+        <section className="panel-kipu" aria-labelledby="promedio-grado">
+          <h2 id="promedio-grado">Promedio por grado</h2>
+          <p className="mb-4">Todas las notas registradas sobre 20.</p>
+          <KipuDatos dibujar datos={promedios} />
+        </section>
+      )}
       {tab === 'asistencia' && (
-        <p className="text-sm text-gray-600">
+        <p className="max-w-prose text-gray-500">
           Varias clases pueden ocurrir el mismo día. Los registros antiguos ambiguos se muestran sin periodo
           al consultar todos; no se atribuyen a un periodo por suposición. El porcentaje cuenta únicamente
           registros presentes.

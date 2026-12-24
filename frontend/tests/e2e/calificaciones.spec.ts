@@ -1,11 +1,14 @@
 import {test, expect} from '@playwright/test';
-import { expectRecord, openCards } from './helpers';
+
+/** Las evaluaciones son botones: se elige una y debajo salen sus notas. */
+const elegir = (page: any, nombre: string) =>
+  page.getByRole('navigation', {name:'Evaluaciones'}).getByRole('button', {name:new RegExp('^' + nombre)}).click();
 
 async function login(page: any, id = 1) {
   await page.goto('/login');
   await page.locator('input[type=email]').fill(`user${id}@test.local`);
   await page.locator('input[type=password]').fill('originalTest');
-  await page.getByRole('button', {name:'Iniciar Sesión', exact:true}).click();
+  await page.getByRole('button', {name:'Ingresar', exact:true}).click();
   await expect(page).toHaveURL(/dashboard$/);
 }
 
@@ -16,17 +19,14 @@ test('calificaciones: administración usa ofertas y separa escalas, conserva cer
   // El periodo de consulta se muestra en la cabecera (se cambia en Módulos → Contexto académico).
   await expect(page.getByTitle('Cambiar periodo en Módulos → Contexto académico')).toContainText('Actual');
   await page.goto('/calificaciones/oferta/1');
-  // En celular cada alumno es una tarjeta desplegable con su nota dentro.
-  const mobile = info.project.name === 'mobile';
-  const show = async () => { if (mobile) await openCards(page); };
-  const select = page.getByRole('combobox', {name:'Evaluación', exact:true});
-  await select.selectOption('1'); await show();
+  const promedio = page.getByRole('list', {name:'Calificaciones'}).getByText(/^Promedio/);
+  await elegir(page, 'Diez');
   const note = page.getByRole('spinbutton', {name:'Nota de Usuario 11', exact:true});
   await expect(note).toHaveValue(/^9(?:\.0+)?$/);
-  await expectRecord(page, mobile, /^9\.00 \/ 10(?:\.0+)?$/);
-  await select.selectOption('2'); await show();
-  await expectRecord(page, mobile, /^18\.00 \/ 20(?:\.0+)?$/);
-  await select.selectOption('1'); await show();
+  await expect(promedio).toHaveText(/^Promedio 9(?:\.0+)? de 10$/);
+  await elegir(page, 'Veinte');
+  await expect(promedio).toHaveText(/^Promedio 18(?:\.0+)? de 20$/);
+  await elegir(page, 'Diez');
   await page.screenshot({path:info.outputPath('libro-escalas.png'), fullPage:true});
   const token = await page.evaluate(() => localStorage.getItem('token'));
   try {
@@ -34,10 +34,9 @@ test('calificaciones: administración usa ofertas y separa escalas, conserva cer
     const saved = page.waitForResponse(r => r.url().endsWith('/calificaciones/oferta/1/evaluacion/1/bulk') && r.request().method() === 'POST');
     await page.getByRole('button', {name:'Guardar notas', exact:true}).click();
     expect((await saved).status()).toBe(200);
-    await show();
-    await expectRecord(page, mobile, /^0\.00 \/ 10(?:\.0+)?$/);
+    await expect(promedio).toHaveText(/^Promedio 0(?:\.0+)? de 10$/);
     await page.reload();
-    await page.getByRole('combobox', {name:'Evaluación', exact:true}).selectOption('1'); await show();
+    await elegir(page, 'Diez');
     await expect(note).toHaveValue(/^0(?:\.0+)?$/);
   } finally {
     expect((await page.request.post('/api/calificaciones/oferta/1/evaluacion/1/bulk', {headers:{Authorization:'Bearer '+token}, data:{calificaciones:[{alumno_id:1, nota:9}]}})).status()).toBe(200);
@@ -79,8 +78,7 @@ test('calificaciones: errores visibles con reintento y creación protegida contr
     expect(requests).toBe(1);
   } finally { release(); await page.unroute(path); }
   const save = '**/api/calificaciones/oferta/1/evaluacion/1/bulk';
-  await page.getByRole('combobox', {name:'Evaluación', exact:true}).selectOption('1');
-  if (info.project.name === 'mobile') await openCards(page);
+  await elegir(page, 'Diez');
   await page.getByRole('spinbutton', {name:'Nota de Usuario 11', exact:true}).fill('8');
   await page.route(save, route => route.fulfill({status:500,contentType:'application/json',body:JSON.stringify({success:false,message:'No se pudo guardar la nota sintética'})}));
   await page.getByRole('button', {name:'Guardar notas', exact:true}).click();
@@ -89,18 +87,17 @@ test('calificaciones: errores visibles con reintento y creación protegida contr
   await page.unroute(save);
 });
 
-test('asistencia: docente histórico tiene todos los campos de solo consulta', async ({page}, info) => {
+test('asistencia: docente histórico tiene todos los campos de solo consulta', async ({page}) => {
   await login(page, 2);
   await page.goto('/asistencias/oferta/4');
   await page.getByLabel('Fecha', {exact:true}).fill('2025-10-14');
-  if (info.project.name === 'mobile') await openCards(page);
-  await expect(page.getByRole('combobox', {name:'Asistencia de Usuario 11', exact:true})).toBeDisabled();
-  await expect(page.getByRole('textbox', {name:'Observación de Usuario', exact:true})).toBeDisabled();
+  await expect(page.getByRole('group', {name:'Asistencia de Usuario 11', exact:true}).getByRole('button').first()).toBeDisabled();
+  // La observación aparece recién al marcar al alumno, y aquí no se puede marcar.
+  await expect(page.getByRole('button', {name:/^Agregar observación/})).toHaveCount(0);
   await expect(page.getByRole('button', {name:'Todos presentes', exact:true})).toBeDisabled();
   await page.goto('/calificaciones/oferta/4');
   await expect(page.getByText('Periodo histórico: solo consulta.', {exact:true})).toBeVisible();
   await expect(page.getByRole('button', {name:'Nueva evaluación', exact:true})).toBeDisabled();
-  if (info.project.name === 'mobile') await openCards(page);
   await expect(page.getByRole('spinbutton', {name:'Nota de Usuario 11', exact:true})).toBeDisabled();
 });
 

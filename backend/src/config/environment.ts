@@ -1,5 +1,6 @@
 import dotenv from 'dotenv';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { isIP } from 'net';
 
@@ -18,6 +19,8 @@ export function integerSetting(env: Environment, key: string, fallback: number, 
   return value;
 }
 export function uploadDirectory(env: Environment = process.env) {
+  // En Vercel el disco es temporal: solo sirve de paso, el archivo queda en documentos_archivos.
+  if (env.VERCEL) return os.tmpdir();
   if (env.UPLOAD_DIRECTORY && !path.isAbsolute(env.UPLOAD_DIRECTORY))
     throw new Error('UPLOAD_DIRECTORY debe ser una ruta absoluta');
   if (env.NODE_ENV === 'production' && !env.UPLOAD_DIRECTORY)
@@ -36,8 +39,13 @@ export function applicationSettings(env: Environment = process.env) {
   if (env.NODE_ENV && !['development', 'test', 'production'].includes(env.NODE_ENV))
     throw new Error('NODE_ENV inválido');
   const production = env.NODE_ENV === 'production';
+  // Vercel informa sus propios dominios; CORS_ORIGINS solo hace falta para un dominio aparte.
+  const vercel = [env.VERCEL_PROJECT_PRODUCTION_URL, env.VERCEL_BRANCH_URL, env.VERCEL_URL]
+    .filter((host) => env.VERCEL && host)
+    .map((host) => `https://${host}`);
   const origins = (env.CORS_ORIGINS || (production ? '' : 'http://localhost:5173,http://localhost:3001'))
     .split(',')
+    .concat(vercel)
     .map((s) => s.trim())
     .filter(Boolean);
   if (
@@ -90,7 +98,8 @@ export function applicationSettings(env: Environment = process.env) {
   return {
     production,
     origins,
-    trustProxy: proxies.length ? proxies : (false as false),
+    // Vercel reemplaza X-Forwarded-For con la IP real y no se puede llegar a la función sin pasar por él.
+    trustProxy: proxies.length ? proxies : env.VERCEL ? 1 : (false as false),
     institutionalEmailDomain: institutionalEmailDomain(env),
     port: integerSetting(env, 'PORT', 3000, 0, 65535),
     uploadDirectory: uploadDirectory(env),

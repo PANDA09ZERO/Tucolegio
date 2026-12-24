@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Search, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Search, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { KipuPequeno } from './KipuCargando';
 import { consultaApi, type PersonaDni } from '../../api/endpoints';
 
 interface Props {
@@ -58,7 +59,7 @@ export default function DniLookupField({ id, value, onChange, onFound }: Props) 
 
   return (
     <div className="sm:col-span-2">
-      <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-1">
+      <label htmlFor={id} className="mb-1 block font-semibold">
         DNI
       </label>
       <div className="flex gap-2">
@@ -88,7 +89,7 @@ export default function DniLookupField({ id, value, onChange, onFound }: Props) 
           aria-label="Buscar DNI en RENIEC"
         >
           {estado.tipo === 'cargando' ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <KipuPequeno />
           ) : (
             <Search className="h-4 w-4" />
           )}

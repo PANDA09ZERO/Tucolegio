@@ -1,40 +1,7 @@
-.student-records .record-student-choice {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
-  min-height: 5rem;
-  padding: 1rem;
-  border: 1px solid var(--color-gray-200);
-  border-radius: 1rem;
-  background: var(--color-gray-50);
-}
-.student-records .record-student-choice[aria-pressed='true'] {
-  border-color: var(--color-gray-500);
-}
-.record-intro-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-.record-intro-grid > :first-child {
-  grid-column: 1 / -1;
-}
-.record-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.record-tabs button {
-  flex: 1 1 9rem;
-  font-size: 0.8rem;
-}
 .record-course {
   min-width: 0;
-  border: 1px solid var(--color-gray-200);
-  background: white;
-  padding: 1rem;
-  border-radius: 1.25rem;
+  border-top: 1px solid var(--app-line);
+  padding: 0.875rem 0;
 }
 .record-evaluation {
   display: flex;
@@ -42,7 +9,7 @@
   justify-content: space-between;
   gap: 1rem;
   min-width: 0;
-  border-top: 1px solid var(--color-gray-100);
+  border-top: 1px solid var(--app-line);
   padding-top: 0.75rem;
 }
 .record-score {
@@ -54,27 +21,10 @@
   font-variant-numeric: tabular-nums;
   font-size: 1.15rem;
 }
-.dark .record-course {
-  background: var(--color-gray-900);
-  border-color: var(--color-gray-700);
-}
-.dark .record-evaluation {
-  border-color: var(--color-gray-700);
-}
-.dark .student-records .record-student-choice {
-  background: var(--color-gray-900);
-  border-color: var(--color-gray-700);
-}
-.dark .student-records .record-student-choice[aria-pressed='true'] {
-  border-color: var(--color-gray-400);
-}
 .student-report-print {
   display: none;
 }
 @media (max-width: 359px) {
-  .record-intro-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .record-score {
     max-width: 6.5rem;
     flex-shrink: 1;
@@ -187,11 +137,4 @@
   .report-footer span {
     display: block;
   }
-}
-.dark .student-records .btn-primary {
-  background: var(--color-gray-700);
-  color: var(--color-gray-100);
-}
-.dark .student-records .btn-primary:hover {
-  background: var(--color-gray-600);
 }

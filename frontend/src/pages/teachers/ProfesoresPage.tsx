@@ -1,7 +1,9 @@
+import { useActualizar } from '../../hooks/useMovimiento';
+import { ErrorCarga, Guardando } from '../../components/ui/KipuCargando';
 import { DirectoryHeader, PersonCard } from '../../components/ui/PeopleDirectory';
 import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Edit, Trash2, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import DataTable from '../../components/ui/DataTable';
 import Modal from '../../components/ui/Modal';
 import DniLookupField from '../../components/ui/DniLookupField';
@@ -46,6 +48,7 @@ export default function ProfesoresPage() {
     fecha_ingreso: ''
   });
 
+  useActualizar(() => void loadData());
   useEffect(() => {
     void loadData();
     return () => {
@@ -57,7 +60,6 @@ export default function ProfesoresPage() {
     const current = ++sequence.current;
     setLoading(true);
     setLoadError('');
-    setProfesores([]);
     try {
       const res = await profesoresApi.getAll({ page, limit: 20, search: debouncedSearch });
       if (current !== sequence.current) return;
@@ -161,17 +163,16 @@ export default function ProfesoresPage() {
   };
 
   const actions = (p: Profesor) => (
-    <div className="person-actions flex flex-wrap gap-1">
+    <>
       <button
         type="button"
         onClick={(e) => {
           e.stopPropagation();
           navigate(`/profesores/${p.id}`);
         }}
-        className="inline-flex items-center gap-2 rounded-lg px-2 text-sm text-primary-700 hover:bg-primary-50 dark:hover:bg-gray-800"
+        className="enlace"
         aria-label={`Ver profesor ${p.nombre} ${p.apellido}`}
       >
-        <Eye className="h-4 w-4" />
         Ver
       </button>
       <button
@@ -180,10 +181,9 @@ export default function ProfesoresPage() {
           e.stopPropagation();
           void openEdit(p);
         }}
-        className="inline-flex items-center gap-2 rounded-lg px-2 text-sm text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800"
+        className="enlace"
         aria-label={`Editar profesor ${p.nombre} ${p.apellido}`}
       >
-        <Edit className="h-4 w-4" />
         Editar
       </button>
       <button
@@ -193,18 +193,19 @@ export default function ProfesoresPage() {
           e.stopPropagation();
           setDeleteId(p.id);
         }}
-        className="rounded-lg px-2 text-red-600 disabled:opacity-40 dark:text-red-400"
+        className="enlace enlace-rojo"
         aria-label={`Desactivar profesor ${p.nombre} ${p.apellido}`}
       >
-        <Trash2 className="h-4 w-4" />
+        Desactivar
       </button>
-    </div>
+    </>
   );
   const columns = [
     { key: 'nombre', label: 'Nombre', render: (p: Profesor) => `${p.nombre} ${p.apellido}` },
     { key: 'email', label: 'Email' },
     {
       key: 'especialidad',
+      summary: true,
       label: 'Especialidad',
       render: (p: Profesor) => p.especialidad || 'Sin registrar'
     },
@@ -217,14 +218,14 @@ export default function ProfesoresPage() {
       key: 'activo',
       label: 'Estado',
       render: (p: Profesor) => (
-        <Badge variant={p.activo ? 'success' : 'danger'}>{p.activo ? 'Activo' : 'Inactivo'}</Badge>
+        <Badge variant={p.activo ? 'success' : 'default'}>{p.activo ? 'Activo' : 'Inactivo'}</Badge>
       )
     },
     { key: 'acciones', label: '', render: actions }
   ];
 
   return (
-    <div className="people-directory mx-auto max-w-7xl space-y-5">
+    <div className="space-y-5">
       <DirectoryHeader
         title="Profesores"
         description="Consulta los profesores activos y gestiona sus perfiles y asignaciones."
@@ -239,14 +240,12 @@ export default function ProfesoresPage() {
             setEditing(null);
             setShowModal(true);
           }}
-          className="btn-primary flex items-center gap-2 whitespace-nowrap"
+          className="btn-primary"
         >
-          <Plus className="w-4 h-4" /> Nuevo Profesor
+          Nuevo Profesor
         </button>
       </DirectoryHeader>
-      <section className="card">
-        <p className="mb-2 block text-sm font-medium">Buscar profesores</p>
-        <div>
+      <div className="filtros">
           <SearchInput
             value={search}
             onChange={(value) => {
@@ -255,15 +254,9 @@ export default function ProfesoresPage() {
             }}
             placeholder="Buscar profesor..."
           />
-        </div>
-      </section>
+      </div>
       {loadError && (
-        <div role="alert" className="card text-red-600 dark:text-red-400">
-          <p>{loadError}</p>
-          <button className="btn-secondary mt-2" onClick={() => void loadData()}>
-            Reintentar
-          </button>
-        </div>
+        <ErrorCarga detalle={loadError} onReintentar={() => void loadData()} />
       )}
       {!loadError && (
         <DataTable
@@ -286,6 +279,7 @@ export default function ProfesoresPage() {
           totalPages={totalPages}
           total={total}
           onPageChange={setPage}
+          sinAbrir
           onRowClick={(profesor) => navigate(`/profesores/${profesor.id}`)}
           isLoading={loading}
           emptyMessage="No se encontraron profesores"
@@ -293,7 +287,6 @@ export default function ProfesoresPage() {
       )}
       <Modal
         isOpen={showModal}
-        className="people-dialog"
         onClose={() => {
           if (!saving) {
             setShowModal(false);
@@ -315,7 +308,7 @@ export default function ProfesoresPage() {
                 />
               )}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Nombre *</label>
+                <label className="mb-1 block font-semibold">Nombre *</label>
                 <input
                   aria-label="Nombre"
                   readOnly={!!editing}
@@ -328,7 +321,7 @@ export default function ProfesoresPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Apellido *</label>
+                <label className="mb-1 block font-semibold">Apellido *</label>
                 <input
                   aria-label="Apellido"
                   readOnly={!!editing}
@@ -342,7 +335,7 @@ export default function ProfesoresPage() {
               </div>
               {editing ? (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Usuario de acceso</label>
+                  <label className="mb-1 block font-semibold">Usuario de acceso</label>
                   <input
                     aria-label="Usuario de acceso"
                     readOnly
@@ -352,14 +345,14 @@ export default function ProfesoresPage() {
                   />
                 </div>
               ) : (
-                <p className="sm:col-span-2 rounded-lg bg-blue-50 p-3 text-sm text-blue-900 dark:bg-blue-950 dark:text-blue-100">
+                <p className="sm:col-span-2 aviso-suave">
                   El usuario institucional y la contraseña temporal se generarán al registrar la cuenta. No se
                   crea un buzón de correo.
                 </p>
               )}
               {editing && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="mb-1 block font-semibold">
                     Contraseña {editing ? '(opcional)' : '*'}
                   </label>
                   <div className="relative">
@@ -387,7 +380,7 @@ export default function ProfesoresPage() {
               )}
               {editing && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">DNI</label>
+                  <label className="mb-1 block font-semibold">DNI</label>
                   <input
                     aria-label="DNI"
                     readOnly={!!editing}
@@ -400,7 +393,7 @@ export default function ProfesoresPage() {
                 </div>
               )}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Teléfono</label>
+                <label className="mb-1 block font-semibold">Teléfono</label>
                 <input
                   aria-label="Teléfono"
                   readOnly={!!editing}
@@ -413,7 +406,7 @@ export default function ProfesoresPage() {
               </div>
               {!editing && (
                 <div className="sm:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Dirección</label>
+                  <label className="mb-1 block font-semibold">Dirección</label>
                   <input
                     aria-label="Dirección"
                     type="text"
@@ -425,7 +418,7 @@ export default function ProfesoresPage() {
                 </div>
               )}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Especialidad</label>
+                <label className="mb-1 block font-semibold">Especialidad</label>
                 <input
                   aria-label="Especialidad"
                   type="text"
@@ -436,7 +429,7 @@ export default function ProfesoresPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Título Profesional</label>
+                <label className="mb-1 block font-semibold">Título Profesional</label>
                 <input
                   aria-label="Título Profesional"
                   type="text"
@@ -447,7 +440,7 @@ export default function ProfesoresPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Fecha de Ingreso</label>
+                <label className="mb-1 block font-semibold">Fecha de Ingreso</label>
                 <input
                   aria-label="Fecha de Ingreso"
                   type="date"
@@ -494,7 +487,7 @@ export default function ProfesoresPage() {
               Cancelar
             </button>
             <button type="submit" className="btn-primary" disabled={saving}>
-              {saving ? 'Guardando…' : editing ? 'Actualizar' : 'Registrar'}
+              {saving ? <Guardando /> : editing ? 'Actualizar' : 'Registrar'}
             </button>
           </div>
         </form>

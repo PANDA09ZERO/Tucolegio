@@ -1,8 +1,10 @@
+import { EsqueletoTarjetas } from '../../components/ui/Esqueletos';
+import { useActualizar } from '../../hooks/useMovimiento';
+import { ErrorCarga, Guardando } from '../../components/ui/KipuCargando';
 import PageHeading from '../../components/ui/PageHeading';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import React, { useEffect, useState } from 'react';
-import { Plus, Edit, Trash2 } from 'lucide-react';
 import Badge from '../../components/ui/Badge';
 import Modal from '../../components/ui/Modal';
 import { periodosApi } from '../../api/endpoints';
@@ -44,6 +46,8 @@ export default function PeriodosPage() {
       setLoading(false);
     }
   };
+
+  useActualizar(() => void loadPeriodos());
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,52 +94,53 @@ export default function PeriodosPage() {
     <div className="space-y-4">
       <PageHeading
         title="Periodos académicos"
-        description="Consulta los calendarios vigentes e históricos y el detalle de cada periodo."
+        description="Solo uno puede estar vigente. Consulta el detalle de cada periodo."
+        principal={
+          isAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                setFormData({ nombre: '', fecha_inicio: '', fecha_fin: '', activo: false });
+                setEditing(null);
+                setShowModal(true);
+              }}
+              className="btn-primary"
+            >
+              Nuevo Periodo
+            </button>
+          )
+        }
       />
       {error && (
-        <div role="alert" className="card text-red-600">
-          {error}
-          <button onClick={loadPeriodos} className="btn-secondary ml-3">
-            Reintentar
-          </button>
-        </div>
+        <ErrorCarga detalle={error} onReintentar={loadPeriodos} />
       )}
-      {loading && <p role="status">Cargando periodos…</p>}
-      {isAdmin && (
-        <div className="flex justify-end">
-          <button
-            onClick={() => {
-              setFormData({ nombre: '', fecha_inicio: '', fecha_fin: '', activo: false });
-              setEditing(null);
-              setShowModal(true);
-            }}
-            className="btn-primary flex items-center gap-2"
-          >
-            <Plus className="w-4 h-4" /> Nuevo Periodo
-          </button>
-        </div>
-      )}
-
       {!loading && !error && !periodos.length && (
         <div className="card text-gray-500">No hay periodos disponibles.</div>
       )}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {loading && !periodos.length && <EsqueletoTarjetas cantidad={3} texto="Cargando periodos" />}
+      <div className="filas">
         {periodos.map((p) => (
-          <div key={p.id} className="card">
-            <div className="flex items-start justify-between">
+          <div key={p.id} className="fila">
+            <div className="flex flex-1 items-center justify-between gap-4 sm:justify-start sm:gap-8">
               <div>
-                <h3 className="font-semibold text-gray-900">{p.nombre}</h3>
-                <p className="text-sm text-gray-500 mt-1">
+                <h2 className="text-lg! font-semibold">{p.nombre}</h2>
+                <p className="text-gray-500">
                   {p.fecha_inicio.slice(0, 10).split('-').reverse().join('/')} -{' '}
                   {p.fecha_fin.slice(0, 10).split('-').reverse().join('/')}
                 </p>
               </div>
-              {p.activo ? <Badge variant="success">Activo</Badge> : <Badge variant="default">Inactivo</Badge>}
+              <Badge variant={p.activo ? 'success' : 'default'}>
+                {p.activo
+                  ? 'Vigente'
+                  : new Date(`${p.fecha_fin.slice(0, 10)}T23:59:59`) < new Date()
+                    ? 'Histórico'
+                    : 'Inactivo'}
+              </Badge>
             </div>
-            <div className="flex flex-wrap gap-2 mt-4">
+            <div className="flex flex-wrap items-center gap-1">
               <Link
                 to={`/periodos/${p.id}`}
-                className="btn-secondary text-xs py-1 px-2"
+                className="enlace"
                 aria-label={`Ver detalle de ${p.nombre}`}
               >
                 Ver detalle
@@ -153,15 +158,15 @@ export default function PeriodosPage() {
                       });
                       setShowModal(true);
                     }}
-                    className="btn-secondary text-xs py-1 px-2 flex items-center gap-1"
+                    className="enlace"
                   >
-                    <Edit className="w-3 h-3" /> Editar
+                    Editar
                   </button>
                   <button
                     onClick={() => handleDelete(p.id)}
-                    className="text-xs py-1 px-2 text-red-600 hover:bg-red-50 rounded flex items-center gap-1"
+                    className="enlace enlace-rojo"
                   >
-                    <Trash2 className="w-3 h-3" /> Eliminar
+                    Eliminar
                   </button>
                 </>
               )}
@@ -179,7 +184,7 @@ export default function PeriodosPage() {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="period-name" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="period-name" className="mb-1 block font-semibold">
               Nombre *
             </label>
             <input
@@ -198,7 +203,7 @@ export default function PeriodosPage() {
           )}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="period-start" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="period-start" className="mb-1 block font-semibold">
                 Inicio *
               </label>
               <input
@@ -211,7 +216,7 @@ export default function PeriodosPage() {
               />
             </div>
             <div>
-              <label htmlFor="period-end" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="period-end" className="mb-1 block font-semibold">
                 Fin *
               </label>
               <input
@@ -250,7 +255,7 @@ export default function PeriodosPage() {
               Cancelar
             </button>
             <button type="submit" disabled={saving} className="btn-primary">
-              {saving ? 'Guardando…' : editing ? 'Actualizar' : 'Crear'}
+              {saving ? <Guardando /> : editing ? 'Actualizar' : 'Crear'}
             </button>
           </div>
         </form>

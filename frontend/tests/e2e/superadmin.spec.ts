@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 test('superadministrador: acceso separado, contraseña y suspensión reversible',async({page},info)=>{
- await page.goto('/login');await page.locator('input[type=email]').fill('user31@test.local');await page.locator('input[type=password]').fill('originalTest');await page.getByRole('button',{name:'Iniciar Sesión',exact:true}).click();
+ await page.goto('/login');await page.locator('input[type=email]').fill('user31@test.local');await page.locator('input[type=password]').fill('originalTest');await page.getByRole('button',{name:'Ingresar',exact:true}).click();
  await expect(page).toHaveURL(/dashboard$/);const token=await page.evaluate(()=>localStorage.getItem('token'));
  const maintenance=async(suspended:boolean)=>page.request.put('/api/superadministracion/suspension',{headers:{Authorization:'Bearer '+token},data:{suspended,password:'originalTest'}});
  try{

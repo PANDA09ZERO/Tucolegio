@@ -1,8 +1,9 @@
+import PageHeading from '../../components/ui/PageHeading';
+import { useActualizar } from '../../hooks/useMovimiento';
+import { ErrorCarga } from '../../components/ui/KipuCargando';
 import { useEffect, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
 import SearchInput from '../../components/ui/SearchInput';
 import DataTable from '../../components/ui/DataTable';
-import '../../components/ui/people-directory.css';
 import { profesoresApi } from '../../api/endpoints';
 export default function ProfesorApoderadosPage() {
   const [apoderados, setApoderados] = useState<any[]>([]),
@@ -10,11 +11,11 @@ export default function ProfesorApoderadosPage() {
     [loadError, setLoadError] = useState(''),
     [loading, setLoading] = useState(true),
     [reload, setReload] = useState(0);
+  useActualizar(() => setReload((n) => n + 1));
   useEffect(() => {
     let active = true;
     setLoading(true);
     setLoadError('');
-    setApoderados([]);
     profesoresApi
       .getMisApoderados()
       .then((r) => {
@@ -46,40 +47,30 @@ export default function ProfesorApoderadosPage() {
     { key: 'nombre', label: 'Apoderado', render: (a: any) => `${a.nombre} ${a.apellido}` },
     { key: 'email', label: 'Correo' },
     { key: 'telefono', label: 'Teléfono', render: (a: any) => a.telefono || 'Sin registrar' },
-    { key: 'alumno_nombre', label: 'Alumno', render: (a: any) => `${a.alumno_nombre} ${a.alumno_apellido}` },
+    { key: 'alumno_nombre', label: 'Alumno', summary: true, render: (a: any) => `${a.alumno_nombre} ${a.alumno_apellido}` },
     { key: 'grado', label: 'Grado' },
     { key: 'parentesco', label: 'Parentesco' }
   ];
   return (
-    <div className="people-directory mx-auto max-w-7xl space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold">Apoderados de mis alumnos</h1>
-          <p className="mt-1 text-sm text-gray-500">
-            Contactos vinculados a los alumnos dentro de tus asignaciones.
-          </p>
-        </div>
+    <div className="space-y-5">
+      <PageHeading
+        title="Apoderados de mis alumnos"
+        description="Contactos vinculados a los alumnos dentro de tus asignaciones."
+      >
         <button
           type="button"
           disabled={loading}
           onClick={() => setReload((n) => n + 1)}
-          className="btn-secondary gap-2"
+          className="btn-secondary"
         >
-          <RefreshCw className="h-4 w-4" />
           Actualizar lista
         </button>
-      </header>
-      <section className="card">
-        <p className="mb-2 text-sm font-medium">Buscar apoderado o alumno</p>
+      </PageHeading>
+      <div className="filtros">
         <SearchInput value={search} onChange={setSearch} placeholder="Buscar apoderado o alumno..." />
-      </section>
+      </div>
       {loadError ? (
-        <div role="alert" className="card text-red-600 dark:text-red-400">
-          <p>{loadError}</p>
-          <button type="button" className="btn-secondary mt-3" onClick={() => setReload((n) => n + 1)}>
-            Reintentar
-          </button>
-        </div>
+        <ErrorCarga detalle={loadError} onReintentar={() => setReload((n) => n + 1)} />
       ) : (
         <DataTable
           className="people-table"
@@ -92,7 +83,7 @@ export default function ProfesorApoderadosPage() {
               : 'No hay apoderados vinculados a tus alumnos.'
           }
           renderMobileCard={(a) => (
-            <article className="min-w-0 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+            <article className="min-w-0">
               <h2 className="break-words font-semibold">
                 {a.nombre} {a.apellido}
               </h2>
@@ -103,7 +94,7 @@ export default function ProfesorApoderadosPage() {
                   {a.alumno_nombre} {a.alumno_apellido}
                 </p>
                 <p className="mt-1 text-gray-500">
-                  {[a.grado, a.parentesco].filter(Boolean).join(' · ') || 'Sin información adicional'}
+                  {[a.grado, a.parentesco].filter(Boolean).join(', ') || 'Sin información adicional'}
                 </p>
               </div>
             </article>

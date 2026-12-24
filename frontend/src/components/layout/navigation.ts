@@ -1,9 +1,13 @@
 import {
-  LayoutDashboard,
+  Home,
   Users,
   GraduationCap,
   BookOpen,
-  ClipboardCheck,
+  ListChecks,
+  BookText,
+  CalendarClock,
+  CalendarRange,
+  UserRound,
   FileText,
   AlertTriangle,
   BarChart3,
@@ -11,6 +15,7 @@ import {
   School,
   DollarSign,
   Layers,
+  Shield,
   ShieldAlert,
   Bell,
   Archive,
@@ -33,8 +38,7 @@ export type NavigationItem = NavigationLink | NavigationGroup;
 
 // Menú lateral de cada rol. Para agregar una opción se añade aquí y su ruta en App.tsx.
 const adminMenu: NavigationItem[] = [
-  { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { to: '/perfil', icon: Users, label: 'Mi perfil' },
+  { to: '/dashboard', icon: Home, label: 'Dashboard' },
   {
     label: 'Institución',
     icon: School,
@@ -52,56 +56,57 @@ const adminMenu: NavigationItem[] = [
     children: [
       { to: '/cursos', icon: BookOpen, label: 'Cursos' },
       { to: '/admin/configuracion-academica', icon: Layers, label: 'Estructura Académica' },
-      { to: '/horarios', icon: Calendar, label: 'Horarios' },
-      { to: '/periodos', icon: Calendar, label: 'Periodos' }
+      { to: '/horarios', icon: CalendarClock, label: 'Horarios' },
+      { to: '/periodos', icon: CalendarRange, label: 'Periodos' }
     ]
   },
-  { to: '/calificaciones', icon: ClipboardCheck, label: 'Calificaciones' },
+  { to: '/calificaciones', icon: BookText, label: 'Calificaciones' },
+  { to: '/asistencias', icon: ListChecks, label: 'Asistencia' },
   { to: '/calendario', icon: Calendar, label: 'Calendario' },
-  { to: '/asistencias', icon: ClipboardCheck, label: 'Asistencia' },
   { to: '/documentos', icon: FileText, label: 'Documentos' },
   { to: '/alertas', icon: AlertTriangle, label: 'Alertas' },
   { to: '/incidencias', icon: ShieldAlert, label: 'Incidencias' },
   { to: '/reportes', icon: BarChart3, label: 'Reportes' },
   { to: '/admin/notificaciones', icon: Bell, label: 'Notificaciones' },
-  { to: '/admin/usuarios', icon: Users, label: 'Usuarios' },
+  { to: '/admin/usuarios', icon: UserRound, label: 'Usuarios' },
   { to: '/admin/matriculas', icon: FileText, label: 'Matrículas' },
-  { to: '/admin/pagos', icon: DollarSign, label: 'Pagos' }
+  { to: '/admin/pagos', icon: DollarSign, label: 'Pagos' },
+  { to: '/perfil', icon: UserRound, label: 'Mi perfil' }
 ];
 
 const profesorMenu: NavigationLink[] = [
-  { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { to: '/profesor/perfil', icon: Users, label: 'Mi perfil' },
-  { to: '/alumnos', icon: Users, label: 'Mis Alumnos' },
-  { to: '/horarios', icon: Calendar, label: 'Mis horarios' },
-  { to: '/profesor/notificaciones', icon: FileText, label: 'Mis notificaciones' },
-  { to: '/profesor/apoderados', icon: Users, label: 'Apoderados' },
+  { to: '/dashboard', icon: Home, label: 'Dashboard' },
   { to: '/cursos', icon: BookOpen, label: 'Mis Cursos' },
-  { to: '/periodos', icon: Calendar, label: 'Mis periodos' },
-  { to: '/calificaciones', icon: ClipboardCheck, label: 'Calificaciones' },
+  { to: '/asistencias', icon: ListChecks, label: 'Asistencia' },
+  { to: '/calificaciones', icon: BookText, label: 'Calificaciones' },
+  { to: '/alumnos', icon: Users, label: 'Mis Alumnos' },
+  { to: '/profesor/apoderados', icon: Users, label: 'Apoderados' },
+  { to: '/horarios', icon: CalendarClock, label: 'Mis horarios' },
   { to: '/calendario', icon: Calendar, label: 'Calendario' },
-  { to: '/asistencias', icon: ClipboardCheck, label: 'Asistencia' },
+  { to: '/periodos', icon: CalendarRange, label: 'Mis periodos' },
   { to: '/alertas', icon: AlertTriangle, label: 'Alertas' },
-  { to: '/incidencias', icon: ShieldAlert, label: 'Incidencias' }
+  { to: '/incidencias', icon: ShieldAlert, label: 'Incidencias' },
+  { to: '/profesor/notificaciones', icon: Bell, label: 'Mis notificaciones' },
+  { to: '/profesor/perfil', icon: UserRound, label: 'Mi perfil' }
 ];
 
 const alumnoMenu: NavigationLink[] = [
-  { to: '/dashboard', icon: LayoutDashboard, label: 'Mi panel' },
-  { to: '/estudiante/perfil', icon: Users, label: 'Mi perfil' },
+  { to: '/dashboard', icon: Home, label: 'Mi panel' },
   { to: '/estudiante/cursos', icon: BookOpen, label: 'Mis cursos' },
-  { to: '/estudiante/calificaciones', icon: ClipboardCheck, label: 'Mis calificaciones' },
-  { to: '/estudiante/asistencia', icon: ClipboardCheck, label: 'Mi asistencia' },
-  { to: '/estudiante/horarios', icon: Calendar, label: 'Mis horarios' },
+  { to: '/estudiante/calificaciones', icon: BookText, label: 'Mis calificaciones' },
+  { to: '/estudiante/asistencia', icon: ListChecks, label: 'Mi asistencia' },
+  { to: '/estudiante/horarios', icon: CalendarClock, label: 'Mis horarios' },
   { to: '/calendario', icon: Calendar, label: 'Calendario' },
   { to: '/estudiante/pagos', icon: DollarSign, label: 'Mis pagos' },
   { to: '/alertas', icon: AlertTriangle, label: 'Mis alertas' },
-  { to: '/estudiante/notificaciones', icon: FileText, label: 'Mis notificaciones' }
+  { to: '/estudiante/notificaciones', icon: Bell, label: 'Mis notificaciones' },
+  { to: '/estudiante/perfil', icon: UserRound, label: 'Mi perfil' }
 ];
 
 const apoderadoMenu: NavigationLink[] = [
-  { to: '/familia/perfil', icon: Users, label: 'Mi perfil' },
   { to: '/familia/alumnos', icon: Users, label: 'Estudiantes a mi cargo' },
-  { to: '/familia/notificaciones', icon: FileText, label: 'Mis notificaciones' }
+  { to: '/familia/notificaciones', icon: Bell, label: 'Mis notificaciones' },
+  { to: '/familia/perfil', icon: UserRound, label: 'Mi perfil' }
 ];
 
 // El menú lateral y la página de módulos usan esta lista; los permisos reales los decide el servidor.
@@ -119,6 +124,6 @@ export function getNavigationMenu(role?: string, systemRole?: string): Navigatio
   if (!base.length) return [];
   const result = [...base];
   return role === 'administrador' && systemRole === 'superadministrador'
-    ? [{ to: '/superadministracion', icon: School, label: 'Control del sistema' }, ...result]
+    ? [{ to: '/superadministracion', icon: Shield, label: 'Control del sistema' }, ...result]
     : result;
 }

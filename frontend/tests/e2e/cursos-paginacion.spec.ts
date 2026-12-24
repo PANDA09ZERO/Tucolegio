@@ -4,7 +4,7 @@ async function login(page: Page) {
   await page.goto('/login');
   await page.locator('input[type=email]').fill('user1@test.local');
   await page.locator('input[type=password]').fill('originalTest');
-  await page.getByRole('button', { name: 'Iniciar Sesión', exact: true }).click();
+  await page.getByRole('button', { name: 'Ingresar', exact: true }).click();
   await expect(page).not.toHaveURL(/login$/);
 }
 
@@ -19,10 +19,10 @@ test('cursos: el catálogo pagina con anterior/siguiente y al filtrar vuelve a l
   await login(page);
   await page.goto('/cursos');
   await page.getByRole('button', { name: 'Catálogo de cursos' }).click();
-  const paginas = page.getByRole('navigation', { name: 'Páginas del catálogo' });
+  const paginas = page.getByRole('main');
 
   await expect(page.getByText('Curso de la página 1')).toBeVisible();
-  await expect(paginas.getByText('Página 1 de 2')).toBeVisible();
+  await expect(paginas.getByText('1 de 2', { exact: true })).toBeVisible();
   await expect(paginas.getByRole('button', { name: 'Página anterior' })).toBeDisabled();
 
   await paginas.getByRole('button', { name: 'Página siguiente' }).click();

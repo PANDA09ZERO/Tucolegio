@@ -1,12 +1,17 @@
+import { contar, esHoy, fechaLarga, mayuscula, saludo } from '../../utils/saludo';
+import { KipuDatos } from '../../components/ui/kipu';
+import PageHeading from '../../components/ui/PageHeading';
+import { EsqueletoPagina } from '../../components/ui/Esqueletos';
+import { usePrimeraCarga, useActualizar, actualizarPantalla } from '../../hooks/useMovimiento';
+import { ErrorCarga } from '../../components/ui/KipuCargando';
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { profesorPersonalApi, configuracionApi, horariosApi, notificacionesApi } from '../../api/endpoints';
 import { useAuth } from '../../context/AuthContext';
 import Badge from '../../components/ui/Badge';
 import PendientesCard from '../../components/ui/PendientesCard';
 export default function ProfesorPanelPage() {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const [resumen, setResumen] = useState<any>(null),
     [periodo, setPeriodo] = useState('');
   const [ofertas, setOfertas] = useState<any[]>([]),
@@ -15,14 +20,12 @@ export default function ProfesorPanelPage() {
   const [loading, setLoading] = useState(true),
     [error, setError] = useState(''),
     [reload, setReload] = useState(0);
+  const primera = usePrimeraCarga(loading, !!resumen, periodo);
+  useActualizar(() => setReload((n) => n + 1));
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError('');
-    setResumen(null);
-    setOfertas([]);
-    setHorarios([]);
-    setAvisos([]);
     async function load() {
       try {
         const response = await profesorPersonalApi.getResumen(periodo ? Number(periodo) : undefined);
@@ -51,141 +54,178 @@ export default function ProfesorPanelPage() {
   }, [periodo, reload, user?.id]);
   if (error)
     return (
-      <div className="card text-red-600" role="alert">
-        {error}
-        <button className="btn-secondary ml-3" onClick={() => setReload((v) => v + 1)}>
-          Reintentar
-        </button>
-      </div>
+      <ErrorCarga detalle={error} onReintentar={() => setReload((v) => v + 1)} />
     );
+  const clasesDeHoy = horarios
+    .filter((h) => esHoy(h.dia_semana))
+    .sort((a, b) => String(a.hora_inicio).localeCompare(String(b.hora_inicio)));
   return (
-    <div className="space-y-4">
-      <header className="card space-y-3">
-        <div className="flex flex-wrap justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-semibold">Mi panel de profesor</h1>
-            <p className="text-sm text-gray-500">
-              {user?.nombre} {user?.apellido}
-            </p>
-          </div>
-          <button className="btn-secondary" disabled={loading} onClick={() => setReload((v) => v + 1)}>
-            Actualizar
-          </button>
-        </div>
+    <div className="space-y-6">
+      <PageHeading
+        title={`${saludo()}, ${user?.nombre}`}
+        description={
+          resumen?.periodo &&
+          `${contar(resumen.totalAlumnos, 'alumno', 'alumnos')} en ${contar(resumen.totalCursos, 'grupo', 'grupos')}. Periodo ${resumen.periodo.nombre}, ${resumen.periodo.activo ? 'activo' : 'histórico, solo consulta'}.`
+        }
+      >
         {resumen && (
-          <label className="block text-sm">
-            Periodo académico
-            <select
-              className="input-field mt-1 sm:max-w-md"
-              value={periodo || String(resumen.periodo?.id || '')}
-              onChange={(e) => setPeriodo(e.target.value)}
-              disabled={!resumen.periodos.length}
-            >
-              {!resumen.periodos.length && <option value="">Sin periodo asignado</option>}
-              {resumen.periodos.map((p: any) => (
-                <option key={p.id} value={p.id}>
-                  {p.nombre}
-                  {p.activo ? ' · Activo' : ' · Histórico'}
-                </option>
-              ))}
-            </select>
-          </label>
+          <select
+            aria-label="Periodo académico"
+            className="input-field w-auto!"
+            value={periodo || String(resumen.periodo?.id || '')}
+            onChange={(e) => setPeriodo(e.target.value)}
+            disabled={!resumen.periodos.length}
+          >
+            {!resumen.periodos.length && <option value="">Sin periodo asignado</option>}
+            {resumen.periodos.map((p: any) => (
+              <option key={p.id} value={p.id}>
+                {p.nombre}
+                {p.activo ? ', activo' : ', histórico'}
+              </option>
+            ))}
+          </select>
         )}
-        {resumen?.periodo && (
-          <Badge variant={resumen.periodo.activo ? 'success' : 'info'}>
-            {resumen.periodo.activo ? 'Periodo activo' : 'Histórico · Solo consulta'}
-          </Badge>
-        )}
-      </header>
-      <PendientesCard key={reload} />
-      {loading ? (
-        <div className="card animate-pulse h-48" />
+        <button type="button" className="btn-secondary" disabled={loading} onClick={actualizarPantalla}>
+          Actualizar
+        </button>
+      </PageHeading>
+      {primera ? (
+        <EsqueletoPagina texto="Cargando tu panel" />
       ) : (
         resumen && (
           <>
             {!resumen.periodo && (
-              <p className="card text-gray-500">
+              <p className="aviso-suave">
                 No tienes ofertas académicas asignadas. Tu perfil y tus notificaciones personales siguen
                 disponibles.
               </p>
             )}
-            <div className="grid gap-3 sm:grid-cols-3">
-              {[
-                ['Mis alumnos', resumen.totalAlumnos],
-                ['Mis grupos', resumen.totalCursos],
-                ['Alertas de mis alumnos', resumen.alertasActivas]
-              ].map(([label, value]) => (
-                <div key={label} className="card">
-                  <p className="text-sm text-gray-500">{label}</p>
-                  <strong className="text-2xl">{value}</strong>
-                </div>
-              ))}
-            </div>
-            <section className="card">
-              <h2 className="mb-3 font-semibold">Mis cursos y grupos</h2>
-              {ofertas.length ? (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {ofertas.map((o) => (
-                    <button
-                      key={o.periodo_grado_curso_id}
-                      className="rounded-lg bg-gray-50 p-3 text-left text-primary-700"
-                      onClick={() => navigate(`/cursos/oferta/${o.periodo_grado_curso_id}`)}
-                    >
-                      {o.curso} · {o.grado} · {o.alumnos_count || 0} alumnos
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-gray-500">Sin grupos asignados en este periodo.</p>
-              )}
-            </section>
-            <section className="card">
-              <h2 className="mb-3 font-semibold">Próximas evaluaciones</h2>
-              {resumen.evaluaciones.length ? (
-                resumen.evaluaciones.map((e: any) => (
-                  <button
-                    key={e.id}
-                    className="block py-2 text-left text-sm text-primary-700"
-                    onClick={() => navigate(`/calificaciones/oferta/${e.oferta_id}`)}
-                  >
-                    {e.fecha_evaluacion} · {e.curso} · {e.grado} · {e.nombre}
-                  </button>
-                ))
-              ) : (
-                <p className="text-gray-500">Sin próximas evaluaciones activas registradas.</p>
-              )}
-            </section>
-            <section className="card">
-              <h2 className="mb-3 font-semibold">Mis horarios</h2>
-              {horarios.length ? (
-                horarios.map((h) => (
-                  <p key={h.id} className="py-1 text-sm">
-                    {h.curso_nombre} · {h.grado} · {h.dia_semana} · {h.hora_inicio}–{h.hora_fin}
-                    {h.aula ? ' · Aula ' + h.aula : ''}
-                  </p>
-                ))
-              ) : (
-                <p className="text-gray-500">Sin horarios asignados en este periodo.</p>
-              )}
-            </section>
-            <section className="card">
-              <h2 className="mb-3 font-semibold">Mis avisos personales</h2>
-              {avisos.length ? (
-                avisos.map((a) => (
-                  <article key={a.id} className="mb-3">
-                    <p className="font-medium">
-                      {a.titulo} {!a.leida && <Badge variant="info">No leída</Badge>}
+            <div className="con-lado">
+              <div className="space-y-6">
+                <section className="panel-kipu" aria-labelledby="tus-grupos">
+                  <h2 id="tus-grupos">Tus grupos</h2>
+                  {ofertas.length ? (
+                    <>
+                      <p className="mb-4">Alumnos en cada uno</p>
+                      <KipuDatos
+                        dibujar
+                        datos={ofertas.map((o) => ({
+                          valor: Number(o.alumnos_count || 0),
+                          texto: o.curso,
+                          nota: o.grado
+                        }))}
+                      />
+                    </>
+                  ) : (
+                    <p>Sin grupos asignados en este periodo.</p>
+                  )}
+                </section>
+                {ofertas.length > 0 && (
+                  <nav aria-label="Mis cursos y grupos" className="filas">
+                    {ofertas.map((o) => (
+                      <Link
+                        key={o.periodo_grado_curso_id}
+                        className="fila justify-between"
+                        to={`/cursos/oferta/${o.periodo_grado_curso_id}`}
+                      >
+                        <span>
+                          <strong className="block">{o.curso}</strong>
+                          <span className="text-gray-500">
+                            {o.grado}, {contar(Number(o.alumnos_count || 0), 'alumno', 'alumnos')}
+                          </span>
+                        </span>
+                        <span className="enlace">Ver curso</span>
+                      </Link>
+                    ))}
+                  </nav>
+                )}
+                <PendientesCard />
+                <section className="card">
+                  <h2>Avisos</h2>
+                  {avisos.length ? (
+                    <ul className="lista mt-2">
+                      {avisos.map((a) => (
+                        <li key={a.id}>
+                          <p className="font-semibold">
+                            {a.titulo} {!a.leida && <Badge variant="info">Sin leer</Badge>}
+                          </p>
+                          <p className="text-gray-500">{a.mensaje}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-gray-500">Sin notificaciones personales.</p>
+                  )}
+                  <Link className="enlace px-0!" to="/profesor/notificaciones">
+                    Ver mis notificaciones
+                  </Link>
+                </section>
+              </div>
+              <aside className="space-y-6">
+                <section>
+                  <h2>Tus clases de hoy</h2>
+                  {clasesDeHoy.length ? (
+                    <ul className="lista mt-2">
+                      {clasesDeHoy.map((h, i) => (
+                        <li key={h.id} className="flex items-center gap-4">
+                          <span className="tabular-nums">{String(h.hora_inicio).slice(0, 5)}</span>
+                          <span className="min-w-0 flex-1">
+                            <strong className="block">{h.grado}</strong>
+                            <span className="text-gray-500">
+                              {h.curso_nombre}
+                              {h.aula ? `, aula ${h.aula}` : ''}
+                            </span>
+                          </span>
+                          {h.periodo_grado_curso_id && !!resumen.periodo?.activo && (
+                            <Link
+                              className={i ? 'btn-secondary' : 'btn-primary'}
+                              to={`/asistencias/oferta/${h.periodo_grado_curso_id}`}
+                              aria-label={`Pasar lista de ${h.curso_nombre}, ${h.grado}`}
+                            >
+                              Pasar lista
+                            </Link>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-gray-500">
+                      {horarios.length ? 'Hoy no tienes clases.' : 'Sin horarios asignados en este periodo.'}
                     </p>
-                    <p className="text-sm text-gray-600">{a.mensaje}</p>
-                  </article>
-                ))
-              ) : (
-                <p className="mb-3 text-gray-500">Sin notificaciones personales.</p>
-              )}
-              <button className="btn-secondary" onClick={() => navigate('/profesor/notificaciones')}>
-                Ver mis notificaciones
-              </button>
-            </section>
+                  )}
+                  <Link className="enlace px-0!" to="/horarios">
+                    Ver mi horario de la semana
+                  </Link>
+                </section>
+                <section>
+                  <h2>Próximas evaluaciones</h2>
+                  {resumen.evaluaciones.length ? (
+                    <ul className="lista mt-2">
+                      {resumen.evaluaciones.map((e: any) => (
+                        <li key={e.id} className="p-0!">
+                          <Link className="block py-3" to={`/calificaciones/oferta/${e.oferta_id}`}>
+                            <strong className="block">
+                              {e.nombre}, {e.grado}
+                            </strong>
+                            <span className="text-gray-500">
+                              {e.curso}. {mayuscula(fechaLarga(e.fecha_evaluacion))}
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-gray-500">Sin próximas evaluaciones registradas.</p>
+                  )}
+                </section>
+                {Number(resumen.alertasActivas) > 0 && (
+                  <Link to="/alertas" className="aviso-ocre">
+                    <strong>{contar(resumen.alertasActivas, 'alerta', 'alertas')}</strong> de tus alumnos por
+                    revisar
+                  </Link>
+                )}
+              </aside>
+            </div>
           </>
         )
       )}

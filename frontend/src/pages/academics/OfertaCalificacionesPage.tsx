@@ -1,7 +1,10 @@
+import DataTable from '../../components/ui/DataTable';
+import PageHeading from '../../components/ui/PageHeading';
+import { EsqueletoTabla } from '../../components/ui/Esqueletos';
+import { ErrorCarga, Guardando } from '../../components/ui/KipuCargando';
 import ResponsiveRecordTable from '../../components/ui/ResponsiveRecordTable';
 import React, { useCallback, useEffect, useState, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Plus, Save } from 'lucide-react';
 import { calificacionesApi, configuracionApi, evaluacionesApi } from '../../api/endpoints';
 import type { Calificacion, EvaluacionAcademica, OfertaAcademica } from '../../types';
 import Modal from '../../components/ui/Modal';
@@ -229,15 +232,10 @@ export default function OfertaCalificacionesPage() {
     }
   };
 
-  if (loading) return <div className="card animate-pulse h-48" />;
+  if (loading) return <EsqueletoTabla texto="Cargando el libro de calificaciones" />;
   if (loadError)
     return (
-      <div className="card text-red-600" role="alert">
-        {loadError}
-        <button className="btn-secondary ml-3" onClick={() => setReload((value) => value + 1)}>
-          Reintentar
-        </button>
-      </div>
+      <ErrorCarga detalle={loadError} onReintentar={() => setReload((value) => value + 1)} />
     );
   if (!oferta)
     return <div className="card py-10 text-center text-gray-500">Oferta académica no encontrada.</div>;
@@ -251,23 +249,41 @@ export default function OfertaCalificacionesPage() {
 
   return (
     <div className="space-y-5">
-      <button
-        onClick={() => navigate(`/cursos/oferta/${oferta.periodo_grado_curso_id}`)}
-        className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700"
+      <PageHeading
+        title={`Libro de calificaciones: ${oferta.curso}`}
+        description={`${oferta.grado}, ${oferta.nivel}. Periodo ${oferta.periodo}, del ${periodRange}.${soloLectura ? ' Periodo histórico: solo consulta.' : ''}`}
+        principal={
+          evaluacionActual && (
+            <button
+              type="submit"
+              form="notas"
+              disabled={soloLectura || saving || evaluacionActual.estado !== 'activa'}
+              className="btn-primary"
+            >
+              {saving ? <Guardando /> : 'Guardar notas'}
+            </button>
+          )
+        }
       >
-        <ArrowLeft className="h-4 w-4" /> {oferta.curso} · {oferta.grado}
-      </button>
-      <header className="card">
-        {soloLectura && <p className="text-sm text-amber-700">Periodo histórico: solo consulta.</p>}
-        <p className="text-xs text-gray-500">
-          {oferta.periodo} · {oferta.nivel} · {oferta.grado}
-        </p>
-        <h1 className="mt-1 text-xl font-semibold text-gray-900">Libro de calificaciones: {oferta.curso}</h1>
-        <p className="mt-2 text-sm text-gray-600">Fechas del periodo: {periodRange}.</p>
-      </header>
+        <button
+          type="button"
+          onClick={() => navigate(`/cursos/oferta/${oferta.periodo_grado_curso_id}`)}
+          className="btn-secondary"
+        >
+          Ver curso
+        </button>
+        <button
+          type="button"
+          disabled={soloLectura || saving}
+          onClick={() => setShowCreate(true)}
+          className="btn-secondary"
+        >
+          Nueva evaluación
+        </button>
+      </PageHeading>
 
       {todayOutsidePeriod && (
-        <div className="card border-amber-200 bg-amber-50 text-sm text-amber-900" role="alert">
+        <div className="aviso-ocre" role="alert">
           Hoy ({displayDate(today)}) está fuera de las fechas del periodo {oferta.periodo}: {periodRange}. Las
           evaluaciones de este libro deben pertenecer a ese rango.
           {user?.rol === 'administrador' ? (
@@ -285,212 +301,117 @@ export default function OfertaCalificacionesPage() {
           )}
         </div>
       )}
-      <p className="text-sm text-gray-500">
-        El promedio mostrado es una media simple de las notas registradas en la misma escala; no define la
-        nota final ni una ponderación.
-      </p>
-      <div className="card flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex-1">
-          <label htmlFor="evaluation-select" className="mb-1 block text-sm font-medium text-gray-700">
-            Evaluación
-          </label>
-          <select
-            id="evaluation-select"
-            value={evaluacionId}
-            onChange={(event) => setEvaluacionId(event.target.value)}
-            className="input-field"
-            disabled={saving || !evaluaciones.length}
-          >
-            {!evaluaciones.length && <option value="">No hay evaluaciones</option>}
-            {evaluaciones.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.nombre} · {item.fecha_evaluacion} · máx. {item.nota_maxima}
-              </option>
-            ))}
-          </select>
-        </div>
-        <button
-          disabled={soloLectura || saving}
-          onClick={() => setShowCreate(true)}
-          className="btn-secondary inline-flex items-center gap-2"
-        >
-          <Plus className="h-4 w-4" /> Nueva evaluación
-        </button>
-      </div>
-
       {!evaluaciones.length ? (
-        <div className="card py-8 text-center text-sm text-gray-500">
-          Todavía no hay evaluaciones para esta oferta.
-        </div>
+        <p className="py-6 text-gray-500">
+          Todavía no hay evaluaciones para esta oferta. Crea la primera con «Nueva evaluación».
+        </p>
       ) : (
-        <div className="card overflow-hidden p-0">
-          {!evaluacionActual ? (
-            <p className="p-6 text-sm text-gray-500">Selecciona una evaluación.</p>
-          ) : (
-            <form onSubmit={guardarEvaluacion}>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-5 py-4">
-                <div>
-                  <h2 className="font-semibold text-gray-900">{evaluacionActual.nombre}</h2>
-                  <p className="text-xs text-gray-500">
-                    {evaluacionActual.tipo} · {evaluacionActual.fecha_evaluacion} · escala 0–
-                    {evaluacionActual.nota_maxima}
-                  </p>
-                </div>
-                <button
-                  type="submit"
-                  disabled={soloLectura || saving || evaluacionActual.estado !== 'activa'}
-                  className="btn-primary inline-flex items-center gap-2 disabled:opacity-50"
-                >
-                  <Save className="h-4 w-4" />
-                  {saving ? 'Guardando…' : 'Guardar notas'}
-                </button>
-              </div>
-              <div
-                className="mobile-scroll-hint overflow-x-auto overscroll-x-contain"
-                role="region"
-                aria-label="Calificaciones"
-                tabIndex={0}
+        <div className="con-indice">
+          <nav className="indice" aria-label="Evaluaciones">
+            {evaluaciones.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={String(item.id) === evaluacionId}
+                disabled={saving}
+                onClick={() => setEvaluacionId(String(item.id))}
               >
-                <ResponsiveRecordTable>
-                  <table className="record-table min-w-full divide-y divide-gray-100">
-                    <thead>
-                      <tr>
-                        <th className="table-header px-4 py-3 text-left">Alumno</th>
-                        <th className="table-header px-4 py-3 text-left">Código</th>
-                        <th className="table-header px-4 py-3 text-left">Nota</th>
-                        <th className="table-header px-4 py-3 text-left">Promedio en la misma escala</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                      {(oferta.alumnos || []).map((alumno) => {
-                        const saved = calificaciones.filter(
-                          (item) =>
-                            item.alumno_id === alumno.alumno_id &&
-                            evaluaciones.some(
-                              (evaluation) =>
-                                evaluation.id === item.evaluacion_id &&
-                                Number(evaluation.nota_maxima) === Number(evaluacionActual.nota_maxima)
-                            )
-                        );
-                        const average = saved.length
-                          ? saved.reduce((total, item) => total + Number(item.nota), 0) / saved.length
-                          : null;
-                        return (
-                          <tr key={alumno.alumno_id}>
-                            <td data-label="Alumno" className="px-4 py-3 text-sm font-medium text-gray-900">
-                              <span aria-hidden="true" className="record-label">
-                                Alumno
-                              </span>
-                              {alumno.apellido}, {alumno.nombre}
-                            </td>
-                            <td data-label="Código" className="px-4 py-3 font-mono text-xs text-gray-600">
-                              <span aria-hidden="true" className="record-label">
-                                Código
-                              </span>
-                              {alumno.codigo_alumno}
-                            </td>
-                            <td data-label="Nota" className="px-4 py-2">
-                              <span aria-hidden="true" className="record-label">
-                                Nota
-                              </span>
-                              <input
-                                type="number"
-                                min="0"
-                                max={evaluacionActual.nota_maxima}
-                                step="0.01"
-                                value={notas[alumno.alumno_id] || ''}
-                                onChange={(event) =>
-                                  setNotas((current) => ({
-                                    ...current,
-                                    [alumno.alumno_id]: event.target.value
-                                  }))
-                                }
-                                className="input-field w-28"
-                                aria-label={`Nota de ${alumno.nombre} ${alumno.apellido}`}
-                                disabled={saving || soloLectura || evaluacionActual.estado !== 'activa'}
-                              />
-                            </td>
-                            <td
-                              data-label="Promedio en la misma escala"
-                              className="px-4 py-3 text-sm text-gray-600"
-                            >
-                              <span aria-hidden="true" className="record-label">
-                                Promedio en la misma escala
-                              </span>
-                              {average === null
-                                ? 'Sin nota'
-                                : `${average.toFixed(2)} / ${evaluacionActual.nota_maxima}`}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </ResponsiveRecordTable>
-              </div>
+                {item.nombre}{' '}
+                <small>
+                  {displayDate(item.fecha_evaluacion)}, sobre {Number(item.nota_maxima)}
+                </small>
+              </button>
+            ))}
+          </nav>
+          {evaluacionActual && (
+            <form id="notas" onSubmit={guardarEvaluacion} className="min-w-0">
+              <h2>{evaluacionActual.nombre}</h2>
+              <p className="mt-1 text-gray-500">
+                <span className="capitalize">{evaluacionActual.tipo}</span> del{' '}
+                {displayDate(evaluacionActual.fecha_evaluacion)}, escala de 0 a {Number(evaluacionActual.nota_maxima)}.
+                El promedio es la media simple de las notas en esta misma escala, no la nota final.
+              </p>
+              {!(oferta.alumnos || []).length && (
+                <p className="py-6 text-gray-500">No hay alumnos activos en esta oferta.</p>
+              )}
+              <ul className="filas mt-4" aria-label="Calificaciones">
+                {(oferta.alumnos || []).map((alumno) => {
+                  const saved = calificaciones.filter(
+                    (item) =>
+                      item.alumno_id === alumno.alumno_id &&
+                      evaluaciones.some(
+                        (evaluation) =>
+                          evaluation.id === item.evaluacion_id &&
+                          Number(evaluation.nota_maxima) === Number(evaluacionActual.nota_maxima)
+                      )
+                  );
+                  const average = saved.length
+                    ? saved.reduce((total, item) => total + Number(item.nota), 0) / saved.length
+                    : null;
+                  return (
+                    <li key={alumno.alumno_id} className="fila fila-nota">
+                      <div className="min-w-0">
+                        <p className="break-words font-bold">
+                          {alumno.apellido}, {alumno.nombre}
+                        </p>
+                        <p className="text-sm text-gray-500">{alumno.codigo_alumno}</p>
+                      </div>
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        min="0"
+                        max={evaluacionActual.nota_maxima}
+                        step="0.01"
+                        value={notas[alumno.alumno_id] || ''}
+                        onChange={(event) =>
+                          setNotas((current) => ({ ...current, [alumno.alumno_id]: event.target.value }))
+                        }
+                        className="input-field text-center font-bold tabular-nums"
+                        aria-label={`Nota de ${alumno.nombre} ${alumno.apellido}`}
+                        disabled={saving || soloLectura || evaluacionActual.estado !== 'activa'}
+                      />
+                      <div className="promedio">
+                        {average !== null && (
+                          <span className="barra" aria-hidden="true">
+                            <span
+                              style={{ width: `${(average / Number(evaluacionActual.nota_maxima)) * 100}%` }}
+                            />
+                          </span>
+                        )}
+                        <p className="text-sm tabular-nums text-gray-500">
+                          {average === null
+                            ? 'Sin nota'
+                            : `Promedio ${average.toFixed(2)} de ${Number(evaluacionActual.nota_maxima)}`}
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             </form>
           )}
         </div>
       )}
 
       {legacyGrades.length > 0 && (
-        <section className="card overflow-hidden p-0">
-          <div className="border-b border-gray-200 px-5 py-4">
-            <h2 className="font-semibold text-gray-900">Notas históricas sin evaluación vinculada</h2>
-            <p className="mt-1 text-xs text-gray-500">
-              Se conservan como registros heredados y no se convierten en evaluaciones nuevas.
-            </p>
-          </div>
-          <div
-            className="mobile-scroll-hint overflow-x-auto overscroll-x-contain"
-            role="region"
-            aria-label="Historial de calificaciones"
-            tabIndex={0}
-          >
-            <ResponsiveRecordTable>
-              <table className="record-table min-w-full divide-y divide-gray-100">
-                <thead>
-                  <tr>
-                    <th className="table-header px-4 py-3 text-left">Alumno</th>
-                    <th className="table-header px-4 py-3 text-left">Tipo</th>
-                    <th className="table-header px-4 py-3 text-left">Fecha</th>
-                    <th className="table-header px-4 py-3 text-left">Nota</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {legacyGrades.map((item) => (
-                    <tr key={item.id}>
-                      <td data-label="Alumno" className="px-4 py-3 text-sm">
-                        <span aria-hidden="true" className="record-label">
-                          Alumno
-                        </span>
-                        {item.apellido}, {item.nombre}{' '}
-                        <span className="font-mono text-xs text-gray-500">({item.codigo_alumno})</span>
-                      </td>
-                      <td data-label="Tipo" className="px-4 py-3 text-sm capitalize">
-                        <span aria-hidden="true" className="record-label">
-                          Tipo
-                        </span>
-                        {item.tipo_evaluacion || 'general'}
-                      </td>
-                      <td data-label="Fecha" className="px-4 py-3 text-sm">
-                        <span aria-hidden="true" className="record-label">
-                          Fecha
-                        </span>
-                        {item.fecha_evaluacion || '-'}
-                      </td>
-                      <td data-label="Nota" className="px-4 py-3 text-sm font-semibold">
-                        <span aria-hidden="true" className="record-label">
-                          Nota
-                        </span>
-                        {item.nota}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </ResponsiveRecordTable>
-          </div>
+        <section className="space-y-3">
+          <h2>Notas históricas sin evaluación vinculada</h2>
+          <p className="text-gray-500">
+            Se conservan como registros heredados y no se convierten en evaluaciones nuevas.
+          </p>
+          <DataTable
+            data={legacyGrades}
+            columns={[
+              { key: 'alumno', label: 'Alumno', render: (n) => `${n.apellido}, ${n.nombre} (${n.codigo_alumno})` },
+              {
+                key: 'tipo',
+                label: 'Tipo',
+                render: (n) => <span className="capitalize">{n.tipo_evaluacion || 'general'}</span>
+              },
+              { key: 'fecha_evaluacion', label: 'Fecha', render: (n) => n.fecha_evaluacion || 'Sin fecha' },
+              { key: 'nota', label: 'Nota', summary: true, render: (n) => <strong>{n.nota}</strong> }
+            ]}
+          />
         </section>
       )}
 
@@ -503,11 +424,11 @@ export default function OfertaCalificacionesPage() {
         size="md"
       >
         <form onSubmit={crearEvaluacion} className="space-y-4">
-          <p className="rounded-lg bg-gray-50 p-3 text-sm text-gray-700">
+          <p className="text-gray-500">
             Periodo {oferta.periodo}: {periodRange}. Para una evaluación fuera de este rango, revisa el
             periodo académico correspondiente.
           </p>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block font-semibold">
             Nombre
             <input
               value={form.nombre}
@@ -517,7 +438,7 @@ export default function OfertaCalificacionesPage() {
               required
             />
           </label>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block font-semibold">
             Tipo
             <select
               value={form.tipo}
@@ -530,7 +451,7 @@ export default function OfertaCalificacionesPage() {
               <option value="tarea">Tarea</option>
             </select>
           </label>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block font-semibold">
             Fecha
             <input
               aria-describedby="evaluation-date-range"
@@ -545,10 +466,10 @@ export default function OfertaCalificacionesPage() {
               required
             />
           </label>
-          <p id="evaluation-date-range" className="text-xs text-gray-600">
+          <p id="evaluation-date-range" className="text-sm text-gray-500">
             Fecha permitida: {periodRange}.
           </p>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block font-semibold">
             Nota máxima
             <input
               type="number"
@@ -571,7 +492,7 @@ export default function OfertaCalificacionesPage() {
               Cancelar
             </button>
             <button type="submit" disabled={saving || soloLectura} className="btn-primary">
-              {saving ? 'Creando…' : 'Crear evaluación'}
+              {saving ? <Guardando texto="Creando…" /> : 'Crear evaluación'}
             </button>
           </div>
         </form>

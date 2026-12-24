@@ -1,7 +1,8 @@
-import './students.css';
+import PageHeading from '../../components/ui/PageHeading';
+import { useActualizar } from '../../hooks/useMovimiento';
+import { ErrorCarga, Guardando } from '../../components/ui/KipuCargando';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FileSpreadsheet, Plus, Eye } from 'lucide-react';
 import toast from 'react-hot-toast';
 import DataTable from '../../components/ui/DataTable';
 import Modal from '../../components/ui/Modal';
@@ -57,6 +58,7 @@ export default function ExalumnosPage() {
       if (id === request.current) setLoading(false);
     }
   };
+  useActualizar(() => void cargar());
   useEffect(() => {
     void cargar(); /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [page, debounced]);
@@ -86,9 +88,9 @@ export default function ExalumnosPage() {
 
   const columns = [
     { key: 'nombre', label: 'Nombre', render: (a: any) => `${a.apellido}, ${a.nombre}` },
-    { key: 'dni', label: 'DNI', render: (a: any) => a.dni || '—' },
-    { key: 'ultimo_grado_cursado', label: 'Último grado', render: (a: any) => a.ultimo_grado_cursado || '—' },
-    { key: 'anio_ultimo_estudio', label: 'Último año', render: (a: any) => a.anio_ultimo_estudio || '—' },
+    { key: 'dni', label: 'DNI', render: (a: any) => a.dni || 'Sin registrar' },
+    { key: 'ultimo_grado_cursado', label: 'Último grado', render: (a: any) => a.ultimo_grado_cursado || 'Sin registrar' },
+    { key: 'anio_ultimo_estudio', label: 'Último año', render: (a: any) => a.anio_ultimo_estudio || 'Sin registrar' },
     {
       key: 'estado',
       label: 'Situación',
@@ -106,28 +108,42 @@ export default function ExalumnosPage() {
         <button
           type="button"
           aria-label={`Ver ficha de ${a.nombre} ${a.apellido}`}
-          className="flex h-11 w-11 items-center justify-center rounded text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-800"
+          className="enlace"
           onClick={(e) => {
             e.stopPropagation();
             navigate(`/alumnos/${a.id}`);
           }}
         >
-          <Eye className="h-4 w-4" />
+          Ver ficha
         </button>
       )
     }
   ];
 
   return (
-    <div className="students-surface space-y-4">
-      <div>
-        <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Exalumnos</h1>
-        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          Alumnos anteriores al sistema. Solo guardan sus datos, no tienen cuenta de acceso. Desde su ficha
-          puedes atender traslados, certificados y constancias.
-        </p>
-      </div>
-      <div className="card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-4">
+      <PageHeading
+        title="Exalumnos"
+        description="Alumnos anteriores al sistema. Solo guardan sus datos, no tienen cuenta de acceso. Desde su ficha puedes atender traslados, certificados y constancias."
+        principal={
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              setForm(VACIO);
+              setFormError('');
+              setModal(true);
+            }}
+          >
+            Registrar exalumno
+          </button>
+        }
+      >
+        <button type="button" className="btn-secondary" onClick={() => navigate('/exalumnos/importar')}>
+          Importar desde Excel
+        </button>
+      </PageHeading>
+      <div className="filtros">
         <SearchInput
           value={search}
           onChange={(v) => {
@@ -135,41 +151,15 @@ export default function ExalumnosPage() {
             setPage(1);
           }}
           placeholder="Buscar por nombre, DNI o código..."
-          className="w-full sm:w-80"
         />
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <button
-            type="button"
-            className="btn-secondary flex items-center justify-center gap-2"
-            onClick={() => navigate('/exalumnos/importar')}
-          >
-            <FileSpreadsheet className="h-4 w-4" /> Importar desde Excel
-          </button>
-          <button
-            type="button"
-            className="btn-primary flex items-center justify-center gap-2"
-            onClick={() => {
-              setForm(VACIO);
-              setFormError('');
-              setModal(true);
-            }}
-          >
-            <Plus className="h-4 w-4" /> Registrar exalumno
-          </button>
-        </div>
       </div>
-      {!loading && !error && (
+      {!error && (
         <p className="text-xs text-gray-500" role="status">
-          {total} {total === 1 ? 'exalumno' : 'exalumnos'}
+          {loading ? '\u00a0' : `${total} ${total === 1 ? 'exalumno' : 'exalumnos'}`}
         </p>
       )}
       {error ? (
-        <div className="card text-red-600" role="alert">
-          {error}{' '}
-          <button className="btn-secondary ml-2" onClick={() => void cargar()}>
-            Reintentar
-          </button>
-        </div>
+        <ErrorCarga detalle={error} onReintentar={() => void cargar()} />
       ) : (
         <DataTable
           columns={columns}
@@ -195,7 +185,6 @@ export default function ExalumnosPage() {
         }}
         title="Registrar exalumno"
         size="lg"
-        className="student-dialog"
       >
         <form onSubmit={guardar} className="space-y-4">
           {formError && (
@@ -214,7 +203,7 @@ export default function ExalumnosPage() {
               onFound={(p) => setForm((f) => ({ ...f, nombre: p.nombre, apellido: p.apellido }))}
             />
             <div>
-              <label htmlFor="ex-nombre" className="mb-1 block text-sm font-medium">
+              <label htmlFor="ex-nombre" className="mb-1 block font-semibold">
                 Nombres *
               </label>
               <input
@@ -227,7 +216,7 @@ export default function ExalumnosPage() {
               />
             </div>
             <div>
-              <label htmlFor="ex-apellido" className="mb-1 block text-sm font-medium">
+              <label htmlFor="ex-apellido" className="mb-1 block font-semibold">
                 Apellidos *
               </label>
               <input
@@ -240,7 +229,7 @@ export default function ExalumnosPage() {
               />
             </div>
             <div>
-              <label htmlFor="ex-nac" className="mb-1 block text-sm font-medium">
+              <label htmlFor="ex-nac" className="mb-1 block font-semibold">
                 Fecha de nacimiento
               </label>
               <input
@@ -252,7 +241,7 @@ export default function ExalumnosPage() {
               />
             </div>
             <div>
-              <label htmlFor="ex-genero" className="mb-1 block text-sm font-medium">
+              <label htmlFor="ex-genero" className="mb-1 block font-semibold">
                 Género
               </label>
               <select id="ex-genero" className="input-field" value={form.genero} onChange={set('genero')}>
@@ -262,7 +251,7 @@ export default function ExalumnosPage() {
               </select>
             </div>
             <div>
-              <label htmlFor="ex-estado" className="mb-1 block text-sm font-medium">
+              <label htmlFor="ex-estado" className="mb-1 block font-semibold">
                 Situación *
               </label>
               <select id="ex-estado" className="input-field" value={form.estado} onChange={set('estado')}>
@@ -272,7 +261,7 @@ export default function ExalumnosPage() {
               </select>
             </div>
             <div>
-              <label htmlFor="ex-ingreso" className="mb-1 block text-sm font-medium">
+              <label htmlFor="ex-ingreso" className="mb-1 block font-semibold">
                 Año de ingreso
               </label>
               <input
@@ -286,7 +275,7 @@ export default function ExalumnosPage() {
               />
             </div>
             <div>
-              <label htmlFor="ex-ultimo" className="mb-1 block text-sm font-medium">
+              <label htmlFor="ex-ultimo" className="mb-1 block font-semibold">
                 Último año de estudio
               </label>
               <input
@@ -300,7 +289,7 @@ export default function ExalumnosPage() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="ex-grado" className="mb-1 block text-sm font-medium">
+              <label htmlFor="ex-grado" className="mb-1 block font-semibold">
                 Último grado cursado
               </label>
               <input
@@ -313,7 +302,7 @@ export default function ExalumnosPage() {
               />
             </div>
             <div>
-              <label htmlFor="ex-tel" className="mb-1 block text-sm font-medium">
+              <label htmlFor="ex-tel" className="mb-1 block font-semibold">
                 Teléfono
               </label>
               <input
@@ -326,7 +315,7 @@ export default function ExalumnosPage() {
               />
             </div>
             <div>
-              <label htmlFor="ex-dir" className="mb-1 block text-sm font-medium">
+              <label htmlFor="ex-dir" className="mb-1 block font-semibold">
                 Dirección
               </label>
               <input
@@ -338,7 +327,7 @@ export default function ExalumnosPage() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="ex-obs" className="mb-1 block text-sm font-medium">
+              <label htmlFor="ex-obs" className="mb-1 block font-semibold">
                 Observaciones
               </label>
               <textarea
@@ -356,7 +345,7 @@ export default function ExalumnosPage() {
               Cancelar
             </button>
             <button type="submit" className="btn-primary" disabled={saving}>
-              {saving ? 'Guardando…' : 'Registrar'}
+              {saving ? <Guardando /> : 'Registrar'}
             </button>
           </div>
         </form>

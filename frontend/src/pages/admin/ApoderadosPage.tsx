@@ -1,5 +1,7 @@
+import { EsqueletoFormulario, EsqueletoLineas } from '../../components/ui/Esqueletos';
+import { useActualizar } from '../../hooks/useMovimiento';
+import { ErrorCarga, Guardando } from '../../components/ui/KipuCargando';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Plus, Edit, Trash2, UserPlus } from 'lucide-react';
 import DataTable from '../../components/ui/DataTable';
 import Modal from '../../components/ui/Modal';
 import DniLookupField from '../../components/ui/DniLookupField';
@@ -61,6 +63,7 @@ export default function ApoderadosPage() {
   const debouncedStudent = useDebounce(studentSearch);
   const [assigning, setAssigning] = useState(false),
     [assignError, setAssignError] = useState('');
+  useActualizar(() => void loadData());
   useEffect(() => {
     void loadData();
     return () => {
@@ -77,7 +80,6 @@ export default function ApoderadosPage() {
     const request = ++sequence.current;
     setLoading(true);
     setLoadError('');
-    setApoderados([]);
     try {
       const response = await apoderadosApi.getAll({ page, limit: 20, search: debouncedSearch });
       if (request !== sequence.current) return;
@@ -252,34 +254,32 @@ export default function ApoderadosPage() {
     }
   }
   const actions = (a: any) => (
-    <div className="person-actions flex flex-wrap gap-1">
+    <>
       <button
         type="button"
-        className="inline-flex items-center gap-2 rounded-lg px-2 text-sm text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800"
+        className="enlace"
         aria-label={`Editar apoderado ${a.nombre} ${a.apellido}`}
         onClick={() => void openEdit(a)}
       >
-        <Edit className="h-4 w-4" />
         Editar
       </button>
       <button
         type="button"
-        className="inline-flex items-center gap-2 rounded-lg px-2 text-sm text-primary-700 hover:bg-primary-50 dark:hover:bg-gray-800"
+        className="enlace"
         aria-label={`Vincular alumnos a ${a.nombre} ${a.apellido}`}
         onClick={() => openAssign(a)}
       >
-        <UserPlus className="h-4 w-4" />
         Alumnos
       </button>
       <button
         type="button"
-        className="rounded-lg px-2 text-red-600 dark:text-red-400"
+        className="enlace enlace-rojo"
         aria-label={`Eliminar apoderado ${a.nombre} ${a.apellido}`}
         onClick={() => setDeleteId(a.id)}
       >
-        <Trash2 className="h-4 w-4" />
+        Eliminar
       </button>
-    </div>
+    </>
   );
   const columns = [
     { key: 'nombre', label: 'Nombre', render: (a: any) => `${a.nombre} ${a.apellido}` },
@@ -296,7 +296,7 @@ export default function ApoderadosPage() {
       key: 'activo',
       label: 'Estado',
       render: (a: any) => (
-        <Badge variant={a.activo ? 'success' : 'danger'}>{a.activo ? 'Activo' : 'Inactivo'}</Badge>
+        <Badge variant={a.activo ? 'success' : 'default'}>{a.activo ? 'Activo' : 'Inactivo'}</Badge>
       )
     },
     { key: 'acciones', label: '', render: actions }
@@ -312,7 +312,7 @@ export default function ApoderadosPage() {
     ['fecha_nacimiento', 'Fecha Nacimiento', 'date']
   ];
   return (
-    <div className="people-directory mx-auto max-w-7xl space-y-5">
+    <div className="space-y-5">
       <DirectoryHeader
         title="Apoderados"
         description="Gestiona sus perfiles y los vínculos con los alumnos."
@@ -323,7 +323,7 @@ export default function ApoderadosPage() {
       >
         <button
           type="button"
-          className="btn-primary gap-2"
+          className="btn-primary"
           onClick={() => {
             setEditing(null);
             setFormData(EMPTY);
@@ -333,12 +333,10 @@ export default function ApoderadosPage() {
             setShowModal(true);
           }}
         >
-          <Plus className="h-4 w-4" />
           Nuevo Apoderado
         </button>
       </DirectoryHeader>
-      <section className="card">
-        <p className="mb-2 text-sm font-medium">Buscar apoderados</p>
+      <div className="filtros">
         <SearchInput
           value={search}
           onChange={(v) => {
@@ -347,14 +345,9 @@ export default function ApoderadosPage() {
           }}
           placeholder="Buscar apoderado o alumno..."
         />
-      </section>
+      </div>
       {loadError ? (
-        <div role="alert" className="card text-red-600 dark:text-red-400">
-          <p>{loadError}</p>
-          <button className="btn-secondary mt-3" onClick={() => void loadData()}>
-            Reintentar
-          </button>
-        </div>
+        <ErrorCarga detalle={loadError} onReintentar={() => void loadData()} />
       ) : (
         <DataTable
           className="people-table"
@@ -382,28 +375,22 @@ export default function ApoderadosPage() {
         />
       )}
       <Modal
-        className="people-dialog"
         isOpen={showModal}
         onClose={closeForm}
         title={editing ? 'Editar Apoderado' : 'Registrar Apoderado'}
         size="lg"
       >
         {detailLoading ? (
-          <p role="status">Cargando perfil completo…</p>
+          <EsqueletoFormulario campos={6} texto="Cargando el perfil completo" />
         ) : detailError ? (
-          <div role="alert">
-            <p>{detailError}</p>
-            <button className="btn-secondary mt-3" onClick={() => void openEdit(editing)}>
-              Reintentar perfil
-            </button>
-          </div>
+          <ErrorCarga dentro detalle={detailError} onReintentar={() => void openEdit(editing)} boton="Reintentar perfil" />
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <fieldset disabled={saving} className="min-w-0 space-y-4">
               {editing && (
                 <p className="text-sm text-gray-500">
                   Nombre, apellido, correo y DNI son de consulta aquí. Las correcciones se gestionan en
-                  Usuarios. Los campos personales vacíos conservan el valor anterior según el backend.
+                  Usuarios. Los campos personales vacíos conservan el valor anterior.
                 </p>
               )}
               <div className="grid gap-4 sm:grid-cols-2">
@@ -418,7 +405,7 @@ export default function ApoderadosPage() {
                 {fields
                   .filter(([key]) => editing || (key !== 'email' && key !== 'dni'))
                   .map(([key, label, type, max]) => (
-                    <label key={key} className="block text-sm font-medium">
+                    <label key={key} className="block font-semibold">
                       {label}
                       {['nombre', 'apellido'].includes(key) || (editing && key === 'email') ? ' *' : ''}
                       <input
@@ -433,7 +420,7 @@ export default function ApoderadosPage() {
                       />
                     </label>
                   ))}
-                <label className="block text-sm font-medium">
+                <label className="block font-semibold">
                   Género
                   <select
                     aria-label="Género"
@@ -448,7 +435,7 @@ export default function ApoderadosPage() {
                 </label>
               </div>
               {!editing && (
-                <p className="rounded-lg bg-blue-50 p-3 text-sm text-blue-900 dark:bg-blue-950 dark:text-blue-100">
+                <p className="aviso-suave">
                   El usuario institucional y la contraseña temporal se generarán al registrar la cuenta. No se
                   crea un buzón de correo.
                 </p>
@@ -464,7 +451,7 @@ export default function ApoderadosPage() {
                 Cancelar
               </button>
               <button type="submit" className="btn-primary" disabled={saving}>
-                {saving ? 'Guardando…' : editing ? 'Actualizar' : 'Registrar'}
+                {saving ? <Guardando /> : editing ? 'Actualizar' : 'Registrar'}
               </button>
             </div>
           </form>
@@ -472,7 +459,6 @@ export default function ApoderadosPage() {
       </Modal>
       <CreatedCredentialsModal credentials={createdCredentials} onClose={() => setCreatedCredentials(null)} />
       <Modal
-        className="people-dialog"
         isOpen={!!selectedApoderado}
         onClose={() => {
           if (!assigning) setSelectedApoderado(null);
@@ -486,18 +472,13 @@ export default function ApoderadosPage() {
         <section aria-label="Alumnos vinculados" className="mb-5 rounded-xl border border-gray-200 p-3">
           <h3 className="mb-2 font-medium">Alumnos vinculados</h3>
           {linksLoading ? (
-            <p role="status">Consultando vínculos…</p>
+            <EsqueletoLineas lineas={2} texto="Consultando vínculos" />
           ) : linksError ? (
-            <div role="alert">
-              <p>{linksError}</p>
-              <button className="btn-secondary mt-2" onClick={() => setLinksAttempt((n) => n + 1)}>
-                Reintentar vínculos
-              </button>
-            </div>
+            <ErrorCarga dentro detalle={linksError} onReintentar={() => setLinksAttempt((n) => n + 1)} boton="Reintentar vínculos" />
           ) : assigned.length ? (
             assigned.map((a) => (
               <p key={a.id} className="mb-2 break-words text-sm">
-                {a.nombre} {a.apellido} · {a.codigo_alumno} · {a.parentesco}
+                {a.nombre} {a.apellido}, {a.codigo_alumno}, {a.parentesco}
               </p>
             ))
           ) : (
@@ -506,7 +487,7 @@ export default function ApoderadosPage() {
         </section>
         <form onSubmit={handleAssign} className="space-y-4">
           <fieldset disabled={assigning} className="min-w-0 space-y-4">
-            <label className="block text-sm font-medium">
+            <label className="block font-semibold">
               Buscar alumno
               <input
                 className="input-field mt-1"
@@ -521,21 +502,12 @@ export default function ApoderadosPage() {
               />
             </label>
             {studentsLoading ? (
-              <p role="status">Buscando alumnos…</p>
+              <EsqueletoLineas lineas={2} texto="Buscando alumnos" />
             ) : studentsError ? (
-              <div role="alert">
-                <p>{studentsError}</p>
-                <button
-                  type="button"
-                  className="btn-secondary mt-2"
-                  onClick={() => setStudentAttempt((n) => n + 1)}
-                >
-                  Reintentar alumnos
-                </button>
-              </div>
+              <ErrorCarga dentro detalle={studentsError} onReintentar={() => setStudentAttempt((n) => n + 1)} boton="Reintentar alumnos" />
             ) : (
               <>
-                <label className="block text-sm font-medium">
+                <label className="block font-semibold">
                   Alumno *
                   <select
                     aria-label="Alumno"
@@ -582,7 +554,7 @@ export default function ApoderadosPage() {
                 )}
               </>
             )}
-            <label className="block text-sm font-medium">
+            <label className="block font-semibold">
               Parentesco
               <select
                 aria-label="Parentesco"
@@ -622,7 +594,7 @@ export default function ApoderadosPage() {
                 !assignData.alumno_id
               }
             >
-              {assigning ? 'Asignando…' : 'Asignar'}
+              {assigning ? <Guardando texto="Asignando…" /> : 'Asignar'}
             </button>
           </div>
         </form>

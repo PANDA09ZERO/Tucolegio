@@ -1,5 +1,6 @@
+import { Guardando } from '../../components/ui/KipuCargando';
 import { useRef, useState, type FormEvent } from 'react';
-import { Eye, EyeOff, LockKeyhole } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { authApi } from '../../api/endpoints';
 
@@ -47,12 +48,9 @@ export default function ChangePasswordForm({ minimum = 6 }: { minimum?: number }
     { key: 'confirmacion', label: 'Confirmar nueva contraseña', toggle: 'confirmación' }
   ] as const;
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900 sm:p-5">
-      <h2 className="flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100">
-        <LockKeyhole className="h-5 w-5 shrink-0" aria-hidden="true" />
-        Cambiar contraseña
-      </h2>
-      <p id="password-policy" className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+    <section className="card">
+      <h2>Cambiar contraseña</h2>
+      <p id="password-policy" className="mt-2 text-gray-500">
         Usa al menos {minimum} caracteres y un máximo de 72 bytes. Al cambiarla, se cerrarán todas tus
         sesiones.
       </p>
@@ -61,7 +59,7 @@ export default function ChangePasswordForm({ minimum = 6 }: { minimum?: number }
           <div key={field.key}>
             <label
               htmlFor={`profile-password-${field.key}`}
-              className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
+              className="mb-1 block font-semibold"
             >
               {field.label}
             </label>
@@ -101,13 +99,13 @@ export default function ChangePasswordForm({ minimum = 6 }: { minimum?: number }
         {error && (
           <p
             role="alert"
-            className="rounded-lg border border-red-200 p-3 text-sm text-red-600 dark:border-red-900 dark:text-red-400"
+            className="aviso aviso-rojo"
           >
             {error}
           </p>
         )}
-        <button type="submit" disabled={saving} className="btn-primary w-full">
-          {saving ? 'Guardando…' : 'Cambiar contraseña'}
+        <button type="submit" disabled={saving} className="btn-secondary w-full">
+          {saving ? <Guardando /> : 'Cambiar contraseña'}
         </button>
       </form>
     </section>

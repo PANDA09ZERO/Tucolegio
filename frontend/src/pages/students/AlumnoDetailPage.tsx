@@ -1,8 +1,12 @@
-import './students.css';
+import StatCard from '../../components/ui/StatCard';
+import { mayuscula } from '../../utils/saludo';
+import PageHeading from '../../components/ui/PageHeading';
+import { EsqueletoPagina } from '../../components/ui/Esqueletos';
+import { usePrimeraCarga, useActualizar } from '../../hooks/useMovimiento';
+import { ErrorCarga, MarcaPestana } from '../../components/ui/KipuCargando';
 import FamilyStudentDetailPage from '../guardian/FamilyStudentDetailPage';
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Mail, Phone, Calendar, BookOpen } from 'lucide-react';
 import Badge from '../../components/ui/Badge';
 import { alumnosApi } from '../../api/endpoints';
 import DataTable from '../../components/ui/DataTable';
@@ -26,6 +30,8 @@ function AcademicAlumnoDetailPage() {
   const requestId = useRef(0);
   const esAdmin = user?.rol === 'administrador';
 
+  const primera = usePrimeraCarga(loading, !!alumno, `${id}-${periodoContexto}`);
+  useActualizar(() => void loadAlumno(Number(id)));
   useEffect(() => {
     setSection('matricula');
     const alumnoId = Number(id);
@@ -63,18 +69,13 @@ function AcademicAlumnoDetailPage() {
     }
   };
 
-  if (loading) {
-    return <div className="card animate-pulse h-64" />;
+  if (primera) {
+    return <EsqueletoPagina texto="Cargando al alumno" />;
   }
 
   if (loadError)
     return (
-      <div className="card text-red-600" role="alert">
-        {loadError}
-        <button className="btn-secondary ml-3" onClick={() => loadAlumno(Number(id))}>
-          Reintentar
-        </button>
-      </div>
+      <ErrorCarga detalle={loadError} onReintentar={() => loadAlumno(Number(id))} />
     );
 
   if (!alumno) {
@@ -85,76 +86,70 @@ function AcademicAlumnoDetailPage() {
     user?.rol === 'profesor'
       ? matriculas
       : matriculas.filter((m) => m.periodo_activo && m.inscripciones.some((c: any) => c.estado === 'activa'));
+  const asistencia = alumno.resumenAsistencia;
+  const porcentaje =
+    asistencia && asistencia.total > 0 ? Math.round((asistencia.presentes / asistencia.total) * 100) : 0;
   const gradoContexto = [...new Set(grados.map((m) => m.grado).filter(Boolean))].join(', ');
 
   return (
-    <div className="students-surface space-y-5">
-      <button
-        onClick={() => navigate(-1)}
-        className="flex min-h-11 items-center gap-2 text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
+    <div className="space-y-5">
+      <PageHeading
+        title={`${alumno.nombre} ${alumno.apellido}`}
+        description={[alumno.codigo_alumno, gradoContexto].filter(Boolean).join('. ')}
+        principal={
+          esAdmin &&
+          alumno.es_historico !== 1 && (
+            <button type="button" className="btn-primary" onClick={() => navigate('/admin/matriculas')}>
+              Gestionar matrícula
+            </button>
+          )
+        }
       >
-        <ArrowLeft className="h-4 w-4 shrink-0" /> Volver
-      </button>
+        <button type="button" onClick={() => navigate(-1)} className="btn-secondary">
+          Volver
+        </button>
+        <button type="button" className="btn-secondary" onClick={() => loadAlumno(Number(id))}>
+          Actualizar
+        </button>
+      </PageHeading>
 
-      <div className="card">
-        <div className="flex items-start gap-3 md:gap-6">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary-100 md:h-24 md:w-24 md:rounded-full">
-            <span className="text-lg font-bold text-primary-700 md:text-3xl">
-              {alumno.nombre?.[0]}
-              {alumno.apellido?.[0]}
-            </span>
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:justify-between">
-              <div>
-                <h2 className="break-words text-xl font-bold text-gray-900 sm:text-2xl">
-                  {alumno.nombre} {alumno.apellido}
-                </h2>
-                <p className="text-gray-500 font-mono">{alumno.codigo_alumno}</p>
-              </div>
-              {alumno.es_historico === 1 ? (
-                <Badge variant="default">Exalumno · {ESTADOS_ALUMNO[alumno.estado] || alumno.estado}</Badge>
-              ) : (
-                <Badge
-                  variant={
-                    !matriculas.length
-                      ? 'info'
-                      : alumno.estado === 'matriculado'
-                        ? 'success'
-                        : alumno.estado
-                          ? 'danger'
-                          : 'info'
-                  }
-                >
-                  {matriculas.length ? alumno.estado || 'Con matrícula registrada' : 'Sin matrícula'}
-                </Badge>
-              )}
-            </div>
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 text-sm">
-              {alumno.email && (
-                <div className="flex min-w-0 items-start gap-2 break-all text-gray-600">
-                  <Mail className="h-4 w-4 shrink-0" /> {alumno.email}
-                </div>
-              )}
-              {alumno.telefono && (
-                <div className="flex min-w-0 items-start gap-2 break-all text-gray-600">
-                  <Phone className="h-4 w-4 shrink-0" /> {alumno.telefono}
-                </div>
-              )}
-              {alumno.fecha_nacimiento && (
-                <div className="flex min-w-0 items-start gap-2 break-all text-gray-600">
-                  <Calendar className="h-4 w-4 shrink-0" /> {String(alumno.fecha_nacimiento).slice(0, 10)}
-                </div>
-              )}
-              {gradoContexto && (
-                <div className="flex min-w-0 items-start gap-2 break-all text-gray-600">
-                  <BookOpen className="h-4 w-4 shrink-0" /> {gradoContexto}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+      <section aria-label="Datos del alumno" className="fila gap-x-8! border-b border-(--app-line)">
+        {alumno.es_historico === 1 ? (
+          <Badge variant="default">Exalumno, {ESTADOS_ALUMNO[alumno.estado] || alumno.estado}</Badge>
+        ) : (
+          <Badge
+            variant={
+              !matriculas.length
+                ? 'info'
+                : alumno.estado === 'matriculado'
+                  ? 'success'
+                  : alumno.estado
+                    ? 'danger'
+                    : 'info'
+            }
+          >
+            {matriculas.length ? mayuscula(alumno.estado || 'Con matrícula registrada') : 'Sin matrícula'}
+          </Badge>
+        )}
+        {(
+          [
+            ['Correo', alumno.email],
+            ['Teléfono', alumno.telefono],
+            [
+              'Nacimiento',
+              alumno.fecha_nacimiento &&
+                String(alumno.fecha_nacimiento).slice(0, 10).split('-').reverse().join('/')
+            ]
+          ] as Array<[string, string | undefined]>
+        ).map(
+          ([dato, valor]) =>
+            valor && (
+              <p key={dato} className="min-w-0 break-all">
+                <span className="text-gray-500">{dato}:</span> {valor}
+              </p>
+            )
+        )}
+      </section>
 
       {(alumno.es_historico === 1 ||
         alumno.anio_ultimo_estudio ||
@@ -165,10 +160,9 @@ function AcademicAlumnoDetailPage() {
 
       {alumno.es_historico !== 1 && (
         <>
-          <nav
-            aria-label="Secciones del alumno"
-            className="grid grid-cols-3 gap-1 rounded-xl border border-gray-200 bg-white p-1 dark:border-gray-700 dark:bg-gray-900 lg:hidden"
-          >
+          <nav aria-label="Secciones del alumno" className="lg:hidden">
+            <div className="mov-pestanas mov-pestanas-fila">
+            <MarcaPestana />
             {[
               ['matricula', 'Matrícula y cursos'],
               ['notas', 'Calificaciones'],
@@ -180,48 +174,30 @@ function AcademicAlumnoDetailPage() {
                 aria-pressed={section === key}
                 aria-controls={`student-${key}`}
                 onClick={() => setSection(key)}
-                className={`min-h-12 rounded-lg px-1 py-2 text-xs font-medium ${section === key ? 'bg-primary-600 text-white dark:bg-gray-700' : 'text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800'}`}
               >
                 {label}
               </button>
             ))}
+          </div>
           </nav>
           <section
             id="student-matricula"
             className={`card ${section === 'matricula' ? '' : 'hidden lg:block'}`}
           >
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-lg font-semibold">Matrículas y cursos</h3>
-              <div className="flex flex-wrap gap-3">
-                <button
-                  className="inline-flex min-h-11 items-center text-sm text-primary-600"
-                  onClick={() => loadAlumno(Number(id))}
-                >
-                  Actualizar
-                </button>
-                {esAdmin && (
-                  <button
-                    className="inline-flex min-h-11 items-center text-sm text-primary-600"
-                    onClick={() => navigate('/admin/matriculas')}
-                  >
-                    Gestionar matrícula
-                  </button>
-                )}
-              </div>
-            </div>
+            <h2 className="mb-2">Matrículas y cursos</h2>
             {!matriculas.length ? (
-              <p className="py-8 text-center text-gray-500">Sin matrículas académicas registradas</p>
+              <p className="py-4 text-gray-500">Sin matrículas académicas registradas</p>
             ) : (
-              <div className="space-y-4">
+              <div className="filas">
                 {matriculas.map((m) => (
                   <div
                     key={m.periodo_academico_id + '-' + m.grado_id}
-                    className="rounded-lg border border-gray-200 p-4"
+                    className="fila block!"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <p className="font-semibold">{m.periodo}</p>
-                        <p className="text-sm text-gray-600">Grado: {m.grado || 'Sin grado registrado'}</p>
+                        <h3 className="text-lg font-bold">{m.periodo}</h3>
+                        <p className="text-gray-500">Grado: {m.grado || 'Sin grado registrado'}</p>
                       </div>
                       {'pago' in m && (
                         <Badge variant={m.pago?.estado === 'pagado' ? 'success' : 'warning'}>
@@ -230,17 +206,17 @@ function AcademicAlumnoDetailPage() {
                       )}
                     </div>
                     {m.pago && (
-                      <p className="mt-2 text-sm text-gray-500">
+                      <p className="mt-1 text-gray-500">
                         Pago de matrícula: S/ {Number(m.pago.monto).toFixed(2)}
-                        {m.pago.fecha_pago ? ' · Fecha: ' + m.pago.fecha_pago.slice(0, 10) : ''}. Un pago por
+                        {m.pago.fecha_pago ? ', del ' + m.pago.fecha_pago.slice(0, 10).split('-').reverse().join('/') : ''}. Un pago por
                         alumno y periodo.
                       </p>
                     )}
-                    <div className="mt-3 space-y-2">
+                    <div className="mt-2 grid gap-x-8 md:grid-cols-2">
                       {m.inscripciones.map((c: any) => (
                         <div
                           key={c.id}
-                          className="flex flex-wrap justify-between gap-2 rounded-lg bg-gray-50 p-3"
+                          className="flex flex-wrap items-center justify-between gap-2 py-1.5"
                         >
                           <span>
                             {c.curso || 'Matrícula sin curso asignado'}
@@ -251,7 +227,7 @@ function AcademicAlumnoDetailPage() {
                               c.estado === 'activa' ? 'success' : c.estado === 'cancelada' ? 'danger' : 'info'
                             }
                           >
-                            {c.estado}
+                            {mayuscula(c.estado)}
                           </Badge>
                         </div>
                       ))}
@@ -269,18 +245,22 @@ function AcademicAlumnoDetailPage() {
               id="student-notas"
               className={`card lg:col-span-2 ${section === 'notas' ? '' : 'hidden lg:block'}`}
             >
-              <h3 className="text-lg font-semibold mb-4">Calificaciones</h3>
+              <h2 className="mb-3">Calificaciones</h2>
               <DataTable
                 data={alumno.calificaciones || []}
                 columns={[
                   { key: 'curso_nombre', label: 'Curso' },
                   { key: 'periodo', label: 'Periodo' },
-                  { key: 'fecha_evaluacion', label: 'Fecha' },
-                  { key: 'nota', label: 'Nota original' },
+                  {
+                    key: 'fecha_evaluacion',
+                    label: 'Fecha',
+                    render: (r: any) => String(r.fecha_evaluacion || '').slice(0, 10).split('-').reverse().join('/')
+                  },
+                  { key: 'nota', label: 'Nota original', summary: true, render: (r: any) => Number(r.nota) },
                   {
                     key: 'escala_maxima',
                     label: 'Máximo de evaluación',
-                    render: (r: any) => r.escala_maxima ?? 'Histórica sin escala'
+                    render: (r: any) => (r.escala_maxima ? Number(r.escala_maxima) : 'Histórica sin escala')
                   }
                 ]}
                 emptyMessage="Sin calificaciones registradas"
@@ -291,58 +271,44 @@ function AcademicAlumnoDetailPage() {
               id="student-asistencia"
               className={`card ${section === 'asistencia' ? '' : 'hidden lg:block'}`}
             >
-              <h3 className="text-lg font-semibold mb-4">
-                Asistencia · {periodoContexto ? 'periodo seleccionado' : 'año actual, todos los periodos'}
-              </h3>
+              <h2 className="mb-3">
+                Asistencia
+              </h2>
               {alumno.resumenAsistencia ? (
                 <div className="space-y-4">
-                  <p className="text-sm text-gray-500">
-                    {alumno.resumenAsistencia.total} registros de clase ·{' '}
-                    {alumno.resumenAsistencia.dias_unicos} días únicos
+                  <p className="text-gray-500">
+                    {periodoContexto ? 'Del periodo seleccionado' : 'De todo el año actual'}:{' '}
+                    {alumno.resumenAsistencia.total} registros de clase en{' '}
+                    {alumno.resumenAsistencia.dias_unicos} días.
                   </p>
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-primary-600">
-                      {alumno.resumenAsistencia.total > 0
-                        ? Math.round(
-                            (alumno.resumenAsistencia.presentes / alumno.resumenAsistencia.total) * 100
-                          )
-                        : 0}
-                      %
+                  <div>
+                    <p className="font-display text-3xl font-semibold tabular-nums">
+                      {porcentaje}%<span className="ml-2 font-sans text-base font-normal">de asistencia</span>
+                    </p>
+                    <div className="barra mt-2" aria-hidden="true">
+                      <span style={{ width: `${porcentaje}%` }} />
                     </div>
-                    <p className="text-sm text-gray-500">Asistencia</p>
                   </div>
-                  <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-gray-500">Presentes:</span>
-                      <span className="font-medium">{alumno.resumenAsistencia.presentes || 0}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-500">Ausentes:</span>
-                      <span className="font-medium text-red-600">
-                        {alumno.resumenAsistencia.ausentes || 0}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-500">Tardanzas:</span>
-                      <span className="font-medium text-yellow-600">
-                        {alumno.resumenAsistencia.tardanzas || 0}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-500">Justificados:</span>
-                      <span className="font-medium">{alumno.resumenAsistencia.justificados || 0}</span>
-                    </div>
+                  <div>
+                    <StatCard title="Presentes" value={alumno.resumenAsistencia.presentes || 0} />
+                    <StatCard
+                      title="Ausentes"
+                      value={alumno.resumenAsistencia.ausentes || 0}
+                      tono={Number(alumno.resumenAsistencia.ausentes) ? 'alerta' : undefined}
+                    />
+                    <StatCard title="Tardanzas" value={alumno.resumenAsistencia.tardanzas || 0} />
+                    <StatCard title="Justificados" value={alumno.resumenAsistencia.justificados || 0} />
                   </div>
                 </div>
               ) : (
-                <p className="text-gray-500 text-center py-8">Sin datos de asistencia</p>
+                <p className="text-gray-500">Sin datos de asistencia</p>
               )}
             </section>
           </div>
 
           <IncidenciasAlumno
             alumnoId={Number(id)}
-            registrarHref={`/incidencias?registrar=${alumno.id}&nombre=${encodeURIComponent(`${alumno.nombre} ${alumno.apellido} · ${alumno.codigo_alumno}`)}`}
+            registrarHref={`/incidencias?registrar=${alumno.id}&nombre=${encodeURIComponent(`${alumno.nombre} ${alumno.apellido}, ${alumno.codigo_alumno}`)}`}
           />
         </>
       )}

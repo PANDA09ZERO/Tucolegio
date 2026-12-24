@@ -1,3 +1,7 @@
+import StatCard from '../../components/ui/StatCard';
+import { EsqueletoLineas } from '../../components/ui/Esqueletos';
+import { useActualizar } from '../../hooks/useMovimiento';
+import { ErrorCarga, Guardando, MarcaPestana } from '../../components/ui/KipuCargando';
 import PageHeading from '../../components/ui/PageHeading';
 import { FormEvent, useEffect, useState } from 'react';
 import axios from 'axios';
@@ -108,6 +112,7 @@ export default function PagosPage() {
   >([]);
   const [loadingMatriculas, setLoadingMatriculas] = useState(false);
   const [matriculaError, setMatriculaError] = useState('');
+  useActualizar(() => setReload((v) => v + 1));
   useEffect(() => {
     let active = true;
     if (!show || tab !== 'matriculas' || !form.persona) {
@@ -209,9 +214,6 @@ export default function PagosPage() {
     };
     setLoading(true);
     setError('');
-    setData([]);
-    setResumen([]);
-    setDeudas([]);
     Promise.all([
       apis[tab].getAll({ ...params, page, limit: 15 }),
       apis[tab].getResumen(params),
@@ -240,6 +242,9 @@ export default function PagosPage() {
   }, [tab, debouncedSearch, estado, periodo, mes, año, page, reload]);
   function cambiarTab(next: Tab) {
     setTab(next);
+    setData([]);
+    setResumen([]);
+    setDeudas([]);
     setEstado('');
     setMes('');
     setSearch('');
@@ -375,6 +380,7 @@ export default function PagosPage() {
       : []),
     {
       key: 'monto',
+      summary: true,
       label: 'Monto',
       render: (r: Pago) => dinero(tab === 'sueldos' ? r.monto_total : r.monto)
     },
@@ -387,14 +393,14 @@ export default function PagosPage() {
         </Badge>
       )
     },
-    { key: 'fecha_pago', label: 'Fecha de pago', render: (r: Pago) => r.fecha_pago?.slice(0, 10) || '—' },
+    { key: 'fecha_pago', label: 'Fecha de pago', render: (r: Pago) => r.fecha_pago?.slice(0, 10) || 'Sin pagar' },
     ...(tab === 'sueldos'
       ? [
           {
             key: 'historial',
             label: 'Detalle histórico',
             render: (r: Pago) => (
-              <span className="text-xs text-gray-500">
+              <span className="text-sm text-gray-500">
                 {[
                   r.curso_nombre,
                   `Base histórica: ${dinero(r.salario_base)}`,
@@ -403,7 +409,7 @@ export default function PagosPage() {
                   r.observaciones
                 ]
                   .filter(Boolean)
-                  .join(' · ') || '—'}
+                  .join('. ') || 'Sin detalle'}
               </span>
             )
           }
@@ -411,19 +417,13 @@ export default function PagosPage() {
       : []),
     {
       key: 'actions',
-      label: 'Acciones',
+      label: '',
       render: (r: Pago) => (
-        <div className="flex flex-wrap gap-2">
-          <button
-            disabled={loadingLists || !!listError}
-            className="text-primary-600"
-            onClick={() => abrir(r)}
-          >
-            Editar
-          </button>
+        <>
           {r.estado !== 'pagado' && (
             <button
-              className="text-green-700"
+              type="button"
+              className="enlace"
               onClick={() => {
                 setPayment(r);
                 setPaymentDate(hoy());
@@ -433,10 +433,13 @@ export default function PagosPage() {
               Registrar pago
             </button>
           )}
-          <button className="text-red-600" onClick={() => setDeleteId(r.id)}>
+          <button type="button" disabled={loadingLists || !!listError} className="enlace" onClick={() => abrir(r)}>
+            Editar
+          </button>
+          <button type="button" className="enlace enlace-rojo" onClick={() => setDeleteId(r.id)}>
             Eliminar
           </button>
-        </div>
+        </>
       )
     }
   ];
@@ -445,16 +448,32 @@ export default function PagosPage() {
       <PageHeading
         title="Pagos"
         description="Consulta matrículas, mensualidades y pagos de profesores por separado."
+        principal={
+          <button
+            type="button"
+            disabled={loadingLists || !!listError}
+            className="btn-primary"
+            onClick={() => abrir()}
+          >
+            {loadingLists ? (
+              <Guardando texto="Cargando listas…" />
+            ) : tab === 'sueldos' ? (
+              'Registrar pago'
+            ) : (
+              'Nuevo concepto'
+            )}
+          </button>
+        }
       />
-      <div className="card space-y-4">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row">
-          <div className="flex flex-wrap gap-2">
+      <div className="space-y-4">
+          <div className="mov-pestanas">
+            <MarcaPestana />
             {(['matriculas', 'mensualidades', 'sueldos'] as Tab[]).map((t) => (
               <button
                 key={t}
                 disabled={saving}
                 onClick={() => cambiarTab(t)}
-                className={tab === t ? 'btn-primary' : 'btn-secondary'}
+                aria-pressed={tab === t}
               >
                 {t === 'matriculas'
                   ? 'Matrículas'
@@ -464,28 +483,19 @@ export default function PagosPage() {
               </button>
             ))}
           </div>
-          <button
-            disabled={loadingLists || !!listError}
-            className="btn-primary disabled:opacity-50"
-            onClick={() => abrir()}
-          >
-            {tab === 'sueldos' ? 'Registrar pago' : 'Nuevo concepto'}
-          </button>
-        </div>
-        <p className="text-sm text-gray-500">
+        <p className="text-gray-500">
           {tab === 'matriculas'
             ? 'Un pago de matrícula por alumno y periodo académico, independiente de los cursos y las mensualidades.'
             : tab === 'mensualidades'
               ? 'Una mensualidad por alumno, periodo académico y mes/año.'
               : 'Profesor, mes/año y monto: el registro confirma el pago con la fecha de hoy.'}
         </p>
-        {loadingLists && <p>Cargando listas…</p>}
         {listError && (
           <p role="alert" className="text-red-600">
             No se pudieron cargar las listas: {listError}. Recarga para reintentar.
           </p>
         )}
-        <div className="flex flex-col flex-wrap gap-3 sm:flex-row">
+        <div className="filtros">
           <SearchInput
             value={search}
             onChange={setSearch}
@@ -493,7 +503,7 @@ export default function PagosPage() {
           />
           <select
             aria-label="Estado"
-            className="input-field sm:w-auto"
+            className="input-field"
             value={estado}
             onChange={(e) => {
               setEstado(e.target.value);
@@ -509,7 +519,7 @@ export default function PagosPage() {
             <>
               <select
                 aria-label="Mes"
-                className="input-field sm:w-auto"
+                className="input-field"
                 value={mes}
                 onChange={(e) => {
                   setMes(e.target.value);
@@ -526,7 +536,7 @@ export default function PagosPage() {
                 type="number"
                 min="1901"
                 max="2155"
-                className="input-field sm:w-28"
+                className="input-field sm:w-28!"
                 value={año}
                 onChange={(e) => {
                   setAño(e.target.value);
@@ -538,57 +548,24 @@ export default function PagosPage() {
         </div>
       </div>
       {error ? (
-        <div role="alert" className="card text-red-600">
-          {error}
-          <button className="btn-secondary ml-3" onClick={() => setReload((v) => v + 1)}>
-            Reintentar
-          </button>
-        </div>
+        <ErrorCarga detalle={error} onReintentar={() => setReload((v) => v + 1)} />
       ) : (
         <>
-          <section className="card">
-            <h3 className="mb-3 font-semibold">Resumen de {labels[tab].toLowerCase()} — filtros actuales</h3>
-            {loading ? (
-              <p>Cargando resumen…</p>
+          <section aria-label={`Resumen de ${labels[tab].toLowerCase()} con los filtros elegidos`}>
+            {loading && !resumen.length ? (
+              <EsqueletoLineas lineas={3} texto="Cargando el resumen" />
             ) : (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {[
-                  ['Importe registrado', dinero(sum('total_mes'))],
-                  [`Pagado (${sum('pagados')})`, dinero(sum('total_pagado'))],
-                  [`Pendiente o vencido (${sum('pendientes')})`, dinero(sum('total_pendiente'))]
-                ].map(([k, v]) => (
-                  <div key={k} className="rounded-lg bg-gray-50 p-3">
-                    <p className="text-sm text-gray-500">{k}</p>
-                    <p className="text-lg font-bold">{v}</p>
-                  </div>
-                ))}
+              <div>
+                <StatCard title="Importe registrado" value={dinero(sum('total_mes'))} />
+                <StatCard title={`Pagado (${sum('pagados')})`} value={dinero(sum('total_pagado'))} tono="bien" />
+                <StatCard
+                  title={`Pendiente o vencido (${sum('pendientes')})`}
+                  value={dinero(sum('total_pendiente'))}
+                  tono={sum('pendientes') ? 'alerta' : undefined}
+                />
               </div>
             )}
           </section>
-          {tab === 'mensualidades' && !loading && (
-            <section className="card">
-              <h3 className="mb-3 font-semibold">Alumnos con mensualidades pendientes o vencidas</h3>
-              {deudas.length ? (
-                <div className="space-y-2">
-                  {deudas.map((a) => (
-                    <div
-                      key={a.alumno_id}
-                      className="flex flex-wrap justify-between gap-2 rounded-lg bg-gray-50 p-3"
-                    >
-                      <span>
-                        {a.alumno_nombre} {a.alumno_apellido} ({a.codigo_alumno})
-                      </span>
-                      <span>
-                        {a.mensualidades_pendientes} mensualidades · {dinero(a.total_deuda)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-gray-500">Sin deudas para los filtros actuales.</p>
-              )}
-            </section>
-          )}
           <DataTable
             columns={columns}
             data={data}
@@ -599,6 +576,30 @@ export default function PagosPage() {
             onPageChange={setPage}
             emptyMessage="No hay pagos para los filtros actuales"
           />
+          {tab === 'mensualidades' && !loading && (
+            <section className="card">
+              <h2 className="mb-3">Alumnos con mensualidades pendientes o vencidas</h2>
+              {deudas.length ? (
+                <div className="filas">
+                  {deudas.map((a) => (
+                    <div
+                      key={a.alumno_id}
+                      className="fila justify-between"
+                    >
+                      <span>
+                        {a.alumno_nombre} {a.alumno_apellido} ({a.codigo_alumno})
+                      </span>
+                      <span>
+                        {a.mensualidades_pendientes} mensualidades, {dinero(a.total_deuda)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-gray-500">Sin deudas para los filtros actuales.</p>
+              )}
+            </section>
+          )}
         </>
       )}
       <Modal
@@ -610,7 +611,7 @@ export default function PagosPage() {
         size="md"
       >
         <form onSubmit={submit} className="space-y-4">
-          <label className="block text-sm font-medium">
+          <label className="block font-semibold">
             {tab === 'sueldos' ? 'Profesor' : 'Alumno'}
             <select
               required
@@ -637,7 +638,7 @@ export default function PagosPage() {
             </select>
           </label>
           {tab === 'mensualidades' && (
-            <label className="block text-sm font-medium">
+            <label className="block font-semibold">
               Periodo académico
               <select
                 required
@@ -656,7 +657,7 @@ export default function PagosPage() {
           )}
           {tab === 'matriculas' && (
             <div className="space-y-2">
-              <label className="block text-sm font-medium">
+              <label className="block font-semibold">
                 Matrícula académica
                 <select
                   required
@@ -668,12 +669,12 @@ export default function PagosPage() {
                   <option value="">Seleccionar matrícula…</option>
                   {matriculaOptions.map((m) => (
                     <option key={m.periodoId} value={m.id}>
-                      {m.periodo} · {m.grados || 'Sin grado registrado'}
+                      {m.periodo}, {m.grados || 'Sin grado registrado'}
                     </option>
                   ))}
                 </select>
               </label>
-              {loadingMatriculas && <p className="text-sm text-gray-500">Cargando matrículas…</p>}
+              {loadingMatriculas && <EsqueletoLineas lineas={1} texto="Cargando matrículas" />}
               {matriculaError && (
                 <p role="alert" className="text-red-600">
                   {matriculaError}
@@ -689,7 +690,7 @@ export default function PagosPage() {
             </div>
           )}
           {tab !== 'matriculas' && (
-            <label className="block text-sm font-medium">
+            <label className="block font-semibold">
               Mes y año
               <input
                 required
@@ -702,7 +703,7 @@ export default function PagosPage() {
               />
             </label>
           )}
-          <label className="block text-sm font-medium">
+          <label className="block font-semibold">
             Monto (S/)
             <input
               required
@@ -717,7 +718,7 @@ export default function PagosPage() {
           </label>
           {tab !== 'sueldos' && (
             <>
-              <label className="block text-sm font-medium">
+              <label className="block font-semibold">
                 Estado
                 <select
                   className="input-field mt-1"
@@ -736,7 +737,7 @@ export default function PagosPage() {
                 </select>
               </label>
               {form.estado === 'pagado' && (
-                <label className="block text-sm font-medium">
+                <label className="block font-semibold">
                   Fecha de pago
                   <input
                     required
@@ -774,7 +775,7 @@ export default function PagosPage() {
               }
               className="btn-primary"
             >
-              {saving ? 'Guardando…' : 'Guardar'}
+              {saving ? <Guardando /> : 'Guardar'}
             </button>
           </div>
         </form>
@@ -791,7 +792,7 @@ export default function PagosPage() {
           <p>
             {labels[tab]}: {dinero(tab === 'sueldos' ? payment?.monto_total : payment?.monto)}
           </p>
-          <label className="block text-sm font-medium">
+          <label className="block font-semibold">
             Fecha de pago
             <input
               required
@@ -807,7 +808,7 @@ export default function PagosPage() {
             </p>
           )}
           <button disabled={saving} className="btn-primary">
-            {saving ? 'Registrando…' : 'Confirmar pago'}
+            {saving ? <Guardando texto="Registrando…" /> : 'Confirmar pago'}
           </button>
         </form>
       </Modal>

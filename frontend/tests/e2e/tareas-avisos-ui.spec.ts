@@ -1,6 +1,6 @@
 import {test,expect,type Page} from '@playwright/test';
 const headers=async(page:Page,id:number)=>({Authorization:`Bearer ${(await (await page.request.post('/api/auth/login',{data:{email:`user${id}@test.local`,password:'originalTest'}})).json()).data.token}`});
-async function login(page:Page,id:number,url:RegExp){await page.goto('/login');await page.locator('input[type=email]').fill(`user${id}@test.local`);await page.locator('input[type=password]').fill('originalTest');await page.getByRole('button',{name:'Iniciar Sesión',exact:true}).click();await expect(page).toHaveURL(url);}
+async function login(page:Page,id:number,url:RegExp){await page.goto('/login');await page.locator('input[type=email]').fill(`user${id}@test.local`);await page.locator('input[type=password]').fill('originalTest');await page.getByRole('button',{name:'Ingresar',exact:true}).click();await expect(page).toHaveURL(url);}
 const salir=(page:Page)=>page.evaluate(()=>localStorage.clear());
 const sinDesborde=async(page:Page)=>expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);
 

@@ -1,3 +1,4 @@
+import { attachDatabasePool } from '@vercel/functions';
 import pg from 'pg';
 
 // Adaptador de PostgreSQL: el resto del código consulta con `?` y recibe `[filas]` o `[resultado]`.
@@ -93,6 +94,8 @@ export function createPool({ dateStrings, ...settings }: DatabaseSettings): Pool
   const pool = new pg.Pool({ ...settings, types: parsers(dateStrings), onConnect: horaDeLima });
   // Sin este manejador, una conexión inactiva cortada por el servidor detendría el proceso.
   pool.on('error', (error) => console.error('Conexión inactiva perdida:', (error as any).code || 'desconocido'));
+  // Cierra las conexiones sin uso antes de que Vercel congele la función.
+  if (process.env.VERCEL) attachDatabasePool(pool);
   return {
     query: (sql: string, params?: readonly unknown[]) => run(pool, sql, params),
     getConnection: async () => {

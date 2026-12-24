@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 async function setup(page:Page){
- await page.addInitScript(()=>{window.print=()=>{};});await page.goto('/login');await page.locator('input[type=email]').fill('user1@test.local');await page.locator('input[type=password]').fill('originalTest');await page.getByRole('button',{name:'Iniciar Sesión',exact:true}).click();await expect(page).toHaveURL(/dashboard$/);
+ await page.addInitScript(()=>{window.print=()=>{};});await page.goto('/login');await page.locator('input[type=email]').fill('user1@test.local');await page.locator('input[type=password]').fill('originalTest');await page.getByRole('button',{name:'Ingresar',exact:true}).click();await expect(page).toHaveURL(/dashboard$/);
  const headers={Authorization:`Bearer ${await page.evaluate(()=>localStorage.getItem('token'))}`};
  const current=(await (await page.request.get('/api/alumnos/libreta/reglas/2/2',{headers})).json()).data;
  if(current.cerrado)expect((await page.request.put('/api/alumnos/libreta/reglas/2/2',{headers,data:{configuracion:current.configuracion,revision:current.revision,cerrado:false}})).status()).toBe(200);

@@ -3,7 +3,7 @@ async function login(page: Page, id = 1) {
   await page.goto('/login');
   await page.locator('input[type=email]').fill(`user${id}@test.local`);
   await page.locator('input[type=password]').fill('originalTest');
-  await page.getByRole('button', { name: 'Iniciar Sesión', exact: true }).click();
+  await page.getByRole('button', { name: 'Ingresar', exact: true }).click();
   await expect(page).not.toHaveURL(/login$/);
 }
 async function seed(page: Page) {
@@ -32,7 +32,7 @@ for (const account of [{ id: 1, name: 'administrador', url: '/horarios' }, { id:
       await expect(summary).toContainText('3');
       const monday = page.getByRole('region', { name: 'Clases del Lunes', exact: true });
       await expect(monday.getByRole('article')).toHaveCount(2);
-      await expect(monday.getByRole('article').first()).toContainText('13:00–13:45');
+      await expect(monday.getByRole('article').first()).toContainText('13:00 a 13:45');
       const days = page.getByRole('navigation', { name: 'Días del horario' });
       await days.getByRole('button', { name: 'Miércoles', exact: true }).click();
       await expect(page.getByRole('article')).toHaveCount(1);

@@ -1,20 +1,23 @@
 /* Galería pública: colores tomados del escudo y del letrero del colegio. */
 .galeria {
-  --g-tinta: #23408e;
-  --g-tinta-honda: #13234d;
-  --g-granate: #8c2f2b;
-  --g-cielo: #2fa4e7;
-  --g-papel: #f4f6f9;
-  --g-texto: #1a1f29;
-  --g-suave: #4a5260;
+  --g-tinta: #9c1c3b;
+  --g-tinta-honda: #6d1029;
+  --g-granate: #176b84;
+  --g-cielo: #a9dcea;
+  --g-papel: #ffffff;
+  --g-texto: #2a1218;
+  --g-suave: #6b5057;
   min-height: 100dvh;
   background: var(--g-papel);
   color: var(--g-texto);
   font-family: var(--font-sans);
 }
 .galeria :is(a, button):focus-visible {
-  outline: 3px solid var(--g-cielo);
+  outline: 3px solid var(--g-granate);
   outline-offset: 3px;
+}
+.galeria :is(.galeria-barra, .galeria-visor) :is(a, button):focus-visible {
+  outline-color: var(--g-cielo);
 }
 
 .galeria-barra {
@@ -62,7 +65,7 @@
   transition: background-color 0.15s;
 }
 .galeria-ingresar:hover {
-  background: #dce4f7;
+  background: #fbe9ea;
 }
 
 /* Portada: lema a la izquierda sobre tinta, foto de formación a sangre a la derecha. */
@@ -82,7 +85,7 @@
 .galeria-sede {
   margin: 0 0 1.5rem;
   font-size: 0.9375rem;
-  color: #b9c8ee;
+  color: #f3cfd4;
 }
 .galeria-portada h1 {
   margin: 0;
@@ -108,7 +111,7 @@
   max-width: 34ch;
   font-size: 1.125rem;
   line-height: 1.55;
-  color: #dce4f7;
+  color: #fbe9ea;
 }
 .galeria-niveles {
   display: flex;
@@ -201,7 +204,7 @@
   display: block;
   padding: 0;
   border: 0;
-  background: #dce4f7;
+  background: #fbe9ea;
   border-radius: 0.75rem;
   overflow: hidden;
   cursor: zoom-in;
@@ -260,7 +263,7 @@
   padding: 2rem clamp(1rem, 4vw, 3rem);
   padding-bottom: max(2rem, env(safe-area-inset-bottom));
   background: var(--g-tinta-honda);
-  color: #dce4f7;
+  color: #fbe9ea;
 }
 .galeria-pie-pagina strong {
   color: #fff;
@@ -304,7 +307,7 @@
   font-weight: 600;
 }
 .galeria-contador {
-  color: #b9c8ee;
+  color: #f3cfd4;
   font-weight: 400;
   white-space: nowrap;
 }

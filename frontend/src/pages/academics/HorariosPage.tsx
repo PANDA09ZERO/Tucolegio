@@ -1,7 +1,11 @@
+import PageHeading from '../../components/ui/PageHeading';
+import { EsqueletoHorario, EsqueletoLineas } from '../../components/ui/Esqueletos';
+import { usePrimeraCarga, useActualizar } from '../../hooks/useMovimiento';
+import { ErrorCarga, Guardando } from '../../components/ui/KipuCargando';
 import { Link } from 'react-router-dom';
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { Clock, Pencil, Plus, Trash2, CalendarDays, RefreshCw } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import Modal from '../../components/ui/Modal';
 import WeeklySchedule, { SCHEDULE_DAYS, dayLabel } from '../../components/academics/WeeklySchedule';
 import { useAuth } from '../../context/AuthContext';
@@ -28,7 +32,7 @@ function errorMessage(error: unknown): string {
 }
 
 function ofertaLabel(oferta: OfertaAcademica): string {
-  return `${oferta.periodo} · ${oferta.grado} · ${oferta.curso}`;
+  return `${oferta.periodo}, ${oferta.grado}, ${oferta.curso}`;
 }
 
 export default function HorariosPage() {
@@ -49,6 +53,8 @@ export default function HorariosPage() {
   const [formError, setFormError] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+  const primera = usePrimeraCarga(loading, horarios.length > 0, String(selectedPeriodo));
+  useActualizar(() => setListReload((n) => n + 1));
   const [editing, setEditing] = useState<Horario | null>(null);
   const [formData, setFormData] = useState(EMPTY_FORM);
 
@@ -57,8 +63,6 @@ export default function HorariosPage() {
     async function loadData() {
       setLoading(true);
       setLoadError('');
-      setHorarios([]);
-      setOfertas([]);
       try {
         const periodId = selectedPeriodo ? Number(selectedPeriodo) : undefined;
         const [scheduleResponse, offerResponse] = await Promise.all([
@@ -226,68 +230,36 @@ export default function HorariosPage() {
   }
 
   return (
-    <div className="schedule-page mx-auto max-w-7xl space-y-5">
-      <header className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-xl font-bold">{isAdmin ? 'Horarios de clases' : 'Mis horarios'}</h1>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            {isAdmin
-              ? 'Organiza los bloques de las ofertas académicas.'
-              : 'Consulta los bloques de clase que tienes asignados.'}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            className="btn-secondary gap-2"
-            disabled={loading}
-            onClick={() => setListReload((n) => n + 1)}
-          >
-            <RefreshCw aria-hidden="true" className="h-4 w-4" />
-            Actualizar horarios
-          </button>
-          {isAdmin && (
+    <div className="space-y-5">
+      <PageHeading
+        title={isAdmin ? 'Horarios de clases' : 'Mis horarios'}
+        description={`${isAdmin ? 'Organiza los bloques de las ofertas académicas.' : 'Consulta los bloques de clase que tienes asignados.'} ${periodo?.nombre ? `Periodo ${periodo.nombre}.` : 'Todos los periodos.'}`}
+        principal={
+          isAdmin && (
             <button
               type="button"
               onClick={openCreate}
               disabled={loading || !!loadError || ofertas.length === 0}
-              className="btn-primary gap-2"
+              className="btn-primary"
             >
-              <Plus aria-hidden="true" className="h-4 w-4" />
               Nuevo horario
             </button>
-          )}
-        </div>
-      </header>
-      <div className="flex items-start gap-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
-        <CalendarDays aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-primary-600" />
-        <div>
-          <p className="text-sm font-semibold">{periodo?.nombre || 'Todos los periodos'}</p>
-          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            Cambia el periodo desde el selector de la barra superior.
-            {!isAdmin && ' Esta vista es de consulta.'}
-          </p>
-        </div>
-      </div>
-      {loadError ? (
-        <div
-          role="alert"
-          className="rounded-xl bg-red-50 p-4 text-sm text-red-700 dark:bg-red-950 dark:text-red-300"
+          )
+        }
+      >
+        <button
+          type="button"
+          className="btn-secondary"
+          disabled={loading}
+          onClick={() => setListReload((n) => n + 1)}
         >
-          <p>{loadError}</p>
-          <button className="btn-secondary mt-3" onClick={() => setListReload((n) => n + 1)}>
-            Reintentar horarios
-          </button>
-        </div>
-      ) : loading ? (
-        <div role="status" className="space-y-3">
-          <p className="text-sm text-gray-500 dark:text-gray-400">Cargando horarios…</p>
-          <div className="grid grid-cols-3 gap-3">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="card h-24 animate-pulse" />
-            ))}
-          </div>
-        </div>
+          Actualizar horarios
+        </button>
+      </PageHeading>
+      {loadError ? (
+        <ErrorCarga dentro detalle={loadError} onReintentar={() => setListReload((n) => n + 1)} boton="Reintentar horarios" />
+      ) : primera ? (
+        <EsqueletoHorario texto="Cargando horarios" />
       ) : (
         <WeeklySchedule
           key={selectedPeriodo}
@@ -306,19 +278,17 @@ export default function HorariosPage() {
                       <button
                         type="button"
                         onClick={() => void openEdit(schedule)}
-                        className="btn-secondary gap-2 text-xs"
+                        className="enlace"
                         aria-label="Editar horario"
                       >
-                        <Pencil aria-hidden="true" className="h-4 w-4" />
                         Editar
                       </button>
                       <button
                         type="button"
                         onClick={() => void handleDelete(schedule)}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950"
+                        className="enlace enlace-rojo"
                         aria-label="Eliminar horario"
                       >
-                        <Trash2 aria-hidden="true" className="h-4 w-4" />
                         Eliminar
                       </button>
                     </>
@@ -334,7 +304,6 @@ export default function HorariosPage() {
         onClose={() => {
           if (!saving) closeModal();
         }}
-        className="dark:bg-gray-900 [&_h2]:dark:text-gray-100 [&_label]:dark:text-gray-200"
         title={editing ? 'Editar horario' : 'Nuevo horario'}
       >
         <form onSubmit={handleSubmit} className="space-y-4 text-gray-800 dark:text-gray-200">
@@ -344,7 +313,7 @@ export default function HorariosPage() {
           </p>
           <fieldset disabled={saving} className="min-w-0 space-y-4 border-0 p-0">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Oferta académica *</label>
+              <label className="mb-1 block font-semibold">Oferta académica *</label>
               <select
                 aria-label="Oferta académica"
                 value={formData.periodo_grado_curso_id}
@@ -373,18 +342,9 @@ export default function HorariosPage() {
             </div>
             <div className="space-y-2">
               {teachersLoading ? (
-                <p role="status">Consultando docentes asignados…</p>
+                <EsqueletoLineas lineas={1} texto="Consultando docentes asignados" />
               ) : teachersError ? (
-                <div role="alert" className="text-red-600 dark:text-red-400">
-                  <p>{teachersError}</p>
-                  <button
-                    type="button"
-                    className="btn-secondary mt-2"
-                    onClick={() => setTeacherReload((n) => n + 1)}
-                  >
-                    Reintentar docentes
-                  </button>
-                </div>
+                <ErrorCarga dentro detalle={teachersError} onReintentar={() => setTeacherReload((n) => n + 1)} boton="Reintentar docentes" />
               ) : profesoresOferta.length === 1 && formData.profesor_id === String(profesoresOferta[0].id) ? (
                 <p>
                   Docente asignado:{' '}
@@ -396,7 +356,7 @@ export default function HorariosPage() {
                   </strong>
                 </p>
               ) : profesoresOferta.length > 0 ? (
-                <label className="block text-sm font-medium">
+                <label className="block font-semibold">
                   Profesor asignado al bloque *
                   <select
                     aria-label="Profesor asignado al bloque"
@@ -436,7 +396,7 @@ export default function HorariosPage() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Día *</label>
+                <label className="mb-1 block font-semibold">Día *</label>
                 <select
                   aria-label="Día"
                   value={formData.dia_semana}
@@ -454,7 +414,7 @@ export default function HorariosPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Aula</label>
+                <label className="mb-1 block font-semibold">Aula</label>
                 <input
                   aria-label="Aula"
                   value={formData.aula}
@@ -466,7 +426,7 @@ export default function HorariosPage() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Hora inicio *</label>
+                <label className="mb-1 block font-semibold">Hora inicio *</label>
                 <input
                   type="time"
                   aria-label="Hora inicio"
@@ -479,7 +439,7 @@ export default function HorariosPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Hora fin *</label>
+                <label className="mb-1 block font-semibold">Hora fin *</label>
                 <input
                   type="time"
                   aria-label="Hora fin"
@@ -496,7 +456,7 @@ export default function HorariosPage() {
           {formError && (
             <p
               role="alert"
-              className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300"
+              className="aviso aviso-rojo"
             >
               {formError}
             </p>
@@ -518,7 +478,7 @@ export default function HorariosPage() {
               }
             >
               <Clock className="inline w-4 h-4 mr-1" />{' '}
-              {saving ? 'Guardando...' : editing ? 'Guardar cambios' : 'Crear'}
+              {saving ? <Guardando /> : editing ? 'Guardar cambios' : 'Crear'}
             </button>
           </div>
         </form>

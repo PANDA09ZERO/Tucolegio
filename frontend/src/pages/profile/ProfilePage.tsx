@@ -1,6 +1,8 @@
+import PageHeading from '../../components/ui/PageHeading';
+import { EsqueletoPagina } from '../../components/ui/Esqueletos';
+import { ErrorCarga, Guardando, MarcaPestana } from '../../components/ui/KipuCargando';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { UserRound, Mail, LogOut, RefreshCw, BadgeCheck } from 'lucide-react';
 import { authApi, estudianteApi, profesorPersonalApi } from '../../api/endpoints';
 import { useAuth } from '../../context/AuthContext';
 import ChangePasswordForm from './ChangePasswordForm';
@@ -12,13 +14,13 @@ function date(value: unknown) {
 }
 function Info({ title, fields }: { title: string; fields: Array<[string, unknown]> }) {
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900 sm:p-5">
-      <h2 className="font-semibold text-gray-900 dark:text-gray-100">{title}</h2>
-      <dl className="mt-4 grid min-w-0 grid-cols-2 gap-4">
+    <section className="card">
+      <h2>{title}</h2>
+      <dl className="mt-3 grid min-w-0 gap-x-8 sm:grid-cols-2">
         {fields.map(([label, value]) => (
-          <div key={label} className={`min-w-0 ${label === 'Dirección' ? 'col-span-2' : ''}`}>
-            <dt className="text-xs text-gray-500 dark:text-gray-400">{label}</dt>
-            <dd className="mt-1 break-words text-sm font-medium text-gray-800 [overflow-wrap:anywhere] dark:text-gray-200">
+          <div key={label} className="fila min-w-0 justify-between py-3!">
+            <dt className="text-gray-500">{label}</dt>
+            <dd className="min-w-0 text-right font-semibold [overflow-wrap:anywhere]">
               {value == null || value === '' ? 'Sin registrar' : String(value)}
             </dd>
           </div>
@@ -75,20 +77,11 @@ export default function ProfilePage() {
   }, [reload, user?.id, user?.rol]);
   if (loading)
     return (
-      <div role="status" className="space-y-4">
-        <span className="sr-only">Cargando perfil…</span>
-        <div className="card h-32 animate-pulse" />
-        <div className="card h-64 animate-pulse" />
-      </div>
+      <EsqueletoPagina texto="Cargando perfil" />
     );
   if (error)
     return (
-      <div role="alert" className="card space-y-3 text-red-600 dark:text-red-400">
-        <p>{error}</p>
-        <button type="button" className="btn-secondary" onClick={() => setReload((n) => n + 1)}>
-          Reintentar perfil
-        </button>
-      </div>
+      <ErrorCarga detalle={error} onReintentar={() => setReload((n) => n + 1)} boton="Reintentar perfil" />
     );
   if (!profile) return null;
   const role =
@@ -144,43 +137,31 @@ export default function ProfilePage() {
         ? [['Código de alumno', profile.codigo_alumno]]
         : [];
   return (
-    <div className="profile-page mx-auto max-w-6xl space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Mi perfil</h1>
-        <button type="button" onClick={() => setReload((n) => n + 1)} className="btn-secondary gap-2 text-sm">
-          <RefreshCw className="h-4 w-4" aria-hidden="true" />
+    <div className="profile-page space-y-5">
+      <PageHeading title="Mi perfil" description="Tus datos y la seguridad de tu cuenta.">
+        <button type="button" onClick={() => setReload((n) => n + 1)} className="btn-secondary">
           Actualizar perfil
         </button>
-      </div>
-      <section
-        aria-label="Resumen de mi cuenta"
-        className="flex min-w-0 items-start gap-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900 sm:gap-4 sm:p-5"
-      >
+      </PageHeading>
+      <section aria-label="Resumen de mi cuenta" className="flex min-w-0 items-center gap-4">
         <span
           aria-hidden="true"
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary-50 text-lg font-bold text-primary-700 dark:bg-gray-800 dark:text-gray-100"
+          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#6d1029] font-display text-xl font-semibold text-[#fff4ef]"
         >
           {profile.nombre?.[0]}
           {profile.apellido?.[0]}
         </span>
         <div className="min-w-0">
-          <h2 className="break-words text-lg font-semibold text-gray-900 dark:text-gray-100">
+          <h2 className="break-words">
             {profile.nombre} {profile.apellido}
           </h2>
-          <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-            <BadgeCheck className="h-3 w-3" aria-hidden="true" />
-            {role}
-          </p>
-          <p className="mt-2 flex min-w-0 items-start gap-2 break-all text-sm text-gray-500 dark:text-gray-400">
-            <Mail className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            {profile.email}
-          </p>
+          <p>{role}</p>
+          <p className="break-all text-gray-500">{profile.email}</p>
         </div>
       </section>
-      <nav
-        aria-label="Secciones del perfil"
-        className="grid grid-cols-2 gap-1 rounded-xl border border-gray-200 bg-white p-1 dark:border-gray-700 dark:bg-gray-900 lg:hidden"
-      >
+      <nav aria-label="Secciones del perfil" className="lg:hidden">
+        <div className="mov-pestanas mov-pestanas-fila">
+        <MarcaPestana />
         {[
           ['datos', 'Mis datos'],
           ['seguridad', 'Seguridad']
@@ -191,13 +172,13 @@ export default function ProfilePage() {
             aria-pressed={section === key}
             aria-controls={`profile-${key}`}
             onClick={() => setSection(key)}
-            className={`min-h-12 rounded-lg px-3 text-sm font-medium ${section === key ? 'bg-primary-600 text-white dark:bg-gray-700' : 'text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800'}`}
           >
             {label}
           </button>
         ))}
-      </nav>
-      <div className="grid items-start gap-5 lg:grid-cols-3">
+      </div>
+          </nav>
+      <div className="grid items-start gap-x-10 gap-y-5 lg:grid-cols-3">
         <div
           id="profile-datos"
           className={`min-w-0 space-y-5 lg:col-span-2 ${section === 'datos' ? '' : 'hidden lg:block'}`}
@@ -205,17 +186,15 @@ export default function ProfilePage() {
           <Info title="Datos personales" fields={personal} />
           {institutional.length > 0 && <Info title="Información institucional" fields={institutional} />}
           {user?.rolSistema !== 'superadministrador' ? (
-            <section className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900 sm:p-5">
-              <h2 className="font-semibold text-gray-900 dark:text-gray-100">
-                Completa tus datos personales
-              </h2>
-              <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <section className="card">
+              <h2>Completa tus datos personales</h2>
+              <p className="mt-1 text-gray-500">
                 Puedes actualizar tu fecha de nacimiento y género. La dirección y los demás datos de identidad
                 los gestiona administración.
               </p>
               <form className="mt-4 space-y-4" onSubmit={savePersonalData}>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="block text-sm font-medium">
+                  <label className="block font-semibold">
                     Fecha de nacimiento
                     <input
                       aria-label="Fecha de nacimiento"
@@ -227,7 +206,7 @@ export default function ProfilePage() {
                       }
                     />
                   </label>
-                  <label className="block text-sm font-medium">
+                  <label className="block font-semibold">
                     Género
                     <select
                       aria-label="Género"
@@ -244,25 +223,22 @@ export default function ProfilePage() {
                   </label>
                 </div>
                 {personalError && (
-                  <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+                  <p role="alert" className="aviso aviso-rojo">
                     {personalError}
                   </p>
                 )}
                 {personalSaved && (
-                  <p role="status" className="text-sm text-green-700 dark:text-green-400">
+                  <p role="status" className="aviso">
                     {personalSaved}
                   </p>
                 )}
                 <button type="submit" className="btn-primary" disabled={savingPersonal}>
-                  {savingPersonal ? 'Guardando…' : 'Guardar datos'}
+                  {savingPersonal ? <Guardando /> : 'Guardar datos'}
                 </button>
               </form>
             </section>
           ) : (
-            <div className="flex items-start gap-2 rounded-xl border border-gray-200 p-3 text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
-              <UserRound className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <p>Los datos personales de esta cuenta son de consulta.</p>
-            </div>
+            <p className="aviso-suave">Los datos personales de esta cuenta son de consulta.</p>
           )}
         </div>
         <div
@@ -276,9 +252,8 @@ export default function ProfilePage() {
               logout();
               navigate('/login', { replace: true });
             }}
-            className="btn-secondary w-full gap-2"
+            className="btn-secondary w-full"
           >
-            <LogOut className="h-4 w-4" aria-hidden="true" />
             Cerrar sesión
           </button>
         </div>

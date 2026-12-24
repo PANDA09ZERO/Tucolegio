@@ -1,3 +1,4 @@
+import { waitUntil } from '@vercel/functions';
 import { sendNotification } from 'web-push';
 import { RowDataPacket } from '../config/postgres';
 import pool from '../config/database';
@@ -32,7 +33,13 @@ const LOTE = 25;
  * Avisa en los celulares de cada usuario. El texto es general a propósito: la pantalla bloqueada
  * la ve cualquiera y el detalle puede ser de un menor. Nunca interrumpe la operación que lo originó.
  */
-export async function enviarPush(avisos: Array<[number, string | null]>) {
+export function enviarPush(avisos: Array<[number, string | null]>) {
+  const envio = enviar(avisos);
+  // Vercel congela la función al responder; esto la mantiene hasta terminar. En otro servidor no hace nada.
+  waitUntil(envio);
+  return envio;
+}
+async function enviar(avisos: Array<[number, string | null]>) {
   if (!clavePush() || !avisos.length) return;
   try {
     const links = new Map(avisos);

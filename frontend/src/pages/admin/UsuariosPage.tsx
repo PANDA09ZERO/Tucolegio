@@ -1,6 +1,6 @@
+import { useActualizar } from '../../hooks/useMovimiento';
 import PageHeading from '../../components/ui/PageHeading';
 import React, { useEffect, useState } from 'react';
-import { Plus, Edit, Trash2 } from 'lucide-react';
 import DataTable from '../../components/ui/DataTable';
 import Modal from '../../components/ui/Modal';
 import DniLookupField from '../../components/ui/DniLookupField';
@@ -38,6 +38,7 @@ export default function UsuariosPage() {
     rol_id: '4'
   });
 
+  useActualizar(() => void loadData());
   useEffect(() => {
     loadData();
   }, [page, debouncedSearch, filtroRol]);
@@ -120,32 +121,20 @@ export default function UsuariosPage() {
     setShowModal(true);
   };
 
-  const getRolBadge = (rol: string) => {
-    switch (rol) {
-      case 'administrador':
-        return 'danger';
-      case 'profesor':
-        return 'info';
-      case 'alumno':
-        return 'success';
-      default:
-        return 'default';
-    }
-  };
-
   const columns = [
     { key: 'nombre', label: 'Nombre', render: (u: User) => `${u.nombre} ${u.apellido}` },
     { key: 'email', label: 'Email' },
     {
       key: 'rol',
       label: 'Rol',
-      render: (u: User) => <Badge variant={getRolBadge(u.rol) as any}>{u.rol}</Badge>
+      summary: true,
+      render: (u: User) => <span className="capitalize">{u.rol}</span>
     },
     {
       key: 'activo',
       label: 'Estado',
       render: (u: User) => (
-        <Badge variant={(u as any).activo ? 'success' : 'danger'}>
+        <Badge variant={(u as any).activo ? 'success' : 'default'}>
           {(u as any).activo ? 'Activo' : 'Inactivo'}
         </Badge>
       )
@@ -154,46 +143,60 @@ export default function UsuariosPage() {
       key: 'acciones',
       label: '',
       render: (u: User) => (
-        <div className="flex gap-1">
+        <>
           <button
-            onClick={(e) => {
-              e.stopPropagation();
-              openEdit(u);
-            }}
-            className="p-1 text-gray-600 hover:bg-gray-100 rounded"
+            type="button"
+            onClick={() => openEdit(u)}
+            className="enlace"
+            aria-label={`Editar a ${u.nombre} ${u.apellido}`}
           >
-            <Edit className="w-4 h-4" />
+            Editar
           </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setDeleteId(u.id);
-            }}
-            className="p-1 text-red-600 hover:bg-red-50 rounded"
-          >
-            <Trash2 className="w-4 h-4" />
-          </button>
-        </div>
+          {(u as any).activo ? (
+            <button
+              type="button"
+              onClick={() => setDeleteId(u.id)}
+              className="enlace enlace-rojo"
+              aria-label={`Desactivar a ${u.nombre} ${u.apellido}`}
+            >
+              Desactivar
+            </button>
+          ) : null}
+        </>
       )
     }
   ];
 
   return (
     <div className="space-y-4">
-      <PageHeading title="Usuarios" description="Gestiona cuentas, roles y acceso al sistema." />
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex w-full min-w-0 flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+      <PageHeading
+        title="Usuarios"
+        description="Gestiona cuentas, roles y acceso al sistema."
+        principal={
+          <button
+            type="button"
+            onClick={() => {
+              resetForm();
+              setEditing(null);
+              setShowModal(true);
+            }}
+            className="btn-primary"
+          >
+            Nuevo Usuario
+          </button>
+        }
+      />
+      <div className="filtros">
           <SearchInput
             value={search}
             onChange={setSearch}
             placeholder="Buscar usuario..."
-            className="w-full sm:w-64"
           />
           <select
             value={filtroRol}
             onChange={(e) => setFiltroRol(e.target.value)}
             aria-label="Filtrar usuarios por rol"
-            className="input-field w-full sm:w-40"
+            className="input-field"
           >
             <option value="">Todos los roles</option>
             <option value="administrador">Administrador</option>
@@ -201,17 +204,6 @@ export default function UsuariosPage() {
             <option value="alumno">Alumno</option>
             <option value="apoderado">Apoderado</option>
           </select>
-        </div>
-        <button
-          onClick={() => {
-            resetForm();
-            setEditing(null);
-            setShowModal(true);
-          }}
-          className="btn-primary flex items-center gap-2 whitespace-nowrap"
-        >
-          <Plus className="w-4 h-4" /> Nuevo Usuario
-        </button>
       </div>
 
       <DataTable
@@ -245,7 +237,7 @@ export default function UsuariosPage() {
               />
             )}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Nombre *</label>
+              <label className="mb-1 block font-semibold">Nombre *</label>
               <input
                 type="text"
                 value={formData.nombre}
@@ -255,7 +247,7 @@ export default function UsuariosPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Apellido *</label>
+              <label className="mb-1 block font-semibold">Apellido *</label>
               <input
                 type="text"
                 value={formData.apellido}
@@ -267,11 +259,11 @@ export default function UsuariosPage() {
             {editing ? (
               <>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Usuario de acceso</label>
+                  <label className="mb-1 block font-semibold">Usuario de acceso</label>
                   <input type="text" value={formData.email} className="input-field" readOnly />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="mb-1 block font-semibold">
                     Restablecer contraseña (opcional)
                   </label>
                   <input
@@ -286,14 +278,14 @@ export default function UsuariosPage() {
                 </div>
               </>
             ) : (
-              <p className="sm:col-span-2 rounded-lg bg-blue-50 p-3 text-sm text-blue-900 dark:bg-blue-950 dark:text-blue-100">
+              <p className="sm:col-span-2 aviso-suave">
                 El usuario institucional y la contraseña temporal se generarán al crear la cuenta. No se crea
                 un buzón de correo.
               </p>
             )}
             {editing && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">DNI</label>
+                <label className="mb-1 block font-semibold">DNI</label>
                 <input
                   type="text"
                   value={formData.dni}
@@ -303,7 +295,7 @@ export default function UsuariosPage() {
               </div>
             )}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Teléfono</label>
+              <label className="mb-1 block font-semibold">Teléfono</label>
               <input
                 type="text"
                 value={formData.telefono}
@@ -312,7 +304,7 @@ export default function UsuariosPage() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Dirección</label>
+              <label className="mb-1 block font-semibold">Dirección</label>
               <input
                 type="text"
                 maxLength={500}
@@ -322,7 +314,7 @@ export default function UsuariosPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Fecha Nacimiento</label>
+              <label className="mb-1 block font-semibold">Fecha Nacimiento</label>
               <input
                 type="date"
                 value={formData.fecha_nacimiento}
@@ -331,7 +323,7 @@ export default function UsuariosPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Género</label>
+              <label className="mb-1 block font-semibold">Género</label>
               <select
                 value={formData.genero}
                 onChange={(e) => setFormData({ ...formData, genero: e.target.value })}
@@ -343,7 +335,7 @@ export default function UsuariosPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Rol *</label>
+              <label className="mb-1 block font-semibold">Rol *</label>
               <select
                 value={formData.rol_id}
                 onChange={(e) => setFormData({ ...formData, rol_id: e.target.value })}

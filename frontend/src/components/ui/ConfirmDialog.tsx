@@ -1,5 +1,6 @@
 import Modal from './Modal';
 import { AlertTriangle } from 'lucide-react';
+import { Guardando } from './KipuCargando';
 
 interface ConfirmDialogProps {
   isOpen: boolean;
@@ -32,7 +33,7 @@ export default function ConfirmDialog({
             Cancelar
           </button>
           <button onClick={onConfirm} disabled={isLoading} className="btn-danger">
-            {isLoading ? 'Procesando...' : confirmLabel}
+            {isLoading ? <Guardando texto="Procesando…" /> : confirmLabel}
           </button>
         </div>
       </div>

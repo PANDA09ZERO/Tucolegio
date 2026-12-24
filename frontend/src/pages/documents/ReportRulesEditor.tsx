@@ -1,3 +1,5 @@
+import { EsqueletoFormulario } from '../../components/ui/Esqueletos';
+import { Guardando } from '../../components/ui/KipuCargando';
 import { useEffect, useState, type FormEvent } from 'react';
 import Modal from '../../components/ui/Modal';
 import { libretasApi } from '../../api/endpoints';
@@ -69,7 +71,7 @@ export default function ReportRulesEditor({
       size="xl"
     >
       {error && (
-        <div role="alert" className="mb-3 text-sm text-red-600">
+        <div role="alert" className="aviso aviso-rojo mb-3">
           {error}
           <button
             type="button"
@@ -82,25 +84,25 @@ export default function ReportRulesEditor({
         </div>
       )}
       {!policy || !data ? (
-        <p role="status">Cargando reglas…</p>
+        !error && <EsqueletoFormulario campos={6} texto="Cargando reglas" />
       ) : (
         <form onSubmit={save} className="space-y-5">
-          <p className="text-sm font-semibold">
-            {data.periodo} · {data.grado}
+          <p className="font-semibold">
+            {data.periodo}, {data.grado}
           </p>
-          <p className="text-sm text-gray-500">
+          <p className="text-gray-500">
             Estas reglas se aplican a todos los alumnos y cursos de este grado y periodo. Dentro de cada
             categoría, las evaluaciones tienen el mismo peso.
           </p>
           {data.cerrado && (
-            <p className="rounded-xl bg-gray-100 p-3 text-sm dark:bg-gray-800">
+            <p className="aviso-suave">
               Reglas cerradas. Reabre la revisión para modificarlas. Las libretas ya emitidas conservarán su
               contenido.
             </p>
           )}
           <fieldset disabled={saving || data.cerrado} className="space-y-5">
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="text-sm">
+              <label className="block">
                 Presentación de la nota
                 <select
                   className="input-field mt-1"
@@ -114,7 +116,7 @@ export default function ReportRulesEditor({
                 </select>
               </label>
               {(['maxima', 'minima', 'decimales'] as const).map((key) => (
-                <label className="text-sm" key={key}>
+                <label className="block" key={key}>
                   {
                     {
                       maxima: 'Escala máxima',
@@ -137,11 +139,11 @@ export default function ReportRulesEditor({
             </div>
             <fieldset>
               <legend className="mb-2 font-semibold">
-                Ponderaciones · Total {Object.values(policy.pesos).reduce((s, n) => s + n, 0)} %
+                Ponderaciones, total {Object.values(policy.pesos).reduce((s, n) => s + n, 0)} %
               </legend>
               <div className="grid gap-3 sm:grid-cols-3">
                 {(['practica', 'trabajo', 'examen'] as const).map((key) => (
-                  <label className="text-sm" key={key}>
+                  <label className="block" key={key}>
                     {labels[key]} (%)
                     <input
                       className="input-field mt-1"
@@ -164,7 +166,7 @@ export default function ReportRulesEditor({
                 <legend className="font-semibold">Valor mínimo de cada nivel (C: por debajo de B)</legend>
                 <div className="mt-2 grid grid-cols-3 gap-3">
                   {(['AD', 'A', 'B'] as const).map((key) => (
-                    <label className="text-sm" key={key}>
+                    <label className="block" key={key}>
                       {key}
                       <input
                         className="input-field mt-1"
@@ -184,7 +186,7 @@ export default function ReportRulesEditor({
                 </div>
               </fieldset>
             )}
-            <label className="flex items-start gap-3 text-sm">
+            <label className="flex items-start gap-3">
               <input
                 className="mt-1"
                 type="checkbox"
@@ -196,7 +198,7 @@ export default function ReportRulesEditor({
                 máxima.
               </span>
             </label>
-            <label className="flex items-start gap-3 text-sm">
+            <label className="flex items-start gap-3">
               <input
                 className="mt-1"
                 type="checkbox"
@@ -208,7 +210,7 @@ export default function ReportRulesEditor({
                 Seguirán visibles en la libreta.
               </span>
             </label>
-            <label className="block text-sm">
+            <label className="block">
               Regla de recuperación
               <select
                 className="input-field mt-1"
@@ -228,15 +230,15 @@ export default function ReportRulesEditor({
               </summary>
               <div className="mt-3 space-y-3">
                 {data.evaluaciones.map((ev) => (
-                  <section className="rounded-xl border border-gray-200 p-3 dark:border-gray-700" key={ev.id}>
-                    <h3 className="text-sm font-semibold">
-                      {ev.curso} · {ev.nombre}
+                  <section className="fila block!" key={ev.id}>
+                    <h3 className="font-semibold">
+                      {ev.curso}, {ev.nombre}
                     </h3>
-                    <p className="text-xs text-gray-500">
-                      Tipo registrado: {ev.tipo} · Escala {ev.nota_maxima}
+                    <p className="text-gray-500">
+                      Tipo registrado: {ev.tipo}. Escala {ev.nota_maxima}
                     </p>
                     <div className="mt-2 grid gap-3 sm:grid-cols-2">
-                      <label className="text-sm">
+                      <label className="block">
                         Categoría de {ev.nombre}
                         <select
                           className="input-field mt-1"
@@ -257,7 +259,7 @@ export default function ReportRulesEditor({
                           ))}
                         </select>
                       </label>
-                      <label className="text-sm">
+                      <label className="block">
                         Recuperación: {ev.nombre}
                         <select
                           className="input-field mt-1"
@@ -289,11 +291,11 @@ export default function ReportRulesEditor({
                 ))}
               </div>
             </details>
-            <p className="text-xs text-gray-500">
+            <p className="text-gray-500">
               Las notas faltantes y las categorías sin completar dejan la nota final pendiente. Se redondea
               una sola vez; aprobación y niveles se determinan con esa nota final redondeada.
             </p>
-            <label className="flex items-start gap-3 text-sm font-medium">
+            <label className="flex items-start gap-3 font-medium">
               <input
                 className="mt-1"
                 type="checkbox"
@@ -320,7 +322,7 @@ export default function ReportRulesEditor({
               </button>
             ) : (
               <button type="submit" disabled={saving} className="btn-primary">
-                {saving ? 'Guardando…' : 'Guardar reglas'}
+                {saving ? <Guardando /> : 'Guardar reglas'}
               </button>
             )}
           </div>

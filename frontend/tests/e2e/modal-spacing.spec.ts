@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openCards } from './helpers';
 
 test('diálogos: vista de imagen y formulario separados de los bordes', async ({ page }, info) => {
   // Use a real local image to test layout independently of the binary download fixture.
@@ -6,15 +7,15 @@ test('diálogos: vista de imagen y formulario separados de los bordes', async ({
   await page.goto('/login');
   await page.locator('input[type=email]').fill('user1@test.local');
   await page.locator('input[type=password]').fill('originalTest');
-  await page.getByRole('button', { name: 'Iniciar Sesión', exact: true }).click();
+  await page.getByRole('button', { name: 'Ingresar', exact: true }).click();
   await expect(page).toHaveURL(/dashboard$/);
   await page.getByRole('button', { name: 'Cambiar a tema oscuro', exact: true }).click();
   await page.goto('/documentos');
   await page.route('**/api/documentos/*/archivo', async route => {
     await route.fulfill({ contentType: 'image/png', body: '' });
   });
-  // Los documentos se muestran como tarjetas desplegables en todas las pantallas.
-  await page.locator('.mobile-bento-card').first().locator('summary').click();
+  await page.locator('tbody tr').or(page.locator('details.mobile-bento-card')).first().waitFor();
+  await openCards(page);
   await page.getByRole('button', { name: 'Ver archivo', exact: true }).first().click();
   const dialog = page.getByRole('dialog');
   const image = dialog.locator('img');
@@ -38,6 +39,8 @@ test('diálogos: vista de imagen y formulario separados de los bordes', async ({
   await page.getByRole('button', { name: 'Nuevo Usuario', exact: true }).click();
   const form = page.getByRole('dialog');
   await expect(form).toBeVisible();
+  // La ventana entra deslizándose: se mide cuando ya está quieta.
+  await form.evaluate(n => Promise.all(n.getAnimations().map(a => a.finished)));
   const bounds = await form.boundingBox();
   expect(bounds!.y).toBeGreaterThanOrEqual(15);
   expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(851 - 15);

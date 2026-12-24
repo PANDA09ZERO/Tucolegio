@@ -1,7 +1,9 @@
-import './students.css';
+import PageHeading from '../../components/ui/PageHeading';
+import { EsqueletoLineas } from '../../components/ui/Esqueletos';
+import { useActualizar } from '../../hooks/useMovimiento';
+import { ErrorCarga, Guardando } from '../../components/ui/KipuCargando';
 import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Edit, Eye, UserPlus } from 'lucide-react';
 import StudentMobileCard from './StudentMobileCard';
 import DataTable from '../../components/ui/DataTable';
 import Modal from '../../components/ui/Modal';
@@ -67,6 +69,7 @@ export default function AlumnosPage() {
   const [coursesAttempt, setCoursesAttempt] = useState(0);
   const remRequest = useRef(0);
 
+  useActualizar(() => void loadAlumnos());
   useEffect(() => {
     setPage(1);
     setRematriculaAlumno(null);
@@ -279,7 +282,7 @@ export default function AlumnosPage() {
     },
     { key: 'nombre', label: 'Nombre', render: (a: Alumno) => `${a.nombre} ${a.apellido}` },
     { key: 'email', label: 'Email' },
-    { key: 'grado', label: 'Grado', render: (a: Alumno) => a.grado || '-' },
+    { key: 'grado', label: 'Grado', summary: true, render: (a: Alumno) => a.grado || 'Sin grado' },
     {
       key: 'estado',
       label: 'Estado',
@@ -314,18 +317,18 @@ export default function AlumnosPage() {
       key: 'acciones',
       label: 'Acciones',
       render: (a: Alumno) => (
-        <div className="flex gap-2">
+        <>
           {canManageStudents && periodoFilter && a.tiene_matricula_activa_periodo === 0 && (
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 openRematricula(a);
               }}
-              className="flex h-11 w-11 items-center justify-center text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-gray-800 rounded"
-              aria-label={`Rematricular a ${nombrePeriodoSel}`}
+              className="enlace"
+              aria-label={`Rematricular a ${a.nombre} ${a.apellido}`}
               title={`Rematricular en ${nombrePeriodoSel || 'el periodo seleccionado'}`}
             >
-              <UserPlus className="w-4 h-4" />
+              Rematricular
             </button>
           )}
           <button
@@ -333,10 +336,10 @@ export default function AlumnosPage() {
               e.stopPropagation();
               navigate(`/alumnos/${a.id}${periodoFilter ? `?periodo_id=${periodoFilter}` : ''}`);
             }}
-            className="flex h-11 w-11 items-center justify-center text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-800 rounded"
+            className="enlace"
             aria-label={`Ver detalle de ${a.nombre} ${a.apellido}`}
           >
-            <Eye className="w-4 h-4" />
+            Ver detalle
           </button>
           {canManageStudents && (
             <button
@@ -344,33 +347,44 @@ export default function AlumnosPage() {
                 e.stopPropagation();
                 openEdit(a);
               }}
-              className="flex h-11 w-11 items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded"
-              aria-label="Editar alumno"
+              className="enlace"
+              aria-label={`Editar a ${a.nombre} ${a.apellido}`}
             >
-              <Edit className="w-4 h-4" />
+              Editar
             </button>
           )}
-        </div>
+        </>
       )
     }
   ];
 
   return (
-    <div className="students-surface space-y-4">
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-            {canManageStudents ? 'Alumnos' : 'Mis alumnos'}
-          </h1>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            {canManageStudents
-              ? 'Consulta sus datos y su información académica.'
-              : 'Alumnos de tus cursos y periodos asignados.'}
-          </p>
-        </div>
-      </div>
-      <div className="card space-y-3">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-4">
+      <PageHeading
+        title={canManageStudents ? 'Alumnos' : 'Mis alumnos'}
+        description={
+          canManageStudents
+            ? 'Consulta sus datos y su información académica.'
+            : 'Alumnos de tus cursos y periodos asignados.'
+        }
+        principal={
+          canManageStudents && (
+            <button
+              type="button"
+              onClick={() => {
+                resetForm();
+                setEditingAlumno(null);
+                setShowModal(true);
+              }}
+              className="btn-primary"
+            >
+              Nuevo Alumno
+            </button>
+          )
+        }
+      />
+      <div className="space-y-3">
+        <div className="filtros">
           <SearchInput
             value={search}
             onChange={(value) => {
@@ -378,13 +392,11 @@ export default function AlumnosPage() {
               setPage(1);
             }}
             placeholder="Buscar alumno..."
-            className="w-full sm:w-80"
           />
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
             {periodoFilter && (
               <select
                 aria-label="Matrícula en el periodo"
-                className="input-field w-full sm:w-auto"
+                className="input-field"
                 value={matriculaPeriodo}
                 onChange={(e) => {
                   setMatriculaPeriodo(e.target.value as 'con' | 'sin');
@@ -395,27 +407,14 @@ export default function AlumnosPage() {
                 <option value="sin">Sin matrícula activa</option>
               </select>
             )}
-            {canManageStudents && (
-              <button
-                onClick={() => {
-                  resetForm();
-                  setEditingAlumno(null);
-                  setShowModal(true);
-                }}
-                className="btn-primary flex items-center gap-2 whitespace-nowrap w-full sm:w-auto justify-center"
-              >
-                <Plus className="w-4 h-4" /> Nuevo Alumno
-              </button>
-            )}
-          </div>
         </div>
 
         {periodoFilter && (
           <>
-            <p className="text-xs text-gray-500 sm:hidden">
-              {matriculaPeriodo === 'sin' ? 'Candidatos a rematrícula' : 'Matrículas'} · {nombrePeriodoSel}
+            <p className="text-gray-500 sm:hidden">
+              {matriculaPeriodo === 'sin' ? 'Candidatos a rematrícula' : 'Matrículas'}, {nombrePeriodoSel}
             </p>
-            <p className="hidden text-sm text-gray-500 sm:block">
+            <p className="hidden text-gray-500 sm:block">
               {matriculaPeriodo === 'sin' ? (
                 <>
                   Mostrando alumnos con historial en otros periodos y{' '}
@@ -433,19 +432,15 @@ export default function AlumnosPage() {
           </>
         )}
       </div>
-      {!loading && !listError && (
+      {!listError && (
         <p className="text-xs text-gray-500 dark:text-gray-400" role="status">
-          {total} {total === 1 ? 'alumno encontrado' : 'alumnos encontrados'}
-          {search ? ' para tu búsqueda' : ''}
+          {loading
+            ? '\u00a0'
+            : `${total} ${total === 1 ? 'alumno encontrado' : 'alumnos encontrados'}${search ? ' para tu búsqueda' : ''}`}
         </p>
       )}
       {listError ? (
-        <div className="card space-y-3 text-red-600 dark:text-red-400" role="alert">
-          <p>{listError}</p>
-          <button type="button" className="btn-secondary" onClick={() => void loadAlumnos()}>
-            Reintentar alumnos
-          </button>
-        </div>
+        <ErrorCarga detalle={listError} onReintentar={() => void loadAlumnos()} boton="Reintentar alumnos" />
       ) : (
         <DataTable
           className="students-table"
@@ -470,6 +465,7 @@ export default function AlumnosPage() {
           totalPages={totalPages}
           total={total}
           onPageChange={setPage}
+          sinAbrir
           onRowClick={(a) =>
             navigate(`/alumnos/${a.id}${periodoFilter ? `?periodo_id=${periodoFilter}` : ''}`)
           }
@@ -495,25 +491,13 @@ export default function AlumnosPage() {
         }}
         title="Rematricular alumno"
         size="md"
-        className="student-dialog"
       >
         <form onSubmit={handleRematricula} className="space-y-4">
           {remLoading && (
-            <p role="status" className="text-sm text-gray-500">
-              Cargando matrícula y grados…
-            </p>
+            <EsqueletoLineas lineas={1} texto="Cargando matrícula y grados" />
           )}
           {remError && (
-            <div role="alert" className="space-y-2 text-sm text-red-600 dark:text-red-400">
-              <p>{remError}</p>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => rematriculaAlumno && void openRematricula(rematriculaAlumno)}
-              >
-                Reintentar datos
-              </button>
-            </div>
+            <ErrorCarga dentro detalle={remError} onReintentar={() => rematriculaAlumno && void openRematricula(rematriculaAlumno)} boton="Reintentar datos" />
           )}
           <p className="text-sm text-gray-700">
             {rematriculaAlumno?.nombre} {rematriculaAlumno?.apellido} ({rematriculaAlumno?.codigo_alumno})
@@ -521,7 +505,7 @@ export default function AlumnosPage() {
             <span className="font-medium">{nombrePeriodoSel}</span>
           </p>
           <div>
-            <label htmlFor="reenroll-grade" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="reenroll-grade" className="mb-1 block font-semibold">
               Grado *
             </label>
             <select
@@ -560,21 +544,10 @@ export default function AlumnosPage() {
               </span>
             </label>
             {coursesLoading && (
-              <p role="status" className="mt-2 text-sm text-gray-500">
-                Cargando cursos…
-              </p>
+              <EsqueletoLineas lineas={1} texto="Cargando cursos" />
             )}
             {coursesError && (
-              <div role="alert" className="mt-2 space-y-2 text-sm text-red-600 dark:text-red-400">
-                <p>{coursesError}</p>
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  onClick={() => setCoursesAttempt((n) => n + 1)}
-                >
-                  Reintentar cursos
-                </button>
-              </div>
+              <ErrorCarga dentro detalle={coursesError} onReintentar={() => setCoursesAttempt((n) => n + 1)} boton="Reintentar cursos" />
             )}
             {remAutoCursos &&
               !coursesLoading &&
@@ -599,7 +572,7 @@ export default function AlumnosPage() {
               ))}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Observaciones</label>
+            <label className="mb-1 block font-semibold">Observaciones</label>
             <textarea
               value={remObservaciones}
               onChange={(e) => setRemObservaciones(e.target.value)}
@@ -635,7 +608,7 @@ export default function AlumnosPage() {
                 !!(remAutoCursos && remGradoId && remCursosDelGrado.length === 0)
               }
             >
-              {savingRem ? 'Rematriculando…' : 'Confirmar rematrícula'}
+              {savingRem ? <Guardando texto="Rematriculando…" /> : 'Confirmar rematrícula'}
             </button>
           </div>
         </form>
@@ -652,7 +625,6 @@ export default function AlumnosPage() {
           }}
           title={editingAlumno ? 'Editar Alumno' : 'Registrar Alumno'}
           size="lg"
-          className="student-dialog"
         >
           <form onSubmit={handleSubmit} className="space-y-4">
             {formError && (
@@ -671,7 +643,7 @@ export default function AlumnosPage() {
               </p>
             )}
             {!editingAlumno && (
-              <p className="rounded-lg bg-blue-50 p-3 text-sm text-blue-900 dark:bg-blue-950 dark:text-blue-100">
+              <p className="aviso-suave">
                 El usuario institucional se generará con el nombre y apellido del alumno. La contraseña
                 temporal se mostrará una sola vez al terminar.
               </p>
@@ -689,7 +661,7 @@ export default function AlumnosPage() {
                 />
               )}
               <div>
-                <label htmlFor="student-nombre" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="student-nombre" className="mb-1 block font-semibold">
                   Nombre *
                 </label>
                 <input
@@ -703,7 +675,7 @@ export default function AlumnosPage() {
                 />
               </div>
               <div>
-                <label htmlFor="student-apellido" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="student-apellido" className="mb-1 block font-semibold">
                   Apellido *
                 </label>
                 <input
@@ -718,7 +690,7 @@ export default function AlumnosPage() {
               </div>
               {editingAlumno && (
                 <div>
-                  <label htmlFor="student-email" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="student-email" className="mb-1 block font-semibold">
                     Email *
                   </label>
                   <input
@@ -734,7 +706,7 @@ export default function AlumnosPage() {
               )}
               {editingAlumno && (
                 <div>
-                  <label htmlFor="student-dni" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="student-dni" className="mb-1 block font-semibold">
                     DNI
                   </label>
                   <input
@@ -748,7 +720,7 @@ export default function AlumnosPage() {
                 </div>
               )}
               <div>
-                <label htmlFor="student-telefono" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="student-telefono" className="mb-1 block font-semibold">
                   Teléfono
                 </label>
                 <input
@@ -761,7 +733,7 @@ export default function AlumnosPage() {
               </div>
               {!editingAlumno && (
                 <div className="sm:col-span-2">
-                  <label htmlFor="student-direccion" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="student-direccion" className="mb-1 block font-semibold">
                     Dirección
                   </label>
                   <input
@@ -777,7 +749,7 @@ export default function AlumnosPage() {
               <div>
                 <label
                   htmlFor="student-fecha_nacimiento"
-                  className="block text-sm font-medium text-gray-700 mb-1"
+                  className="mb-1 block font-semibold"
                 >
                   Fecha de Nacimiento
                 </label>
@@ -790,7 +762,7 @@ export default function AlumnosPage() {
                 />
               </div>
               <div>
-                <label htmlFor="student-genero" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="student-genero" className="mb-1 block font-semibold">
                   Género
                 </label>
                 <select
@@ -818,7 +790,7 @@ export default function AlumnosPage() {
                 Cancelar
               </button>
               <button type="submit" disabled={saving} className="btn-primary">
-                {saving ? 'Guardando…' : editingAlumno ? 'Actualizar' : 'Registrar'}
+                {saving ? <Guardando /> : editingAlumno ? 'Actualizar' : 'Registrar'}
               </button>
             </div>
           </form>

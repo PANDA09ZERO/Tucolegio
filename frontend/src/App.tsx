@@ -1,6 +1,7 @@
 import SystemSuspended from './components/SystemSuspended';
 import React, { lazy, Suspense } from 'react';
-import PageLoader from './components/ui/PageLoader';
+import FallaDePagina from './components/ui/FallaDePagina';
+import KipuCargando from './components/ui/KipuCargando';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -59,11 +60,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const location = useLocation();
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600" />
-      </div>
-    );
+    return <KipuCargando pantalla arranque />;
   }
 
   if (!isAuthenticated) return <Navigate to="/login" replace />;
@@ -111,7 +108,7 @@ function SuperRoute({ children }: { children: React.ReactNode }) {
 function PublicRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
 
-  if (isLoading) return null;
+  if (isLoading) return <KipuCargando pantalla arranque />;
 
   return isAuthenticated ? <Navigate to="/dashboard" replace /> : <>{children}</>;
 }
@@ -165,7 +162,8 @@ function ApplicationRoutes() {
   return (
     <>
       <SystemSuspended />
-      <Suspense fallback={<PageLoader fullScreen />}>
+      <FallaDePagina>
+      <Suspense fallback={<KipuCargando pantalla arranque onReintentar={() => window.location.reload()} />}>
         <Routes>
           <Route
             path="/superadministracion"
@@ -206,7 +204,7 @@ function ApplicationRoutes() {
             element={
               <ProtectedRoute>
                 <RoleRoute allowed={['administrador']}>
-                  <AppLayout title="Mi cuenta">
+                  <AppLayout title="Mi perfil">
                     <ProfilePage />
                   </AppLayout>
                 </RoleRoute>
@@ -218,7 +216,7 @@ function ApplicationRoutes() {
             element={
               <ProtectedRoute>
                 <RoleRoute allowed={['administrador', 'profesor', 'alumno', 'apoderado']}>
-                  <AppLayout title="Accesos del sistema">
+                  <AppLayout title="Módulos">
                     <ModulesPage />
                   </AppLayout>
                 </RoleRoute>
@@ -281,7 +279,7 @@ function ApplicationRoutes() {
             element={
               <ProtectedRoute>
                 <RoleRoute allowed={['apoderado']}>
-                  <AppLayout title="Mi cuenta">
+                  <AppLayout title="Mi perfil">
                     <ProfesorPerfilPage />
                   </AppLayout>
                 </RoleRoute>
@@ -317,7 +315,7 @@ function ApplicationRoutes() {
             path="/alumnos"
             element={
               <ProtectedRoute>
-                <AppLayout title="Gestión de Alumnos">
+                <AppLayout title="Alumnos">
                   <AlumnosPage />
                 </AppLayout>
               </ProtectedRoute>
@@ -363,7 +361,7 @@ function ApplicationRoutes() {
             path="/alumnos/:id"
             element={
               <ProtectedRoute>
-                <AppLayout title="Detalle del Alumno">
+                <AppLayout title="Alumno">
                   <AlumnoDetailPage />
                 </AppLayout>
               </ProtectedRoute>
@@ -375,7 +373,7 @@ function ApplicationRoutes() {
             element={
               <ProtectedRoute>
                 <RoleRoute allowed={['administrador']}>
-                  <AppLayout title="Gestión de Profesores">
+                  <AppLayout title="Profesores">
                     <ProfesoresPage />
                   </AppLayout>
                 </RoleRoute>
@@ -387,7 +385,7 @@ function ApplicationRoutes() {
             element={
               <ProtectedRoute>
                 <RoleRoute allowed={['administrador']}>
-                  <AppLayout title="Detalle del Profesor">
+                  <AppLayout title="Profesor">
                     <ProfesorDetailPage />
                   </AppLayout>
                 </RoleRoute>
@@ -399,7 +397,7 @@ function ApplicationRoutes() {
             element={
               <ProtectedRoute>
                 <RoleRoute allowed={['profesor']}>
-                  <AppLayout title="Mi cuenta">
+                  <AppLayout title="Mi perfil">
                     <ProfesorPerfilPage />
                   </AppLayout>
                 </RoleRoute>
@@ -484,7 +482,7 @@ function ApplicationRoutes() {
             element={
               <ProtectedRoute>
                 <RoleRoute allowed={['administrador', 'profesor']}>
-                  <AppLayout title="Periodos Académicos">
+                  <AppLayout title="Periodos académicos">
                     <PeriodosPage />
                   </AppLayout>
                 </RoleRoute>
@@ -496,7 +494,7 @@ function ApplicationRoutes() {
             element={
               <ProtectedRoute>
                 <RoleRoute allowed={['administrador', 'profesor']}>
-                  <AppLayout title="Detalle del periodo">
+                  <AppLayout title="Periodo académico">
                     <PeriodoDetailPage />
                   </AppLayout>
                 </RoleRoute>
@@ -508,7 +506,7 @@ function ApplicationRoutes() {
             element={
               <ProtectedRoute>
                 <RoleRoute allowed={['administrador']}>
-                  <AppLayout title="Estructura Académica">
+                  <AppLayout title="Estructura académica">
                     <ConfiguracionAcademicaPage />
                   </AppLayout>
                 </RoleRoute>
@@ -521,7 +519,7 @@ function ApplicationRoutes() {
             element={
               <ProtectedRoute>
                 <RoleRoute allowed={['administrador', 'profesor']}>
-                  <AppLayout title="Libro de Calificaciones">
+                  <AppLayout title="Libro de calificaciones">
                     <OfertaCalificacionesPage />
                   </AppLayout>
                 </RoleRoute>
@@ -564,7 +562,7 @@ function ApplicationRoutes() {
             path="/asistencias"
             element={
               <ProtectedRoute>
-                <AppLayout title="Control de Asistencia">
+                <AppLayout title="Asistencia">
                   <RoleAsistenciasPage />
                 </AppLayout>
               </ProtectedRoute>
@@ -576,7 +574,7 @@ function ApplicationRoutes() {
             element={
               <ProtectedRoute>
                 <RoleRoute allowed={['administrador']}>
-                  <AppLayout title="Gestión Documental">
+                  <AppLayout title="Documentos y expedientes">
                     <DocumentosPage />
                   </AppLayout>
                 </RoleRoute>
@@ -588,7 +586,7 @@ function ApplicationRoutes() {
             path="/alertas"
             element={
               <ProtectedRoute>
-                <AppLayout title="Alertas Académicas">
+                <AppLayout title="Alertas académicas">
                   <AlertasPage />
                 </AppLayout>
               </ProtectedRoute>
@@ -600,7 +598,7 @@ function ApplicationRoutes() {
             element={
               <ProtectedRoute>
                 <RoleRoute allowed={['administrador', 'profesor']}>
-                  <AppLayout title="Incidencias de conducta">
+                  <AppLayout title="Incidencias">
                     <IncidenciasPage />
                   </AppLayout>
                 </RoleRoute>
@@ -613,7 +611,7 @@ function ApplicationRoutes() {
             element={
               <ProtectedRoute>
                 <RoleRoute allowed={['administrador']}>
-                  <AppLayout title="Reportes y Estadísticas">
+                  <AppLayout title="Reportes">
                     <ReportesPage />
                   </AppLayout>
                 </RoleRoute>
@@ -626,7 +624,7 @@ function ApplicationRoutes() {
             element={
               <ProtectedRoute>
                 <RoleRoute allowed={['administrador']}>
-                  <AppLayout title="Administración de Usuarios">
+                  <AppLayout title="Usuarios">
                     <UsuariosPage />
                   </AppLayout>
                 </RoleRoute>
@@ -638,7 +636,7 @@ function ApplicationRoutes() {
             element={
               <ProtectedRoute>
                 <RoleRoute allowed={['administrador']}>
-                  <AppLayout title="Gestión de Apoderados">
+                  <AppLayout title="Apoderados">
                     <ApoderadosPage />
                   </AppLayout>
                 </RoleRoute>
@@ -650,7 +648,7 @@ function ApplicationRoutes() {
             element={
               <ProtectedRoute>
                 <RoleRoute allowed={['administrador']}>
-                  <AppLayout title="Gestión de Matrículas">
+                  <AppLayout title="Matrículas">
                     <MatriculasPage />
                   </AppLayout>
                 </RoleRoute>
@@ -662,7 +660,7 @@ function ApplicationRoutes() {
             element={
               <ProtectedRoute>
                 <RoleRoute allowed={['administrador']}>
-                  <AppLayout title="Centro de Notificaciones">
+                  <AppLayout title="Centro de notificaciones">
                     <NotificacionesPage />
                   </AppLayout>
                 </RoleRoute>
@@ -674,7 +672,7 @@ function ApplicationRoutes() {
             element={
               <ProtectedRoute>
                 <RoleRoute allowed={['administrador']}>
-                  <AppLayout title="Gestión de Pagos">
+                  <AppLayout title="Pagos">
                     <PagosPage />
                   </AppLayout>
                 </RoleRoute>
@@ -685,6 +683,7 @@ function ApplicationRoutes() {
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </Suspense>
+      </FallaDePagina>
     </>
   );
 }

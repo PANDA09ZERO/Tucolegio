@@ -4,6 +4,7 @@ import {
   getDashboardStats,
   getRendimientoPorGrado,
   getAsistenciaReciente,
+  getAsistenciaPorGrado,
   getActividadReciente
 } from '../controllers/dashboard.controller';
 import { authenticate, authorize } from '../middleware/auth';
@@ -15,6 +16,7 @@ router.use(authenticate, authorize('administrador', 'profesor'));
 router.get('/stats', getDashboardStats);
 router.get('/rendimiento', getRendimientoPorGrado);
 router.get('/asistencia-reciente', getAsistenciaReciente);
+router.get('/asistencia-por-grado', authorize('administrador'), getAsistenciaPorGrado);
 router.get('/actividad-reciente', getActividadReciente);
 
 export default router;

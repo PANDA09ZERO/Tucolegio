@@ -1,8 +1,13 @@
+import StatCard from '../../components/ui/StatCard';
+import { mayuscula } from '../../utils/saludo';
+import { EsqueletoPagina, EsqueletoLineas } from '../../components/ui/Esqueletos';
+import { usePrimeraCarga, useActualizar } from '../../hooks/useMovimiento';
+import { ErrorCarga, Guardando, MarcaPestana } from '../../components/ui/KipuCargando';
 import AutomaticReportPanel from './AutomaticReportPanel';
 import Modal from '../../components/ui/Modal';
 import LibretaDemoPreview from './LibretaDemoPreview';
 import { useEffect, useState } from 'react';
-import { Search, GraduationCap, ChevronRight, FileText, Download } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { alumnosApi, documentosApi } from '../../api/endpoints';
 import { useDebounce } from '../../hooks/useDebounce';
 import type { Alumno } from '../../types';
@@ -54,6 +59,8 @@ export default function StudentRecordsPanel({
     [downloadError, setDownloadError] = useState('');
   const [institucion, setInstitucion] = useState<LibretaInstitucion>(loadLibretaInstitucion);
   const [showInstitucion, setShowInstitucion] = useState(false);
+  const primera = usePrimeraCarga(loading, !!record, String(studentId));
+  useActualizar(() => setReload((n) => n + 1));
   useEffect(() => {
     let active = true;
     setListLoading(true);
@@ -84,7 +91,6 @@ export default function StudentRecordsPanel({
     let active = true;
     setLoading(true);
     setError('');
-    setRecord(null);
     setDownloadError('');
     alumnosApi
       .getExpediente(studentId)
@@ -107,7 +113,10 @@ export default function StudentRecordsPanel({
         );
       })
       .catch((error) => {
-        if (active) setError(failure(error));
+        if (active) {
+          setRecord(null);
+          setError(failure(error));
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -146,8 +155,8 @@ export default function StudentRecordsPanel({
   return (
     <section className="student-records space-y-4" aria-label="Expediente estudiantil">
       <header>
-        <h2 className="text-xl font-bold">Expediente estudiantil</h2>
-        <p className="mt-1 text-sm text-gray-500">
+        <h2>Expediente estudiantil</h2>
+        <p className="mt-1 text-gray-500">
           Consulta la trayectoria del alumno y elige la libreta que deseas imprimir.
         </p>
       </header>
@@ -155,7 +164,7 @@ export default function StudentRecordsPanel({
         <summary className="cursor-pointer py-2 font-semibold">
           {studentId ? 'Cambiar alumno' : 'Seleccionar alumno'}
         </summary>
-        <label className="mt-3 block text-sm font-medium">
+        <label className="mt-3 block font-semibold">
           Buscar alumno
           <div className="relative mt-2">
             <Search
@@ -174,21 +183,14 @@ export default function StudentRecordsPanel({
             />
           </div>
         </label>
-        {listLoading ? (
-          <p role="status" className="py-5 text-sm text-gray-500">
-            Buscando alumnos…
-          </p>
+        {listLoading && !students.length ? (
+          <EsqueletoLineas lineas={4} texto="Buscando alumnos" />
         ) : listError ? (
-          <div role="alert" className="py-4 text-sm text-red-600">
-            {listError}
-            <button className="btn-secondary ml-2" onClick={() => setReload((n) => n + 1)}>
-              Reintentar
-            </button>
-          </div>
+          <ErrorCarga dentro detalle={listError} onReintentar={() => setReload((n) => n + 1)} />
         ) : !students.length ? (
-          <p className="py-5 text-sm text-gray-500">No hay alumnos para esta búsqueda.</p>
+          <p className="py-5 text-gray-500">No hay alumnos para esta búsqueda.</p>
         ) : (
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="filas mt-4">
             {students.map((student) => (
               <button
                 type="button"
@@ -201,17 +203,16 @@ export default function StudentRecordsPanel({
                   setError('');
                   setView('libreta');
                 }}
-                className="record-student-choice"
+                className="fila w-full text-left hover:bg-(--app-suave)"
                 aria-pressed={studentId === student.id}
               >
-                <GraduationCap aria-hidden="true" className="h-5 w-5 shrink-0" />
                 <span className="min-w-0 flex-1 text-left">
-                  <strong className="block break-words text-sm">
+                  <strong className="block break-words">
                     {student.nombre} {student.apellido}
                   </strong>
-                  <span className="text-xs text-gray-500">{student.codigo_alumno}</span>
+                  <span className="text-gray-500">{student.codigo_alumno}</span>
                 </span>
-                <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+                <span className="enlace">Abrir expediente</span>
               </button>
             ))}
           </div>
@@ -225,8 +226,8 @@ export default function StudentRecordsPanel({
             >
               Anterior
             </button>
-            <span className="text-xs">
-              {page} / {pages}
+            <span className="text-gray-500">
+              Página {page} de {pages}
             </span>
             <button
               className="btn-secondary"
@@ -238,39 +239,20 @@ export default function StudentRecordsPanel({
           </div>
         )}
       </details>
-      {!studentId && (
-        <div className="record-intro-grid">
-          {sections.map(([key, title]) => (
-            <div className="card" key={key}>
-              <FileText aria-hidden="true" className="mb-3 h-5 w-5 text-gray-500" />
-              <h3 className="text-sm font-semibold">{title}</h3>
-            </div>
-          ))}
-        </div>
-      )}
       {!studentId && <LibretaDemoPreview />}
-      {loading && (
-        <p role="status" className="card py-8">
-          Cargando expediente…
-        </p>
-      )}
+      {primera && <EsqueletoPagina texto="Cargando el expediente" />}
       {error && (
-        <div role="alert" className="card text-red-600">
-          {error}
-          <button className="btn-secondary ml-3" onClick={() => setReload((n) => n + 1)}>
-            Reintentar
-          </button>
-        </div>
+        <ErrorCarga detalle={error} onReintentar={() => setReload((n) => n + 1)} />
       )}
-      {record && !loading && (
+      {record && !primera && (
         <>
-          <header className="card flex flex-wrap items-center justify-between gap-3">
+          <header className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="break-words text-lg font-bold">
+              <h2 className="break-words text-2xl!">
                 {record.alumno.nombre} {record.alumno.apellido}
               </h2>
-              <p className="mt-1 text-sm text-gray-500">
-                {record.alumno.codigo_alumno} · {record.alumno.estado}
+              <p className="mt-1 text-gray-500">
+                Código {record.alumno.codigo_alumno}. {mayuscula(record.alumno.estado || 'Sin matrícula')}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -282,13 +264,13 @@ export default function StudentRecordsPanel({
               </button>
             </div>
           </header>
-          <nav className="record-tabs" aria-label="Secciones del expediente">
+          <nav className="mov-pestanas mov-pestanas-fila" aria-label="Secciones del expediente">
+            <MarcaPestana />
             {sections.map(([key, title]) => (
               <button
                 key={key}
                 type="button"
                 aria-pressed={view === key}
-                className={view === key ? 'btn-primary' : 'btn-secondary'}
                 onClick={() => {
                   setView(key);
                   setDownloadError('');
@@ -299,9 +281,9 @@ export default function StudentRecordsPanel({
             ))}
           </nav>
           {(view === 'libreta' || view === 'asistencia') && (
-            <section className="card space-y-4">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="text-sm font-medium">
+            <section className="space-y-4">
+              <div className="grid gap-3 sm:max-w-2xl sm:grid-cols-2">
+                <label className="block font-semibold">
                   Periodo de la libreta
                   <select
                     className="input-field mt-2"
@@ -321,7 +303,7 @@ export default function StudentRecordsPanel({
                     ))}
                   </select>
                 </label>
-                <label className="text-sm font-medium">
+                <label className="block font-semibold">
                   Grado de la libreta
                   <select
                     className="input-field mt-2"
@@ -343,7 +325,7 @@ export default function StudentRecordsPanel({
                 </label>
               </div>
               {!groups.length && (
-                <p className="text-sm text-gray-500">Este alumno todavía no tiene registros académicos.</p>
+                <p className="text-gray-500">Este alumno todavía no tiene registros académicos.</p>
               )}
             </section>
           )}
@@ -351,16 +333,16 @@ export default function StudentRecordsPanel({
             <section className="space-y-4" aria-label="Libreta seleccionada">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-semibold">
+                  <h2>
                     {group
-                      ? `${group.periodo} · ${group.grado || 'Sin grado atribuible'}`
+                      ? `${group.periodo}, ${group.grado || 'sin grado atribuible'}`
                       : 'Libreta de notas'}
                   </h2>
-                  <p className="mt-1 text-xs text-gray-500">Notas y reglas de este grado y periodo.</p>
+                  <p className="mt-1 text-gray-500">Notas y reglas de este grado y periodo.</p>
                 </div>
               </div>
               {group && !courses.length && (
-                <p className="card text-sm text-gray-500">No hay cursos ni notas para esta selección.</p>
+                <p className="text-gray-500">No hay cursos ni notas para esta selección.</p>
               )}
               {!group && (
                 <button type="button" disabled className="btn-primary">
@@ -376,8 +358,8 @@ export default function StudentRecordsPanel({
                   institucion={institucion}
                 />
               )}
-              <p className="text-xs text-gray-500">
-                “Sin registrar” no equivale a cero. Las notas históricas sin escala se identifican por
+              <p className="text-gray-500">
+                «Sin registrar» no equivale a cero. Las notas históricas sin escala se identifican por
                 separado. En la ventana de impresión puedes elegir guardar como PDF.
               </p>
             </section>
@@ -385,30 +367,30 @@ export default function StudentRecordsPanel({
           {view === 'historial' && (
             <section className="space-y-3" aria-label="Historial académico">
               {!record.matriculas.length ? (
-                <p className="card text-sm text-gray-500">Sin matrículas registradas.</p>
+                <p className="text-gray-500">Sin matrículas registradas.</p>
               ) : (
                 record.matriculas.map((m) => (
                   <details key={`${m.periodo_academico_id}:${m.grado_id}`} className="card">
                     <summary className="cursor-pointer py-2">
                       <strong>
-                        {m.periodo} · {m.grado || 'Sin grado registrado'}
+                        {m.periodo}, {m.grado || 'sin grado registrado'}
                       </strong>
-                      <span className="mt-1 block text-xs text-gray-500">
-                        {m.inscripciones.length} inscripciones · Toca para consultar
+                      <span className="mt-1 block text-gray-500">
+                        {m.inscripciones.length} inscripciones
                       </span>
                     </summary>
                     <div className="mt-3 space-y-2">
                       {m.inscripciones.map((c) => (
                         <div key={c.id} className="record-evaluation">
                           <div>
-                            <p className="text-sm font-medium">{c.curso || 'Sin curso'}</p>
-                            <p className="text-xs text-gray-500">{recordDate(c.fecha_matricula)}</p>
+                            <p className="block font-semibold">{c.curso || 'Sin curso'}</p>
+                            <p className="text-gray-500">{recordDate(c.fecha_matricula)}</p>
                           </div>
-                          <span className="text-xs">{c.estado}</span>
+                          <span>{mayuscula(c.estado)}</span>
                         </div>
                       ))}
                       <button
-                        className="btn-secondary mt-2 w-full"
+                        className="btn-secondary mt-2"
                         onClick={() => {
                           setSelectedGroup(
                             groupKey({ periodo_id: m.periodo_academico_id, grado_id: m.grado_id })
@@ -426,20 +408,19 @@ export default function StudentRecordsPanel({
           )}
           {view === 'asistencia' && (
             <section className="space-y-3">
-              <h2 className="font-semibold">Resumen de asistencia del grado y periodo seleccionados</h2>
-              <div className="record-intro-grid">
+              <h2>Resumen de asistencia del grado y periodo seleccionados</h2>
+              <div>
                 {['presente', 'ausente', 'tardanza', 'justificado'].map((state) => (
-                  <article className="card" key={state}>
-                    <p className="text-sm capitalize text-gray-500">{state}</p>
-                    <strong className="mt-2 block text-2xl">
-                      {attendance
-                        .filter((a) => a.estado === state)
-                        .reduce((sum, a) => sum + Number(a.total), 0)}
-                    </strong>
-                  </article>
+                  <StatCard
+                    key={state}
+                    title={mayuscula(state)}
+                    value={attendance
+                      .filter((a) => a.estado === state)
+                      .reduce((sum, a) => sum + Number(a.total), 0)}
+                  />
                 ))}
               </div>
-              <p className="text-xs text-gray-500">
+              <p className="text-gray-500">
                 Se cuentan registros de clase; puede haber varias clases el mismo día.
                 {unattributed > 0
                   ? ` Hay ${unattributed} registros históricos sin periodo inequívoco, que no se suman a esta selección.`
@@ -450,7 +431,7 @@ export default function StudentRecordsPanel({
           {view === 'ficha' && (
             <div className="grid items-start gap-4 md:grid-cols-2">
               <section className="card">
-                <h2 className="font-semibold">Ficha del alumno</h2>
+                <h2>Ficha del alumno</h2>
                 <dl className="mobile-bento-fields mt-4">
                   {[
                     ['DNI', record.alumno.dni],
@@ -470,12 +451,12 @@ export default function StudentRecordsPanel({
                 </dl>
               </section>
               <section className="card">
-                <h2 className="font-semibold">Apoderados y contactos</h2>
+                <h2>Apoderados y contactos</h2>
                 {!record.apoderados.length ? (
-                  <p className="mt-3 text-sm text-gray-500">Sin apoderados vinculados.</p>
+                  <p className="mt-3 text-gray-500">Sin apoderados vinculados.</p>
                 ) : (
                   record.apoderados.map((a) => (
-                    <article key={a.id} className="mt-4 space-y-1 break-words text-sm">
+                    <article key={a.id} className="mt-4 space-y-1 break-words">
                       <h3 className="font-semibold">
                         {a.nombre} {a.apellido}
                       </h3>
@@ -491,7 +472,7 @@ export default function StudentRecordsPanel({
           {view === 'documentos' && (
             <section className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-semibold">Archivos asociados a este alumno</h2>
+                <h2>Archivos asociados a este alumno</h2>
                 <button
                   type="button"
                   className="btn-primary"
@@ -503,28 +484,29 @@ export default function StudentRecordsPanel({
                 </button>
               </div>
               {downloadError && (
-                <p role="alert" className="text-sm text-red-600">
+                <p role="alert" className="aviso aviso-rojo">
                   {downloadError}
                 </p>
               )}
               {!record.documentos.length ? (
-                <p className="card text-sm text-gray-500">No hay documentos vinculados a este alumno.</p>
+                <p className="text-gray-500">No hay documentos vinculados a este alumno.</p>
               ) : (
-                <div className="record-intro-grid">
+                <div className="filas">
                   {record.documentos.map((d) => (
-                    <article className="card" key={d.id}>
-                      <h3 className="break-words text-sm font-semibold">{d.titulo}</h3>
-                      <p className="mt-2 text-xs text-gray-500">
-                        {d.tipo_archivo} · {d.estado}
+                    <article className="fila justify-between" key={d.id}>
+                      <div className="min-w-0">
+                      <h3 className="break-words font-bold">{d.titulo}</h3>
+                      <p className="text-gray-500">
+                        {d.tipo_archivo.toUpperCase()}, {d.estado}
                       </p>
+                      </div>
                       <button
                         type="button"
-                        className="btn-secondary mt-3 w-full gap-2"
+                        className="btn-secondary"
                         disabled={downloading !== null}
                         onClick={() => void download(d.id, d.titulo)}
                       >
-                        <Download aria-hidden="true" className="h-4 w-4" />
-                        {downloading === d.id ? 'Descargando…' : 'Descargar'}
+                        {downloading === d.id ? <Guardando texto="Descargando…" /> : 'Descargar'}
                       </button>
                     </article>
                   ))}
@@ -551,7 +533,7 @@ export default function StudentRecordsPanel({
             ['seccion', 'Sección'],
             ['docente', 'Docente o tutor']
           ].map(([key, label]) => (
-            <label key={key} className="text-sm font-medium">
+            <label key={key} className="block font-semibold">
               {label}
               <input
                 className="input-field mt-1"
