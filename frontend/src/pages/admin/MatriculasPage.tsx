@@ -1,9 +1,9 @@
 import PageHeading from '../../components/ui/PageHeading';
 import { useActualizar } from '../../hooks/useMovimiento';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import DataTable from '../../components/ui/DataTable';
 import Modal from '../../components/ui/Modal';
-import Badge from '../../components/ui/Badge';
+import { columnasMatricula, detalleMatricula } from '../../components/academics/matriculasPorAlumno';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import StatCard from '../../components/ui/StatCard';
 import { matriculasApi, alumnosApi, gradosApi, cursosApi, configuracionApi } from '../../api/endpoints';
@@ -17,9 +17,13 @@ export default function MatriculasPage() {
   const { page, totalPages, total, updateFromResponse, setPage } = usePagination();
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState<any | null>(null);
-  const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [eliminar, setEliminar] = useState<{ id: number; cual: string } | null>(null);
   const [estadisticas, setEstadisticas] = useState<any>(null);
   const { periodoId: periodoFilter, periodos } = usePeriodo();
+
+  // Al cambiar de periodo, una respuesta atrasada del anterior no debe tapar a la nueva.
+  const vigente = useRef('');
+  vigente.current = `${periodoFilter}-${page}`;
 
   // Datos para formularios
   const [alumnos, setAlumnos] = useState<any[]>([]);
@@ -75,15 +79,17 @@ export default function MatriculasPage() {
   }, [page, periodoFilter]);
 
   const loadData = async () => {
+    const pedido = vigente.current;
     setLoading(true);
     try {
       const res = await matriculasApi.getAll({ page, limit: 20, periodo_id: periodoFilter || undefined });
+      if (pedido !== vigente.current) return;
       setMatriculas(res.data.data || []);
       updateFromResponse(res.data.total || 0, res.data.totalPages || 1);
     } catch (error) {
       console.error(error);
     } finally {
-      setLoading(false);
+      if (pedido === vigente.current) setLoading(false);
     }
   };
 
@@ -103,11 +109,12 @@ export default function MatriculasPage() {
   };
 
   const loadEstadisticas = async () => {
+    const pedido = vigente.current;
     try {
       const res = await matriculasApi.getEstadisticas(
         periodoFilter ? { periodo_id: Number(periodoFilter) } : undefined
       );
-      setEstadisticas(res.data.data);
+      if (pedido === vigente.current) setEstadisticas(res.data.data);
     } catch (error) {
       console.error(error);
     }
@@ -146,11 +153,11 @@ export default function MatriculasPage() {
   };
 
   const handleDelete = async () => {
-    if (!deleteId) return;
+    if (!eliminar) return;
     try {
-      await matriculasApi.delete(deleteId);
+      await matriculasApi.delete(eliminar.id);
       toast.success('Matrícula eliminada');
-      setDeleteId(null);
+      setEliminar(null);
       loadData();
       loadEstadisticas();
     } catch (error: any) {
@@ -182,61 +189,35 @@ export default function MatriculasPage() {
     setShowModal(true);
   };
 
-  const columns = [
-    { key: 'alumno_nombre', label: 'Alumno', render: (m: any) => `${m.alumno_nombre} ${m.alumno_apellido}` },
-    {
-      key: 'codigo_alumno',
-      label: 'Código',
-      render: (m: any) => m.codigo_alumno
-    },
-    { key: 'curso', label: 'Curso', summary: true, render: (m: any) => m.curso || '-' },
-    { key: 'grado', label: 'Grado', render: (m: any) => m.grado || '-' },
-    { key: 'periodo', label: 'Periodo' },
-    {
-      key: 'fecha_matricula',
-      label: 'Fecha',
-      render: (m: any) => new Date(m.fecha_matricula).toLocaleDateString()
-    },
-    {
-      key: 'estado',
-      label: 'Estado',
-      render: (m: any) => (
-        <Badge variant={m.estado === 'activa' ? 'success' : m.estado === 'cancelada' ? 'danger' : 'warning'}>
-          {m.estado}
-        </Badge>
-      )
-    },
-    {
-      key: 'acciones',
-      label: '',
-      render: (m: any) => (
-        <>
-          <button
-            type="button"
-            onClick={() => openEdit(m)}
-            className="enlace"
-            aria-label={`Editar matrícula de ${m.alumno_nombre} ${m.alumno_apellido}`}
-          >
-            Editar
-          </button>
-          <button
-            type="button"
-            onClick={() => setDeleteId(m.id)}
-            className="enlace enlace-rojo"
-            aria-label={`Eliminar matrícula de ${m.alumno_nombre} ${m.alumno_apellido}`}
-          >
-            Eliminar
-          </button>
-        </>
-      )
-    }
-  ];
+  const detalle = detalleMatricula((m, i) => {
+    const cual = `${m.alumno_nombre} ${m.alumno_apellido}${i.curso ? ` en ${i.curso}` : ''}`;
+    return (
+      <span className="flex gap-1">
+        <button
+          type="button"
+          onClick={() => openEdit({ ...m, ...i })}
+          className="enlace"
+          aria-label={`Editar matrícula de ${cual}`}
+        >
+          Editar
+        </button>
+        <button
+          type="button"
+          onClick={() => setEliminar({ id: i.id, cual })}
+          className="enlace enlace-rojo"
+          aria-label={`Eliminar matrícula de ${cual}`}
+        >
+          Eliminar
+        </button>
+      </span>
+    );
+  });
 
   return (
     <div className="space-y-4">
       <PageHeading
         title="Matrículas"
-        description="Inscripciones de los alumnos por curso y periodo."
+        description="Los alumnos matriculados y los cursos de cada uno."
         principal={
           <button
             type="button"
@@ -255,16 +236,16 @@ export default function MatriculasPage() {
       {estadisticas && (
         <div>
           <StatCard
-            title="Total Matrículas"
-            value={estadisticas.general?.total_matriculas || 0}
+            title="Alumnos matriculados"
+            value={estadisticas.general?.alumnos || 0}
           />
-          <StatCard title="Activas" value={estadisticas.general?.activas || 0} tono="bien" />
+          <StatCard title="Cursos activos" value={estadisticas.general?.activas || 0} tono="bien" />
           <StatCard
-            title="Pendientes"
+            title="Cursos pendientes"
             value={estadisticas.general?.pendientes || 0}
           />
           <StatCard
-            title="Canceladas"
+            title="Cursos cancelados"
             value={estadisticas.general?.canceladas || 0}
           />
         </div>
@@ -285,7 +266,8 @@ export default function MatriculasPage() {
       </p>
 
       <DataTable
-        columns={columns}
+        columns={columnasMatricula(!periodoFilter)}
+        detalle={detalle}
         data={matriculas}
         page={page}
         totalPages={totalPages}
@@ -448,11 +430,11 @@ export default function MatriculasPage() {
       </Modal>
 
       <ConfirmDialog
-        isOpen={deleteId !== null}
-        onClose={() => setDeleteId(null)}
+        isOpen={!!eliminar}
+        onClose={() => setEliminar(null)}
         onConfirm={handleDelete}
         title="Eliminar Matrícula"
-        message="¿Está seguro de eliminar esta matrícula? Esta acción no se puede deshacer."
+        message={`Se eliminará la matrícula de ${eliminar?.cual || ''}. Esta acción no se puede deshacer.`}
       />
     </div>
   );

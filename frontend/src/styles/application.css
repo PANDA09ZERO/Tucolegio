@@ -264,6 +264,13 @@
 .tabla tbody tr:hover {
   background: var(--app-suave);
 }
+.tabla tbody tr.tabla-detalle {
+  background: var(--app-suave);
+}
+.tabla .tabla-detalle td {
+  border-top: 0;
+  padding: 0 0.875rem 0.875rem;
+}
 .tabla-acciones {
   display: flex;
   flex-wrap: wrap;

@@ -121,6 +121,9 @@ test('pagos HTTP y persistencia en PostgreSQL aislado',async t=>{
    assert.equal((await call('/pagos-matricula','POST',{alumno_id:alumnoId,matricula_id:1,monto:1})).status,400);
    assert.equal((await call('/matriculas','POST',{alumno_id:alumnoId,periodo_academico_id:1})).status,400);
    const enrollment=await call('/matriculas','POST',{alumno_id:alumnoId,periodo_academico_id:1,grado_id:1});assert.equal(enrollment.status,201);assert.equal(enrollment.data.cursos_inscritos,2);
+   // La lista trae una fila por alumno, con sus cursos dentro, y cuenta alumnos y no cursos.
+   const lista=await call('/matriculas?periodo_id=1','GET');assert.equal(lista.status,200);const suya=lista.data.filter(m=>m.alumno_id===alumnoId);assert.equal(suya.length,1);assert.deepEqual(suya[0].inscripciones.map(i=>i.id).sort((x,y)=>x-y),enrollment.data.ids);assert.equal(new Set(lista.data.map(m=>m.id)).size,lista.data.length);
+   const una=await call('/matriculas?periodo_id=1&limit=1','GET');assert.equal(una.data.length,1);if(una.total!==undefined)assert.equal(una.total,lista.data.length);
    await db.query('UPDATE usuarios SET debe_cambiar_password=0 WHERE id=?',[student.data.usuario_id]);const [newAccount]=await db.query('SELECT password_hash FROM usuarios WHERE id=?',[student.data.usuario_id]);hashes.set(student.data.usuario_id,newAccount[0].password_hash);
    const own=sign({userId:student.data.usuario_id,rol:'alumno'});
    const detail=await call('/alumnos/'+alumnoId,'GET',undefined,own);assert.equal(detail.status,200);assert.equal(detail.data.grado_id,1);assert.equal(detail.data.periodo_academico_id,1);assert.equal(detail.data.matriculas_academicas[0].inscripciones.length,2);assert.equal(detail.data.matriculas_academicas[0].pago,null);

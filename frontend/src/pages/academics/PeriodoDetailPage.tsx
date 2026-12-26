@@ -15,6 +15,7 @@ import {
 } from '../../api/endpoints';
 import type { DetallePeriodo } from '../../types';
 import Badge from '../../components/ui/Badge';
+import { columnasMatricula, detalleMatricula } from '../../components/academics/matriculasPorAlumno';
 import DataTable from '../../components/ui/DataTable';
 import StatCard from '../../components/ui/StatCard';
 
@@ -341,18 +342,7 @@ function PeriodPanel({ periodId, tab, isAdmin }: { periodId: number; tab: Tab; i
           { key: 'aula', label: 'Aula' }
         ]
       : tab === 'matriculas' && isAdmin
-        ? [
-            {
-              key: 'alumno',
-              label: 'Alumno',
-              render: (row: Row) => `${row.alumno_apellido}, ${row.alumno_nombre}`
-            },
-            { key: 'codigo_alumno', label: 'Código' },
-            { key: 'grado', label: 'Grado' },
-            { key: 'curso', label: 'Curso' },
-            { key: 'estado', label: 'Estado', render: state },
-            { key: 'fecha_matricula', label: 'Fecha', render: (row: Row) => date(row.fecha_matricula) }
-          ]
+        ? columnasMatricula()
         : offerColumns;
   const sum = (key: string) => summary.reduce((result, row) => result + Number(row[key] || 0), 0);
   return (
@@ -371,14 +361,10 @@ function PeriodPanel({ periodId, tab, isAdmin }: { periodId: number; tab: Tab; i
           />
         </div>
       )}
-      {tab === 'matriculas' && isAdmin && (
-        <p className="text-sm text-gray-500">
-          Cada fila corresponde a una inscripción de curso; un alumno puede tener varias.
-        </p>
-      )}
       <DataTable
         data={rows}
         columns={columns}
+        detalle={tab === 'matriculas' && isAdmin ? detalleMatricula() : undefined}
         page={page}
         totalPages={pages}
         total={total}

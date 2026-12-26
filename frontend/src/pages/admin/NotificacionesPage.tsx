@@ -10,6 +10,7 @@ import SearchInput from '../../components/ui/SearchInput';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import { notificacionesApi } from '../../api/endpoints';
 import { usePagination } from '../../hooks/usePagination';
+import { useComputadora } from '../../hooks/useComputadora';
 import { useDebounce } from '../../hooks/useDebounce';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
@@ -19,6 +20,7 @@ import { useNotifications } from '../../context/NotificationsContext';
 
 export default function NotificacionesPage() {
   const { user } = useAuth();
+  const computadora = useComputadora();
   const { refresh, soundEnabled, setSoundEnabled } = useNotifications();
   const [thread, setThread] = useState<{ id: number; titulo: string } | null>(null);
   const [notificaciones, setNotificaciones] = useState<any[]>([]);
@@ -228,67 +230,85 @@ export default function NotificacionesPage() {
     error: 'Error',
     alerta: 'Alerta'
   };
+  const etiquetas = (n: any) => (
+    <span className="inline-flex flex-wrap gap-1.5">
+      <Badge variant={getTipoBadge(n.tipo) as any}>{TIPOS[n.tipo] || n.tipo}</Badge>
+      {n.prioridad && n.prioridad !== 'normal' && (
+        <Badge variant={getPrioridadBadge(n.prioridad) as any}>Prioridad {n.prioridad}</Badge>
+      )}
+    </span>
+  );
+  const destinatario = (n: any) =>
+    n.usuario_nombre ? `${n.usuario_nombre} ${n.usuario_apellido}` : 'Sin destinatario';
+  const respuestas = (n: any) => (
+    <span className="inline-flex flex-wrap items-center gap-2">
+      {Number(n.respuestas)
+        ? `${n.respuestas} ${Number(n.respuestas) === 1 ? 'respuesta' : 'respuestas'}`
+        : 'Sin respuestas'}
+      {user?.rol === 'administrador' && Number(n.respuesta_pendiente) === 1 && (
+        <Badge variant="warning">Respuesta nueva</Badge>
+      )}
+    </span>
+  );
   const columns = [
     {
       key: 'titulo',
-      label: 'Título',
+      label: 'Aviso',
+      className: 'w-full',
       render: (n: any) => (
-        <div className="flex items-center gap-2">
+        <div className="flex items-start gap-3 lg:py-1.5">
           <input
             type="checkbox"
-            className="h-5 w-5 shrink-0 rounded"
+            className="mt-0.5 h-5 w-5 shrink-0 rounded"
             checked={selected.has(Number(n.id))}
             onChange={() => toggleSelected(Number(n.id))}
             onClick={(e) => e.stopPropagation()}
             aria-label={`Seleccionar: ${n.titulo}`}
           />
-          {!n.leida && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary-600" role="img" aria-label="Sin leer" />}
-          <span className={n.leida ? 'font-normal text-gray-500' : 'font-bold'}>{n.titulo}</span>
+          {!n.leida && (
+            <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-primary-600" role="img" aria-label="Sin leer" />
+          )}
+          <div className="min-w-0 font-normal">
+            <span className={n.leida ? 'text-gray-500' : 'font-bold'}>{n.titulo}</span>
+            {computadora && (
+              <>
+                <p className="line-clamp-2 break-words text-gray-500 dark:text-gray-400">{n.mensaje}</p>
+                <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
+                  {etiquetas(n)}
+                  {user?.rol === 'administrador' && <span>Para: {destinatario(n)}</span>}
+                  {Number(n.respuestas) > 0 && respuestas(n)}
+                </div>
+              </>
+            )}
+          </div>
         </div>
       )
     },
+    ...(computadora
+      ? []
+      : [
+          {
+            key: 'mensaje',
+            label: 'Mensaje',
+            render: (n: any) => <span className="text-gray-500 whitespace-pre-wrap break-words">{n.mensaje}</span>
+          },
+          { key: 'tipo', label: 'Tipo', render: etiquetas },
+          ...(user?.rol === 'administrador'
+            ? [{ key: 'usuario_nombre', label: 'Destinatario', render: destinatario }]
+            : []),
+          { key: 'respuestas', label: 'Respuestas', summary: true, render: respuestas }
+        ]),
     {
-      key: 'mensaje',
-      label: 'Mensaje',
-      render: (n: any) => <span className="text-gray-500 whitespace-pre-wrap break-words">{n.mensaje}</span>
+      key: 'created_at',
+      label: 'Fecha',
+      className: 'lg:min-w-28',
+      render: (n: any) => new Date(n.created_at).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' })
     },
-    {
-      key: 'tipo',
-      label: 'Tipo',
-      render: (n: any) => <Badge variant={getTipoBadge(n.tipo) as any}>{TIPOS[n.tipo] || n.tipo}</Badge>
-    },
-    {
-      key: 'prioridad',
-      label: 'Prioridad',
-      render: (n: any) => <Badge variant={getPrioridadBadge(n.prioridad) as any}>{n.prioridad}</Badge>
-    },
-    {
-      key: 'usuario_nombre',
-      label: 'Destinatario',
-      render: (n: any) =>
-        n.usuario_nombre ? `${n.usuario_nombre} ${n.usuario_apellido}` : 'Sin destinatario'
-    },
-    {
-      key: 'respuestas',
-      label: 'Respuestas',
-      summary: true,
-      render: (n: any) => (
-        <span className="inline-flex flex-wrap items-center gap-2">
-          {Number(n.respuestas)
-            ? `${n.respuestas} ${Number(n.respuestas) === 1 ? 'respuesta' : 'respuestas'}`
-            : 'Sin respuestas'}
-          {user?.rol === 'administrador' && Number(n.respuesta_pendiente) === 1 && (
-            <Badge variant="warning">Respuesta nueva</Badge>
-          )}
-        </span>
-      )
-    },
-    { key: 'created_at', label: 'Fecha', render: (n: any) => new Date(n.created_at).toLocaleString() },
     {
       key: 'acciones',
       label: '',
       render: (n: any) => (
-        <>
+        <div className="contents lg:flex lg:w-60 lg:flex-wrap lg:justify-end">
           <button
             type="button"
             onClick={() => setThread({ id: n.id, titulo: n.titulo })}
@@ -315,7 +335,7 @@ export default function NotificacionesPage() {
           >
             Eliminar
           </button>
-        </>
+        </div>
       )
     }
   ];

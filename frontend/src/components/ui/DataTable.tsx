@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { useComputadora } from '../../hooks/useComputadora';
 import { useAcomodar } from '../../hooks/useMovimiento';
 import { EsqueletoRegistros } from './Esqueletos';
@@ -23,6 +23,8 @@ interface DataTableProps<T> {
   onRowClick?: (item: T) => void;
   /** La página ya trae su propio botón para abrir el registro. */
   sinAbrir?: boolean;
+  /** Contenido que se abre debajo de la fila; en el celular va dentro de la tarjeta. */
+  detalle?: { texto: string; nombre: (item: T) => string; contenido: (item: T) => React.ReactNode };
   emptyMessage?: string;
   isLoading?: boolean;
   className?: string;
@@ -42,11 +44,13 @@ export default function DataTable<T extends { id?: any }>({
   onPageChange,
   onRowClick,
   sinAbrir = false,
+  detalle,
   renderMobileCard,
   className = '',
   emptyMessage = 'No hay datos disponibles',
   isLoading
 }: DataTableProps<T>) {
+  const [abiertas, setAbiertas] = useState<any[]>([]);
   const mostrada = useRef(false);
   if (!isLoading) mostrada.current = true;
   const lista = useRef<HTMLElement>(null);
@@ -65,7 +69,7 @@ export default function DataTable<T extends { id?: any }>({
   const summaryColumns = infoColumns.filter((col) => col !== titleColumn && col.summary);
   const detailColumns = infoColumns.filter((col) => col !== titleColumn);
 
-  const conAcciones = actionColumns.length > 0 || !!onRowClick;
+  const conAcciones = actionColumns.length > 0 || !!onRowClick || !!detalle;
 
   const cellValue = (item: T, col: Column<T>) => (col.render ? col.render(item) : (item as any)[col.key]);
 
@@ -98,30 +102,56 @@ export default function DataTable<T extends { id?: any }>({
                 </thead>
                 <tbody ref={lista as React.RefObject<HTMLTableSectionElement>} className="relative">
                   {data.map((item, idx) => (
-                    <tr key={item.id ?? idx} data-fila={item.id ?? idx}>
-                      {infoColumns.map((col) => (
-                        <td
-                          key={col.key}
-                          className={`${col === titleColumn ? 'font-bold' : ''} ${col.className || ''}`}
-                        >
-                          {cellValue(item, col) ?? 'Sin registrar'}
-                        </td>
-                      ))}
-                      {conAcciones && (
-                        <td>
-                          <div className="tabla-acciones">
-                            {onRowClick && !sinAbrir && (
-                              <button type="button" className="enlace" onClick={() => onRowClick(item)}>
-                                Abrir ficha
-                              </button>
-                            )}
-                            {actionColumns.map((col) => (
-                              <React.Fragment key={col.key}>{cellValue(item, col)}</React.Fragment>
-                            ))}
-                          </div>
-                        </td>
+                    <React.Fragment key={item.id ?? idx}>
+                      <tr data-fila={item.id ?? idx}>
+                        {infoColumns.map((col) => (
+                          <td
+                            key={col.key}
+                            className={`${col === titleColumn ? 'font-bold' : ''} ${col.className || ''}`}
+                          >
+                            {cellValue(item, col) ?? 'Sin registrar'}
+                          </td>
+                        ))}
+                        {conAcciones && (
+                          <td>
+                            <div className="tabla-acciones">
+                              {onRowClick && !sinAbrir && (
+                                <button type="button" className="enlace" onClick={() => onRowClick(item)}>
+                                  Abrir ficha
+                                </button>
+                              )}
+                              {detalle && (
+                                <button
+                                  type="button"
+                                  className="enlace"
+                                  aria-expanded={abiertas.includes(item.id)}
+                                  aria-label={`${detalle.texto} de ${detalle.nombre(item)}`}
+                                  onClick={() =>
+                                    setAbiertas((ids) =>
+                                      ids.includes(item.id) ? ids.filter((id) => id !== item.id) : [...ids, item.id]
+                                    )
+                                  }
+                                >
+                                  {detalle.texto}
+                                  <ChevronRight
+                                    aria-hidden="true"
+                                    className={`h-4 w-4 ${abiertas.includes(item.id) ? 'rotate-90' : ''}`}
+                                  />
+                                </button>
+                              )}
+                              {actionColumns.map((col) => (
+                                <React.Fragment key={col.key}>{cellValue(item, col)}</React.Fragment>
+                              ))}
+                            </div>
+                          </td>
+                        )}
+                      </tr>
+                      {detalle && abiertas.includes(item.id) && (
+                        <tr className="tabla-detalle">
+                          <td colSpan={infoColumns.length + 1}>{detalle.contenido(item)}</td>
+                        </tr>
                       )}
-                    </tr>
+                    </React.Fragment>
                   ))}
                 </tbody>
               </table>
@@ -154,6 +184,7 @@ export default function DataTable<T extends { id?: any }>({
                             </div>
                           ))}
                         </dl>
+                        {detalle?.contenido(item)}
                         {actionColumns.length > 0 && (
                           <div className="table-card-actions flex flex-wrap gap-2">
                             {actionColumns.map((col) => (

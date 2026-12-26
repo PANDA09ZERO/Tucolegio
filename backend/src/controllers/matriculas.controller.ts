@@ -33,24 +33,30 @@ export async function getAllMatriculas(req: Request, res: Response) {
       params.push(estado);
     }
 
+    // Una fila por alumno, periodo y grado; sus cursos van dentro, en inscripciones.
+    const desde = `FROM matriculas m
+       JOIN alumnos a ON m.alumno_id = a.id
+       JOIN usuarios u ON a.usuario_id = u.id
+       LEFT JOIN cursos cu ON m.curso_id = cu.id
+       LEFT JOIN grados g ON COALESCE(m.grado_id, cu.grado_id) = g.id
+       LEFT JOIN periodos_academicos pa ON m.periodo_academico_id = pa.id
+       ${whereClause}
+       GROUP BY m.alumno_id, u.nombre, u.apellido, a.codigo_alumno, m.periodo_academico_id, pa.nombre, g.id, g.nombre`;
+
     const [countResult] = await pool.query<RowDataPacket[]>(
-      `SELECT COUNT(*) as total FROM matriculas m ${whereClause}`,
+      `SELECT COUNT(*) as total FROM (SELECT 1 ${desde}) grupos`,
       params
     );
 
     const [matriculas] = await pool.query<RowDataPacket[]>(
-      `SELECT m.*, u.nombre as alumno_nombre, u.apellido as alumno_apellido, a.codigo_alumno,
-              cu.nombre as curso,
-              g.nombre as grado, pa.nombre as periodo,
-              CASE WHEN m.estado = 'activa' THEN 'success' WHEN m.estado = 'cancelada' THEN 'danger' ELSE 'warning' END as estado_variant
-       FROM matriculas m
-       JOIN alumnos a ON m.alumno_id = a.id
-       JOIN usuarios u ON a.usuario_id = u.id
-      LEFT JOIN cursos cu ON m.curso_id = cu.id
-      LEFT JOIN grados g ON COALESCE(m.grado_id, cu.grado_id) = g.id
-       LEFT JOIN periodos_academicos pa ON m.periodo_academico_id = pa.id
-       ${whereClause}
-       ORDER BY m.fecha_matricula DESC, m.id DESC
+      `SELECT CONCAT_WS('-', m.alumno_id, m.periodo_academico_id, g.id) as id,
+              m.alumno_id, u.nombre as alumno_nombre, u.apellido as alumno_apellido, a.codigo_alumno,
+              m.periodo_academico_id, pa.nombre as periodo, g.id as grado_id, g.nombre as grado,
+              MAX(m.fecha_matricula) as fecha_matricula,
+              JSON_AGG(JSON_BUILD_OBJECT('id', m.id, 'curso_id', m.curso_id, 'curso', cu.nombre,
+                'estado', m.estado, 'observaciones', m.observaciones) ORDER BY cu.nombre, m.id) as inscripciones
+       ${desde}
+       ORDER BY MAX(m.fecha_matricula) DESC, u.apellido, u.nombre, m.alumno_id, m.periodo_academico_id, g.id
        LIMIT ? OFFSET ?`,
       [...params, limit, offset]
     );
@@ -440,6 +446,7 @@ export async function getEstadisticasMatricula(req: Request, res: Response) {
     const [estadisticas] = await pool.query<RowDataPacket[]>(
       `SELECT 
         COUNT(*) as total_matriculas,
+        COUNT(DISTINCT m.alumno_id) as alumnos,
         SUM(CASE WHEN m.estado = 'activa' THEN 1 ELSE 0 END) as activas,
         SUM(CASE WHEN m.estado = 'pendiente' THEN 1 ELSE 0 END) as pendientes,
         SUM(CASE WHEN m.estado = 'cancelada' THEN 1 ELSE 0 END) as canceladas,
