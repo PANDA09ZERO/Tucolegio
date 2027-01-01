@@ -1,3 +1,4 @@
+import { COLEGIO } from '../../colegio';
 import React, { useEffect } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -51,10 +52,10 @@ export default function Sidebar() {
     >
       <div className="flex items-center gap-3 px-5 pb-4 pt-5">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg dark:bg-white">
-          <img src="/assets/logo.png" alt="" className="h-10 w-10 object-contain" />
+          <img src={COLEGIO.logo} alt="" className="h-10 w-10 object-contain" />
         </span>
         <p className="font-(family-name:--font-display) text-[1.0625rem] font-bold leading-tight">
-          Ciencias e Ingeniería
+          {COLEGIO.nombre}
         </p>
       </div>
 

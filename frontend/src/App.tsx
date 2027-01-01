@@ -5,6 +5,7 @@ import KipuCargando from './components/ui/KipuCargando';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { COLEGIO } from './colegio';
 import AppLayout from './components/layout/AppLayout';
 import LoginPage from './pages/auth/LoginPage';
 import ForcedPasswordChangePage from './pages/auth/ForcedPasswordChangePage';
@@ -186,7 +187,7 @@ function ApplicationRoutes() {
               </PublicRoute>
             }
           />
-          <Route path="/galeria" element={<GaleriaPage />} />
+          {COLEGIO.galeria && <Route path="/galeria" element={<GaleriaPage />} />}
 
           <Route
             path="/"

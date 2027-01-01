@@ -1,3 +1,5 @@
+import { COLEGIO } from '../../colegio';
+
 export interface AcademicGroup {
   periodo_id: number;
   grado_id: number | null;
@@ -226,7 +228,7 @@ export const DEFAULT_LIBRETA_INSTITUCION: LibretaInstitucion = {
   ugel: 'UGEL 01',
   nivel: 'Educación Básica',
   codigoModular: '00000000',
-  institucion: 'Ciencias e Ingeniería',
+  institucion: COLEGIO.nombre,
   seccion: 'A',
   docente: 'Docente del grado'
 };

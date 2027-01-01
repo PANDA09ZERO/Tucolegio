@@ -19,8 +19,6 @@ export interface Recibo {
   anulado_motivo: string | null;
 }
 
-export const COLEGIO = { nombre: 'Ciencias e Ingeniería', lugar: 'Manantay, Ucayali', logo: '/assets/logo.png' };
-
 const fecha = (iso: string) =>
   new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${iso}T12:00:00`));
 

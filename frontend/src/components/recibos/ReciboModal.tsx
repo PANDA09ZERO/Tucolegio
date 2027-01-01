@@ -10,7 +10,8 @@ import { EsqueletoLineas } from '../ui/Esqueletos';
 import { Colgante, Lienzo, Numero, Soga } from '../ui/kipu';
 import { ErrorCarga } from '../ui/KipuCargando';
 import Modal from '../ui/Modal';
-import { COLEGIO, textosRecibo, type Recibo } from './recibo';
+import { COLEGIO } from '../../colegio';
+import { textosRecibo, type Recibo } from './recibo';
 import { reciboPdf } from './reciboPdf';
 import './recibo.css';
 

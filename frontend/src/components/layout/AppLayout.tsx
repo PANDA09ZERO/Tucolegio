@@ -11,6 +11,7 @@ import Badge from '../ui/Badge';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { NavigationContext, type Ranuras } from '../../context/NavigationContext';
+import { COLEGIO } from '../../colegio';
 import Sidebar from './Sidebar';
 import BottomNavigation from './BottomNavigation';
 import { usePeriodo } from '../../context/PeriodoContext';
@@ -122,10 +123,10 @@ export default function AppLayout({ children, title }: AppLayoutProps) {
             className="app-header app-header-flota z-20 flex min-h-16 items-center gap-1 border-b border-gray-200 bg-white pb-2 pl-5 pr-3 pt-[max(0.5rem,env(safe-area-inset-top))] dark:border-gray-700 dark:bg-gray-900 sm:px-6 lg:hidden"
           >
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg dark:bg-white">
-              <img src="/assets/logo.png" alt="" className="h-9 w-9 object-contain" />
+              <img src={COLEGIO.logo} alt="" className="h-9 w-9 object-contain" />
             </span>
             <div className="ml-2 min-w-0 flex-1">
-              <p className="truncate font-bold leading-tight">Ciencias e Ingeniería</p>
+              <p className="truncate font-bold leading-tight">{COLEGIO.nombre}</p>
               <p className="truncate text-sm leading-snug text-gray-500 dark:text-gray-400">
                 {user?.nombre?.split(' ')[0]}, {user?.rol === 'administrador' ? 'administración' : user?.rol}
               </p>

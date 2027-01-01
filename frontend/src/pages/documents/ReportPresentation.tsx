@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom';
+import { COLEGIO } from '../../colegio';
 import {
   recordDate,
   recordNumber,
@@ -96,7 +97,7 @@ export function PrintableReport({
     ugel: 'UGEL 01',
     nivel: 'Educación Básica',
     codigoModular: '00000000',
-    institucion: 'Ciencias e Ingeniería',
+    institucion: COLEGIO.nombre,
     seccion: 'A',
     docente: 'Docente del grado'
   };

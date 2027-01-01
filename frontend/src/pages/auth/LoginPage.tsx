@@ -4,6 +4,7 @@ import { Guardando } from '../../components/ui/KipuCargando';
 import { useTheme } from '../../context/ThemeContext';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { COLEGIO } from '../../colegio';
 import { useAuth } from '../../context/AuthContext';
 import { Sun, Moon } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -62,16 +63,12 @@ export default function LoginPage() {
       </button>
       <main className="ingreso-forma">
         <div className="ingreso-colegio">
-          <img src="/assets/logo.png" alt="" width={72} height={72} />
-          <span className="hidden lg:block">
-            Ciencias e
-            <br />
-            Ingeniería
-          </span>
+          <img src={COLEGIO.logo} alt="" width={72} height={72} />
+          <span className="hidden max-w-[6em] lg:block">{COLEGIO.nombre}</span>
         </div>
         <div>
           <h1>
-            <span className="lg:hidden">Ciencias e Ingeniería</span>
+            <span className="lg:hidden">{COLEGIO.nombre}</span>
             <span className="hidden lg:inline">Ingresa a tu cuenta</span>
           </h1>
           <form onSubmit={handleSubmit} className="mt-6 space-y-5">
@@ -119,12 +116,14 @@ export default function LoginPage() {
           <div className="mt-3">
             <InstallAppCard compacto permitirOcultar={false} />
           </div>
-          <p className="mt-6 text-center text-gray-500">
-            ¿Quieres conocer el colegio?{' '}
-            <Link to="/galeria" className="font-bold text-(--app-enlace) underline-offset-4 hover:underline">
-              Ver la galería de fotos
-            </Link>
-          </p>
+          {COLEGIO.galeria && (
+            <p className="mt-6 text-center text-gray-500">
+              ¿Quieres conocer el colegio?{' '}
+              <Link to="/galeria" className="font-bold text-(--app-enlace) underline-offset-4 hover:underline">
+                Ver la galería de fotos
+              </Link>
+            </p>
+          )}
         </div>
         <FuncionaConAulakipu className="justify-center" />
       </main>

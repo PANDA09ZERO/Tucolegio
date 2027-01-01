@@ -56,6 +56,10 @@ npm run dev
 
 La aplicación se iniciará en http://localhost:5200. Vite también mostrará en la terminal una dirección `Network` (por ejemplo, `http://192.168.1.10:5200`); abre esa dirección desde el teléfono conectado a la misma red Wi-Fi. Si no carga, permite Node.js o el puerto 5200 en el Firewall de Windows para redes privadas.
 
+### Demo para otros colegios
+
+Con Docker Desktop abierto, `npm run demo` en `backend` levanta http://localhost:5210 con el nombre "Tu Colegio" y datos inventados. Usa una base propia en Docker, nunca la de `backend/.env`, y la rehace en cada arranque. Las cuentas y el nombre están en `backend/scripts/demo.cjs`. El nombre, lugar y logo del frontend salen de `VITE_COLEGIO_NOMBRE`, `VITE_COLEGIO_LUGAR` y `VITE_COLEGIO_LOGO`; sin ellas es Ciencias e Ingeniería.
+
 ### Orden de inicio recomendado
 
 PostgreSQL → backend (`npm run dev`) → frontend (`npm run dev`). El frontend utiliza el proxy local solo en desarrollo. En Vercel requiere `VITE_API_BASE_URL` HTTPS con sufijo `/api` y el CORS exacto correspondiente en el backend.

@@ -31,6 +31,18 @@ setTimeout(function(){var k=document.querySelector('#root>[data-arranque]');if(k
   }
 };
 
+/** Con otro colegio (src/colegio.ts) cambia la pestaña y quita la app instalable, que lleva el escudo actual. */
+const nombreDelColegio = (env: Record<string, string>) => ({
+  name: 'nombre-del-colegio',
+  transformIndexHtml(html: string) {
+    if (!env.VITE_COLEGIO_NOMBRE) return html;
+    return html
+      .replace(/<title>.*<\/title>/, () => `<title>${env.VITE_COLEGIO_NOMBRE}</title>`)
+      .replace(/\s*<link rel="(manifest|apple-touch-icon)"[^>]*>/g, '')
+      .replace('/assets/logo.png', () => env.VITE_COLEGIO_LOGO || '/assets/logo.png');
+  }
+});
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   // La app llama a /api en su propio dominio; en Vercel, vercel.json dirige esas llamadas
@@ -38,7 +50,7 @@ export default defineConfig(({ mode }) => {
   const apiTarget = env.VITE_API_PROXY_TARGET || 'http://localhost:3200';
 
   return {
-    plugins: [react(), kipuDeArranque],
+    plugins: [react(), kipuDeArranque, nombreDelColegio(env)],
     // Las páginas se cargan de forma diferida: analizar todo src al arrancar evita que el servidor de
     // desarrollo descubra dependencias tarde y recargue la página en mitad del uso (o de las pruebas).
     optimizeDeps: { entries: ['index.html', 'src/**/*.{ts,tsx}'] },

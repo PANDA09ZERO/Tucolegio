@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { authApi } from '../../api/endpoints';
+import { COLEGIO } from '../../colegio';
 import { useAuth } from '../../context/AuthContext';
 
 export default function ForcedPasswordChangePage() {
@@ -49,7 +50,7 @@ export default function ForcedPasswordChangePage() {
       </aside>
       <main className="ingreso-forma">
         <div className="ingreso-colegio">
-          <img src="/assets/logo.png" alt="" width={72} height={72} />
+          <img src={COLEGIO.logo} alt="" width={72} height={72} />
           <span className="hidden lg:block">
             Ciencias e
             <br />

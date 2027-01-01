@@ -1,4 +1,5 @@
-import { COLEGIO, textosRecibo, type Recibo } from './recibo';
+import { COLEGIO } from '../../colegio';
+import { textosRecibo, type Recibo } from './recibo';
 
 const ANCHO = 595,
   ALTO = 842;

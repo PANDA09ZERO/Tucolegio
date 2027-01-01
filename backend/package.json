@@ -11,6 +11,7 @@
     "start": "node dist/server.js",
     "dev": "tsx watch src/server.ts",
     "seed": "tsx scripts/seed.ts",
+    "demo": "npm run build && node scripts/demo.cjs",
     "test:payments": "npm run build && node --test tests/payments.test.cjs",
     "test:payments:db": "npm run build && node --test tests/payments.integration.test.cjs",
     "test:profesores": "npm run build && node --test tests/profesores.test.cjs tests/profesores.integration.test.cjs",
