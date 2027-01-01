@@ -21,7 +21,7 @@ test('perspectiva de profesores: HTTP con esquema PostgreSQL real aislado',async
    "INSERT INTO usuarios(id,email,password_hash,nombre,apellido,rol_id) VALUES(1,'admin@test.local','hash','Admin','Prueba',1),(2,'p1@test.local','hash','Profesor','Uno',2),(3,'p2@test.local','hash','Profesor','Dos',2),(4,'p3@test.local','hash','Profesor','Sin asignación',2),(21,'apo1@test.local','hash','Apoderado','Uno',4),(22,'apo2@test.local','hash','Apoderado','Dos',4)",
    "INSERT INTO profesores(id,usuario_id) VALUES(1,2),(2,3),(3,4)",
    "INSERT INTO grados(id,nombre,nivel,orden) VALUES(1,'Primero','Primaria',1),(2,'Segundo','Primaria',2)",
-   "INSERT INTO periodos_academicos(id,nombre,fecha_inicio,fecha_fin,activo) VALUES(1,'Actual','2026-01-01','2026-12-31',1),(2,'Histórico','2025-01-01','2025-12-31',0)",
+   "INSERT INTO periodos_academicos(id,nombre,fecha_inicio,fecha_fin,activo) VALUES(1,'Actual','2026-01-01','2099-12-31',1),(2,'Histórico','2025-01-01','2025-12-31',0)",
    "INSERT INTO cursos(id,nombre,codigo,grado_id) VALUES(1,'Curso compartido','COMP',1),(2,'Manual','MAN',1)",
    "INSERT INTO periodo_grados(periodo_academico_id,grado_id) VALUES(1,1),(1,2),(2,1),(2,2)",
    "INSERT INTO periodo_grado_cursos(id,periodo_academico_id,grado_id,curso_id) VALUES(1,1,1,1),(2,1,2,1),(3,2,1,1),(4,2,2,1),(5,1,1,2)",
@@ -112,7 +112,7 @@ test('perspectiva de profesores: HTTP con esquema PostgreSQL real aislado',async
    const mine=(await call('/alumnos')).data;assert.deepEqual(mine.map(a=>a.id).sort(),[1]);assert.equal(mine.find(a=>a.id===1).grado,'Primero');assert.deepEqual((await call('/alumnos?grado_id=1')).data.map(a=>a.id).sort(),[1]);
    assert.deepEqual((await call('/alumnos','GET',undefined,'p2')).data.map(a=>a.id),[2]);
    assert.equal((await call('/alumnos/2')).status,404);assert.equal((await call('/alumnos/6')).status,404);
-   const detail=(await call('/alumnos/1')).data;assert.ok(detail.calificaciones.every(c=>[1,6,8].includes(c.id)));assert.equal(detail.resumenAsistencia.total,2);
+   const detail=(await call('/alumnos/1')).data;assert.ok(detail.calificaciones.every(c=>[1,6,8].includes(c.id)));assert.equal((await call('/alumnos/1?periodo_id=1')).data.resumenAsistencia.total,2);
    const parents=(await call('/profesores/me/apoderados')).data;assert.deepEqual(parents.map(a=>a.alumno_id).sort(),[1]);assert.equal(parents.find(a=>a.alumno_id===1).grado,'Primero');
    const old=await call('/alumnos/4?periodo_id=2');assert.equal(old.status,200);assert.equal(old.data.resumenAsistencia.total,1);assert.ok(old.data.matriculas_academicas.every(m=>m.periodo_academico_id===2));
    assert.deepEqual((await call('/alumnos?periodo_id=2')).data.map(a=>a.id),[4]);

@@ -11,7 +11,7 @@ test('asignación única: API, estructura, permisos, concurrencia e historial en
    "INSERT INTO usuarios(id,nombre,apellido,email,password_hash,rol_id,activo) VALUES(1,'Admin','Prueba','admin@test.local','synthetic',1,1),(2,'Docente','Uno','p1@test.local','synthetic',2,1),(3,'Docente','Dos','p2@test.local','synthetic',2,1),(4,'Docente','Manual','p3@test.local','synthetic',2,1),(5,'Docente','Inactivo','p4@test.local','synthetic',2,0),(6,'Alumno','Uno','s1@test.local','synthetic',3,1),(7,'Apoderado','Uno','g1@test.local','synthetic',4,1),(8,'Propietario','Prueba','owner@test.local','synthetic',5,1),(10,'Alumno','Dos','s2@test.local','synthetic',3,1)",
    'INSERT INTO profesores(id,usuario_id) VALUES(1,2),(2,3),(3,4),(4,5)',
    "INSERT INTO grados(id,nombre,nivel,orden) VALUES(1,'Primero','Primaria',1),(2,'Segundo','Primaria',2)",
-   "INSERT INTO periodos_academicos(id,nombre,fecha_inicio,fecha_fin,activo) VALUES(1,'Actual','2026-01-01','2026-12-31',1),(2,'Histórico','2025-01-01','2025-12-31',0)",
+   "INSERT INTO periodos_academicos(id,nombre,fecha_inicio,fecha_fin,activo) VALUES(1,'Actual','2026-01-01','2099-12-31',1),(2,'Histórico','2025-01-01','2025-12-31',0)",
    "INSERT INTO cursos(id,nombre,codigo,grado_id) VALUES(1,'Compartido','COMP',1),(2,'Otro','OTRO',1)",
    'INSERT INTO periodo_grados(periodo_academico_id,grado_id) VALUES(1,1),(1,2),(2,1)',
    'INSERT INTO periodo_grado_cursos(id,periodo_academico_id,grado_id,curso_id) VALUES(1,1,1,1),(2,1,2,1),(3,2,1,1),(4,1,1,2),(5,1,2,2)',

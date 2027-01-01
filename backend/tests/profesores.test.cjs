@@ -12,7 +12,7 @@ test('validación de inscripción, cierre histórico y fechas, sin escrituras',a
  assert.equal((await validarRegistroProfesor({query:handler},2,1,1,1)).status,403);
  handler=async()=>[[{activo:0,fecha_inicio:'2025-01-01',fecha_fin:'2025-12-31'}]];
  assert.equal((await validarRegistroProfesor({query:handler},2,1,1,2)).status,409);
- handler=async()=>[[{activo:1,fecha_inicio:'2026-01-01',fecha_fin:'2026-12-31'}]];
+ handler=async()=>[[{activo:1,fecha_inicio:'2026-01-01',fecha_fin:'2099-12-31'}]];
  assert.equal(await validarRegistroProfesor({query:handler},2,1,1,1,'2026-10-07'),null);
  for(const date of ['2026-02-30','2025-10-07','2026-13-01',false]) assert.equal((await validarRegistroProfesor({query:handler},2,1,1,1,date)).status,400);
  assert.equal((await validarRegistroProfesor({query:handler},2,0,1,1)).status,400);
@@ -21,7 +21,7 @@ test('fallo durante lote de asistencia revierte todo y responde error',async()=>
  let inserts=0;committed=false;rolledBack=false;released=false;
  handler=async(sql)=>{
   if(sql.startsWith('INSERT') && ++inserts===2)throw Error('Fallo de escritura simulado');
-  if(sql.includes('TO_CHAR'))return [[{activo:1,fecha_inicio:'2026-01-01',fecha_fin:'2026-12-31'}]];
+  if(sql.includes('TO_CHAR'))return [[{activo:1,fecha_inicio:'2026-01-01',fecha_fin:'2099-12-31'}]];
   if(sql.includes('SELECT id FROM asistencias'))return [[]];
   return [[{id:1}]];
  };

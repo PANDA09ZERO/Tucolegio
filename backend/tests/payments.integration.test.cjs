@@ -20,7 +20,7 @@ test('pagos HTTP y persistencia en PostgreSQL aislado',async t=>{
    "INSERT INTO roles VALUES(1,'administrador'),(2,'profesor'),(3,'alumno')",
    "INSERT INTO usuarios(id,nombre,apellido,telefono,rol_id) VALUES(1,'Alumno','Prueba','',3),(2,'Profesor','Prueba','',2),(3,'Admin','Prueba','',1),(4,'Ajeno','Alumno','',3),(999,'Sin','Asignación','',2)",
    "INSERT INTO alumnos(id,usuario_id,codigo_alumno) VALUES(1,1,'TEST')", 'INSERT INTO profesores VALUES(1,2)',
-   "INSERT INTO periodos_academicos(id,nombre,fecha_inicio,fecha_fin,activo) VALUES(1,'Periodo A','2026-03-01','2026-12-31',1),(2,'Periodo B','2027-03-01','2027-12-31',0)",
+   "INSERT INTO periodos_academicos(id,nombre,fecha_inicio,fecha_fin,activo) VALUES(1,'Periodo A','2026-03-01','2099-12-31',1),(2,'Periodo B','2027-03-01','2027-12-31',0)",
    "INSERT INTO grados VALUES(1,'Primero','Secundaria'),(2,'Segundo','Secundaria')",
    "INSERT INTO cursos(id,nombre,codigo,grado_id) VALUES(1,'Matemática','MAT',1),(2,'Historia','HIS',1),(3,'Ciencias','CIE',2)",
    "INSERT INTO matriculas(id,alumno_id,curso_id,grado_id,periodo_academico_id,estado,fecha_matricula) VALUES(1,1,1,1,1,'activa','2026-03-01'),(2,1,2,1,1,'activa','2026-03-01'),(3,1,3,2,2,'activa','2027-03-01')",

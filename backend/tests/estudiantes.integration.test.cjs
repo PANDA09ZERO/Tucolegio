@@ -21,7 +21,7 @@ test('perspectiva estudiante: HTTP, identidad y persistencia con esquema real ai
    "INSERT INTO usuarios(id,email,password_hash,nombre,apellido,rol_id) VALUES(1,'admin@test.local','hash','Admin','Prueba',1),(2,'p@test.local','hash','Profesor','Prueba',2),(11,'a1@test.local','hash','Alumno','Uno',3),(12,'a2@test.local','hash','Alumno','Dos',3),(13,'a3@test.local','hash','Alumno','Sin matrícula',3),(14,'a4@test.local','hash','Cuenta','Sin perfil',3)",
    "INSERT INTO profesores(id,usuario_id) VALUES(1,2)",
    "INSERT INTO grados(id,nombre,nivel,orden) VALUES(1,'Primero','Primaria',1),(2,'Segundo','Primaria',2)",
-   "INSERT INTO periodos_academicos(id,nombre,fecha_inicio,fecha_fin,activo) VALUES(1,'Actual','2026-01-01','2026-12-31',1),(2,'Histórico propio','2025-01-01','2025-12-31',0),(3,'Ajeno','2024-01-01','2024-12-31',0),(4,'Solo pagos anteriores','2023-01-01','2023-12-31',0)",
+   "INSERT INTO periodos_academicos(id,nombre,fecha_inicio,fecha_fin,activo) VALUES(1,'Actual','2026-01-01','2099-12-31',1),(2,'Histórico propio','2025-01-01','2025-12-31',0),(3,'Ajeno','2024-01-01','2024-12-31',0),(4,'Solo pagos anteriores','2023-01-01','2023-12-31',0)",
    "INSERT INTO cursos(id,nombre,codigo,grado_id) VALUES(1,'Compartido','COMP',1),(2,'No inscrito','NO',1)",
    "INSERT INTO periodo_grado_cursos(id,periodo_academico_id,grado_id,curso_id) VALUES(1,1,1,1),(2,1,2,1),(3,2,1,1),(4,1,1,2),(5,3,2,1)",
    "INSERT INTO periodo_grado_curso_profesores(periodo_grado_curso_id,profesor_id) VALUES(1,1),(2,1),(3,1)",

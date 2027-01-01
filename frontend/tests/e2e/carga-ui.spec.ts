@@ -112,9 +112,10 @@ test('la familia pasa de un hijo a otro con los botones o deslizando', async ({ 
   await expect(page).toHaveURL(/\/alumnos\/2\?vista=asistencia/);
   await expect(page.getByRole('heading', { name: 'Usuario 12', exact: true })).toBeVisible();
   if (info.project.name !== 'mobile') return;
-  const caja = (await page.getByRole('heading', { name: 'Usuario 12', exact: true }).boundingBox())!;
+  // El gesto vale en el contenido, que empieza en las secciones; el título queda fuera.
+  const caja = (await page.getByRole('navigation', { name: 'Secciones del estudiante' }).boundingBox())!;
   const cdp = await page.context().newCDPSession(page);
-  const y = caja.y + 10;
+  const y = caja.y + caja.height + 24;
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 120, y }] });
   for (let x = 140; x <= 280; x += 20)
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] });

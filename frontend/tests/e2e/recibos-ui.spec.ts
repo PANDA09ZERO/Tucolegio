@@ -26,7 +26,7 @@ test('administración registra el pago, imprime, descarga y anula; la familia y 
  await limpiar(page,admin,'mensualidades',mes);
  expect((await page.request.post('/api/mensualidades',{headers:admin,data:{alumno_id:1,periodo_academico_id:1,mes,año:2026,monto:250}})).status()).toBe(201);
  await login(page,1,/dashboard$/);await page.goto('/admin/pagos');
- await page.getByRole('button',{name:'Mensualidades',exact:true}).click();await page.getByRole('combobox',{name:'Mes'}).selectOption(mes);
+ await page.getByRole('button',{name:'Mensualidades',exact:true}).click();await page.getByLabel('Año',{exact:true}).fill('2026');await page.getByRole('combobox',{name:'Mes'}).selectOption(mes);
  await openCards(page);await page.screenshot({path:info.outputPath('admin-lista.png'),fullPage:true});
  await page.getByRole('button',{name:'Registrar pago',exact:true}).click();
  const pagar=page.getByRole('dialog',{name:'Registrar pago'});await pagar.getByRole('button',{name:'Yape'}).click();await expect(pagar.getByRole('button',{name:'Yape'})).toHaveAttribute('aria-pressed','true');
@@ -59,7 +59,7 @@ test('administración registra el pago, imprime, descarga y anula; la familia y 
  await login(page,11,/dashboard$/);await page.goto('/estudiante/pagos');await page.getByRole('button',{name:'Mensualidades',exact:true}).click();
  await openCards(page);await page.getByRole('button',{name:`Ver recibo de ${mes} 2026`}).click();await expect(recibo).toContainText(numero);await sinDesborde(page);await page.screenshot({path:info.outputPath('alumno-recibo.png')});
  // Anular pide un motivo, conserva el recibo y devuelve el mes a pendiente.
- await login(page,1,/dashboard$/);await page.goto('/admin/pagos');await page.getByRole('button',{name:'Mensualidades',exact:true}).click();
+ await login(page,1,/dashboard$/);await page.goto('/admin/pagos');await page.getByRole('button',{name:'Mensualidades',exact:true}).click();await page.getByLabel('Año',{exact:true}).fill('2026');
  await page.getByPlaceholder('Buscar alumno o n.º de recibo').fill(numero);await expect(page.locator('[data-fila]')).toHaveCount(1);await openCards(page);
  await page.getByRole('button',{name:new RegExp(`^Anular recibo de .*${mes} 2026`)}).click();
  const anular=page.getByRole('dialog',{name:`Anular recibo ${numero}`});await anular.getByRole('button',{name:'Anular recibo'}).click();await expect(anular.getByRole('alert')).toHaveText('Elige el motivo para poder anular.');
@@ -88,7 +88,7 @@ test('tema oscuro: pagos y recibo se leen bien',async({page},info)=>{
  const mes=info.project.name==='chromium'?'Julio':'Agosto',admin=await headers(page,1);await limpiar(page,admin,'mensualidades',mes);
  const alta=await (await page.request.post('/api/mensualidades',{headers:admin,data:{alumno_id:1,periodo_academico_id:1,mes,año:2026,monto:250,estado:'pagado',fecha_pago:'2026-10-13'}})).json();
  await login(page,1,/dashboard$/);await page.goto('/admin/pagos');await page.evaluate(()=>document.documentElement.classList.add('dark'));
- await page.getByRole('button',{name:'Mensualidades',exact:true}).click();await openCards(page);await page.screenshot({path:info.outputPath('oscuro-lista.png'),fullPage:true});
+ await page.getByRole('button',{name:'Mensualidades',exact:true}).click();await page.getByLabel('Año',{exact:true}).fill('2026');await openCards(page);await page.screenshot({path:info.outputPath('oscuro-lista.png'),fullPage:true});
  await page.getByRole('button',{name:`Ver recibo de Compartido Usuario, ${mes} 2026`}).or(page.getByRole('button',{name:new RegExp(`Ver recibo de .*${mes} 2026`)})).first().click();
  await expect(page.getByRole('dialog',{name:'Recibo de pago'})).toContainText('S/ 250.00');await page.waitForTimeout(500);await page.screenshot({path:info.outputPath('oscuro-recibo.png')});
  expect(alta.data.recibo_id).toBeTruthy();await limpiar(page,admin,'mensualidades',mes);

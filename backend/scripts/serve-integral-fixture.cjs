@@ -52,7 +52,7 @@ const fs = require('node:fs/promises'),
     for (const sql of [
       'INSERT INTO profesores(id,usuario_id) VALUES(1,2),(2,3)',
       "INSERT INTO grados(id,nombre,nivel,orden) VALUES(1,'Primero','Primaria',1),(2,'Segundo','Primaria',2)",
-      "INSERT INTO periodos_academicos(id,nombre,fecha_inicio,fecha_fin,activo) VALUES(1,'Actual','2026-01-01','2026-12-31',1),(2,'Anterior','2025-01-01','2025-12-31',0),(3,'Superpuesto','2026-01-01','2026-12-31',0)",
+      "INSERT INTO periodos_academicos(id,nombre,fecha_inicio,fecha_fin,activo) VALUES(1,'Actual','2026-01-01','2099-12-31',1),(2,'Anterior','2025-01-01','2025-12-31',0),(3,'Superpuesto','2026-01-01','2026-12-31',0)",
       "INSERT INTO cursos(id,nombre,codigo,grado_id) VALUES(1,'Compartido','COMP',1),(2,'Segundo curso','SEG',1),(3,'Ajeno','AJ',2)",
       'INSERT INTO periodo_grados(periodo_academico_id,grado_id) VALUES(1,1),(1,2),(2,2),(3,1)',
       'INSERT INTO periodo_grado_cursos(id,periodo_academico_id,grado_id,curso_id) VALUES(1,1,1,1),(2,1,1,2),(3,1,2,1),(4,2,2,1),(5,3,1,1)',
